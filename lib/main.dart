@@ -87,6 +87,7 @@ class _MainScreenState extends State<MainScreen> {
           PurchaseOrderItemSchema,
           ReceiptItemStockSchema,
           SupplierSchema,
+          MerchandisePurchaseSchema,
         ],
         maxSizeMiB: 256,
         directory: directory.path,

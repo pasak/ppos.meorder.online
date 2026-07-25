@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:path_provider/path_provider.dart';
 import 'package:meorder_ppos/services/GeneralServices.dart';
 import 'package:meorder_ppos/screen/PurchaseScreen.dart';
+import 'package:meorder_ppos/screen/MerchandiseStockScreen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:meorder_ppos/screen/SupplierScreen.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
@@ -130,7 +131,18 @@ class _AdminScreenState extends State<AdminScreen> {
               onPressed: () { setState(() { _activeSection = 'Branch'; }); },
             ),
 
-            if (foPurchaseOrder != null && foPurchaseOrder!['PermissionLevel'] != 'No')
+            if (foPurchaseOrder != null && foPurchaseOrder!['PermissionLevel'] != 'No') ...[
+              IconButton(
+                icon: const Icon(Icons.inventory, color: Colors.black),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => MerchandiseStockScreen(config: _config),
+                    ),
+                  );
+                },
+              ),
               IconButton(
                 icon: const Icon(Icons.shopping_cart, color: Colors.black),
                 onPressed: () {
@@ -142,6 +154,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   );
                 },
               ),
+            ],
             IconButton(
               icon: const Icon(Icons.refresh, color: Colors.black),
               onPressed: () async {

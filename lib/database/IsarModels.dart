@@ -581,3 +581,22 @@ class Supplier {
   String? lastUpdated;
   bool isDirty = false;
 }
+
+@Collection(accessor: 'merchandisePurchaseList')
+class MerchandisePurchase {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? merchandise_item_ID;
+  String? storeType;
+  int? storeID;
+  String? supplier_ID;
+  String? minimiumStockType;
+  String? minimiumStockID;
+  double? minimiumQuantity;
+  String? orderStockType;
+  String? orderStockID;
+  double? orderQuantity;
+  String? lastUpdated;
+  bool isDirty = false;
+}

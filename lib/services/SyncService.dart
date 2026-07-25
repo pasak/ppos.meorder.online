@@ -55,7 +55,9 @@ class SyncService {
 
     final merchandiseCategories = await isar.merchandiseCategoryList.where().filter().isDirtyEqualTo(true).findAll();
     final merchandiseItems = await isar.merchandiseItemList.where().filter().isDirtyEqualTo(true).findAll();
+    final merchandisePacks = await isar.merchandisePackList.where().filter().isDirtyEqualTo(true).findAll();
     final suppliers = await isar.supplierList.where().filter().isDirtyEqualTo(true).findAll();
+    final merchandisePurchases = await isar.merchandisePurchaseList.where().filter().isDirtyEqualTo(true).findAll();
     final settingValues = await isar.settingValueList.where().filter().isDirtyEqualTo(true).findAll();
     final documentTypes = await isar.documentTypeList.where().filter().isDirtyEqualTo(true).findAll();
 
@@ -103,6 +105,24 @@ class SyncService {
           'lastUpdated': e.lastUpdated,
         });
       }).toList(),
+      
+      'MerchandisePackList': merchandisePacks.map((e) {
+        debugPrint('syncMaster e.price = ${e.price}, e.localPicture = ${e.localPicture}');
+
+        return capitalizeKeys({
+          'id': e.id,
+          'barcode': e.barcode,
+          'sku': e.sku,
+          'merchandise_item_ID': e.merchandise_item_ID,
+          'level': e.level,
+          'quantity': e.quantity,
+          'packName': e.packName,
+          'price': e.price,
+          'picture': e.localPicture,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
 
       'SupplierList': suppliers.map((e) {
         return capitalizeKeys({
@@ -123,6 +143,24 @@ class SyncService {
           'lastUpdated': e.lastUpdated,
         });
       }).toList(),
+      
+      'MerchandisePurchaseList': merchandisePurchases.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'merchandise_item_ID': e.merchandise_item_ID,
+          'storeType': e.storeType,
+          'storeID': e.storeID,
+          'supplier_ID': e.supplier_ID,
+          'minimiumStockType': e.minimiumStockType,
+          'minimiumStockID': e.minimiumStockID,
+          'minimiumQuantity': e.minimiumQuantity,
+          'orderStockType': e.orderStockType,
+          'orderStockID': e.orderStockID,
+          'orderQuantity': e.orderQuantity,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
       'SettingValueList': settingValues.map((e) {
         return capitalizeKeys({
           'id': e.id,
@@ -134,6 +172,7 @@ class SyncService {
           'lastUpdated': e.lastUpdated,
         });
       }).toList(),
+
       'DocumentTypeList': documentTypes.map((e) {
         return capitalizeKeys({
           'id': e.id,
@@ -157,15 +196,44 @@ class SyncService {
     });
 
     final docDir = await getApplicationDocumentsDirectory();
+
     for (var item in merchandiseItems) {
+      debugPrint('syncMaster item.id = ${item.id}, item.localPicture = ${item.localPicture}');
+
       if (item.localPicture != null && item.localPicture!.isNotEmpty) {
         final filePath = '${docDir.path}/${item.localPicture}';
-        if (await File(filePath).exists()) {
+        final fileExists = await File(filePath).exists();
+        debugPrint('syncMaster checking file: $filePath, exists: $fileExists');
+        
+        if (fileExists) {
           request.files.add(
             await http.MultipartFile.fromPath('Picture[]', filePath),
           );
+          debugPrint('syncMaster added file to request: $filePath');
         }
       }
+    }
+    
+    for (var pack in merchandisePacks) {
+      debugPrint('syncMaster pack.id = ${pack.id}, pack.localPicture = ${pack.localPicture}');
+
+      if (pack.localPicture != null && pack.localPicture!.isNotEmpty) {
+        final filePath = '${docDir.path}/${pack.localPicture}';
+        final fileExists = await File(filePath).exists();
+        debugPrint('syncMaster checking file: $filePath, exists: $fileExists');
+        
+        if (fileExists) {
+          request.files.add(
+            await http.MultipartFile.fromPath('Picture[]', filePath),
+          );
+          debugPrint('syncMaster added file to request: $filePath');
+        }
+      }
+    }
+
+    debugPrint('syncMaster total files to send: ${request.files.length}');
+    for (var f in request.files) {
+      debugPrint('syncMaster file in request: field=${f.field}, filename=${f.filename}, length=${f.length}');
     }
 
     try {
@@ -242,6 +310,27 @@ class SyncService {
           }
         }
 
+        if (responseData['MerchandisePackList'] is List) {
+          for (var e in responseData['MerchandisePackList']) {
+            final String? pic = e['Picture'];
+            if (pic != null && pic.isNotEmpty) {
+              final url = config.apiUrl + pic;
+              try {
+                final filename = pic.split('/').last;
+                final localFile = File('${appDocDir.path}/$filename');
+                if (!await localFile.exists()) {
+                  final picResponse = await http.get(Uri.parse(url));
+                  if (picResponse.statusCode == 200) {
+                    await localFile.writeAsBytes(picResponse.bodyBytes);
+                  }
+                }
+              } catch (err) {
+                debugPrint("Error pre-downloading picture for merchandise pack: $err");
+              }
+            }
+          }
+        }
+
         await isar.writeTxn(() async {
           // Clear dirty flags for pushed items
           for (var mc in merchandiseCategories) {
@@ -252,9 +341,17 @@ class SyncService {
             mi.isDirty = false;
             await isar.merchandiseItemList.put(mi);
           }
+          for (var mp in merchandisePacks) {
+            mp.isDirty = false;
+            await isar.merchandisePackList.put(mp);
+          }
           for (var s in suppliers) {
             s.isDirty = false;
             await isar.supplierList.put(s);
+          }
+          for (var mp in merchandisePurchases) {
+            mp.isDirty = false;
+            await isar.merchandisePurchaseList.put(mp);
           }
           for (var sv in settingValues) {
             sv.isDirty = false;
@@ -729,6 +826,7 @@ class SyncService {
                 item.quantity = _parseInt(e['Quantity']);
                 item.packName = e['PackName'];
                 item.price = _parseDouble(e['Price']);
+                item.picture = e['Picture'] ?? e['picture'];
                 item.isActive = e['IsActive'];
                 item.lastUpdated = e['LastUpdated'];
                 item.isDirty = false;

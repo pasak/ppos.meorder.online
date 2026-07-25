@@ -77125,3 +77125,2754 @@ extension SupplierQueryProperty
     });
   }
 }
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+extension GetMerchandisePurchaseCollection on Isar {
+  IsarCollection<MerchandisePurchase> get merchandisePurchaseList =>
+      this.collection();
+}
+
+const MerchandisePurchaseSchema = CollectionSchema(
+  name: r'MerchandisePurchase',
+  id: 1519259898631234666,
+  properties: {
+    r'id': PropertySchema(
+      id: 0,
+      name: r'id',
+      type: IsarType.string,
+    ),
+    r'isDirty': PropertySchema(
+      id: 1,
+      name: r'isDirty',
+      type: IsarType.bool,
+    ),
+    r'lastUpdated': PropertySchema(
+      id: 2,
+      name: r'lastUpdated',
+      type: IsarType.string,
+    ),
+    r'merchandise_item_ID': PropertySchema(
+      id: 3,
+      name: r'merchandise_item_ID',
+      type: IsarType.string,
+    ),
+    r'minimiumQuantity': PropertySchema(
+      id: 4,
+      name: r'minimiumQuantity',
+      type: IsarType.double,
+    ),
+    r'minimiumStockID': PropertySchema(
+      id: 5,
+      name: r'minimiumStockID',
+      type: IsarType.string,
+    ),
+    r'minimiumStockType': PropertySchema(
+      id: 6,
+      name: r'minimiumStockType',
+      type: IsarType.string,
+    ),
+    r'orderQuantity': PropertySchema(
+      id: 7,
+      name: r'orderQuantity',
+      type: IsarType.double,
+    ),
+    r'orderStockID': PropertySchema(
+      id: 8,
+      name: r'orderStockID',
+      type: IsarType.string,
+    ),
+    r'orderStockType': PropertySchema(
+      id: 9,
+      name: r'orderStockType',
+      type: IsarType.string,
+    ),
+    r'storeID': PropertySchema(
+      id: 10,
+      name: r'storeID',
+      type: IsarType.long,
+    ),
+    r'storeType': PropertySchema(
+      id: 11,
+      name: r'storeType',
+      type: IsarType.string,
+    ),
+    r'supplier_ID': PropertySchema(
+      id: 12,
+      name: r'supplier_ID',
+      type: IsarType.string,
+    )
+  },
+  estimateSize: _merchandisePurchaseEstimateSize,
+  serialize: _merchandisePurchaseSerialize,
+  deserialize: _merchandisePurchaseDeserialize,
+  deserializeProp: _merchandisePurchaseDeserializeProp,
+  idName: r'isarId',
+  indexes: {
+    r'id': IndexSchema(
+      id: -3268401673993471357,
+      name: r'id',
+      unique: true,
+      replace: true,
+      properties: [
+        IndexPropertySchema(
+          name: r'id',
+          type: IndexType.hash,
+          caseSensitive: true,
+        )
+      ],
+    )
+  },
+  links: {},
+  embeddedSchemas: {},
+  getId: _merchandisePurchaseGetId,
+  getLinks: _merchandisePurchaseGetLinks,
+  attach: _merchandisePurchaseAttach,
+  version: '3.1.0+1',
+);
+
+int _merchandisePurchaseEstimateSize(
+  MerchandisePurchase object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  {
+    final value = object.id;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.lastUpdated;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.merchandise_item_ID;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.minimiumStockID;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.minimiumStockType;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.orderStockID;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.orderStockType;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.storeType;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.supplier_ID;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  return bytesCount;
+}
+
+void _merchandisePurchaseSerialize(
+  MerchandisePurchase object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeString(offsets[0], object.id);
+  writer.writeBool(offsets[1], object.isDirty);
+  writer.writeString(offsets[2], object.lastUpdated);
+  writer.writeString(offsets[3], object.merchandise_item_ID);
+  writer.writeDouble(offsets[4], object.minimiumQuantity);
+  writer.writeString(offsets[5], object.minimiumStockID);
+  writer.writeString(offsets[6], object.minimiumStockType);
+  writer.writeDouble(offsets[7], object.orderQuantity);
+  writer.writeString(offsets[8], object.orderStockID);
+  writer.writeString(offsets[9], object.orderStockType);
+  writer.writeLong(offsets[10], object.storeID);
+  writer.writeString(offsets[11], object.storeType);
+  writer.writeString(offsets[12], object.supplier_ID);
+}
+
+MerchandisePurchase _merchandisePurchaseDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = MerchandisePurchase();
+  object.id = reader.readStringOrNull(offsets[0]);
+  object.isDirty = reader.readBool(offsets[1]);
+  object.isarId = id;
+  object.lastUpdated = reader.readStringOrNull(offsets[2]);
+  object.merchandise_item_ID = reader.readStringOrNull(offsets[3]);
+  object.minimiumQuantity = reader.readDoubleOrNull(offsets[4]);
+  object.minimiumStockID = reader.readStringOrNull(offsets[5]);
+  object.minimiumStockType = reader.readStringOrNull(offsets[6]);
+  object.orderQuantity = reader.readDoubleOrNull(offsets[7]);
+  object.orderStockID = reader.readStringOrNull(offsets[8]);
+  object.orderStockType = reader.readStringOrNull(offsets[9]);
+  object.storeID = reader.readLongOrNull(offsets[10]);
+  object.storeType = reader.readStringOrNull(offsets[11]);
+  object.supplier_ID = reader.readStringOrNull(offsets[12]);
+  return object;
+}
+
+P _merchandisePurchaseDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readStringOrNull(offset)) as P;
+    case 1:
+      return (reader.readBool(offset)) as P;
+    case 2:
+      return (reader.readStringOrNull(offset)) as P;
+    case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 5:
+      return (reader.readStringOrNull(offset)) as P;
+    case 6:
+      return (reader.readStringOrNull(offset)) as P;
+    case 7:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 8:
+      return (reader.readStringOrNull(offset)) as P;
+    case 9:
+      return (reader.readStringOrNull(offset)) as P;
+    case 10:
+      return (reader.readLongOrNull(offset)) as P;
+    case 11:
+      return (reader.readStringOrNull(offset)) as P;
+    case 12:
+      return (reader.readStringOrNull(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+Id _merchandisePurchaseGetId(MerchandisePurchase object) {
+  return object.isarId;
+}
+
+List<IsarLinkBase<dynamic>> _merchandisePurchaseGetLinks(
+    MerchandisePurchase object) {
+  return [];
+}
+
+void _merchandisePurchaseAttach(
+    IsarCollection<dynamic> col, Id id, MerchandisePurchase object) {
+  object.isarId = id;
+}
+
+extension MerchandisePurchaseByIndex on IsarCollection<MerchandisePurchase> {
+  Future<MerchandisePurchase?> getById(String? id) {
+    return getByIndex(r'id', [id]);
+  }
+
+  MerchandisePurchase? getByIdSync(String? id) {
+    return getByIndexSync(r'id', [id]);
+  }
+
+  Future<bool> deleteById(String? id) {
+    return deleteByIndex(r'id', [id]);
+  }
+
+  bool deleteByIdSync(String? id) {
+    return deleteByIndexSync(r'id', [id]);
+  }
+
+  Future<List<MerchandisePurchase?>> getAllById(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return getAllByIndex(r'id', values);
+  }
+
+  List<MerchandisePurchase?> getAllByIdSync(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return getAllByIndexSync(r'id', values);
+  }
+
+  Future<int> deleteAllById(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return deleteAllByIndex(r'id', values);
+  }
+
+  int deleteAllByIdSync(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return deleteAllByIndexSync(r'id', values);
+  }
+
+  Future<Id> putById(MerchandisePurchase object) {
+    return putByIndex(r'id', object);
+  }
+
+  Id putByIdSync(MerchandisePurchase object, {bool saveLinks = true}) {
+    return putByIndexSync(r'id', object, saveLinks: saveLinks);
+  }
+
+  Future<List<Id>> putAllById(List<MerchandisePurchase> objects) {
+    return putAllByIndex(r'id', objects);
+  }
+
+  List<Id> putAllByIdSync(List<MerchandisePurchase> objects,
+      {bool saveLinks = true}) {
+    return putAllByIndexSync(r'id', objects, saveLinks: saveLinks);
+  }
+}
+
+extension MerchandisePurchaseQueryWhereSort
+    on QueryBuilder<MerchandisePurchase, MerchandisePurchase, QWhere> {
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhere>
+      anyIsarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+}
+
+extension MerchandisePurchaseQueryWhere
+    on QueryBuilder<MerchandisePurchase, MerchandisePurchase, QWhereClause> {
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhereClause>
+      isarIdEqualTo(Id isarId) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: isarId,
+        upper: isarId,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhereClause>
+      isarIdNotEqualTo(Id isarId) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: isarId, includeUpper: false),
+            )
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: isarId, includeLower: false),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: isarId, includeLower: false),
+            )
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: isarId, includeUpper: false),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhereClause>
+      isarIdGreaterThan(Id isarId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.greaterThan(lower: isarId, includeLower: include),
+      );
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhereClause>
+      isarIdLessThan(Id isarId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.lessThan(upper: isarId, includeUpper: include),
+      );
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhereClause>
+      isarIdBetween(
+    Id lowerIsarId,
+    Id upperIsarId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerIsarId,
+        includeLower: includeLower,
+        upper: upperIsarId,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhereClause>
+      idIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'id',
+        value: [null],
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhereClause>
+      idIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'id',
+        lower: [null],
+        includeLower: false,
+        upper: [],
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhereClause>
+      idEqualTo(String? id) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'id',
+        value: [id],
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterWhereClause>
+      idNotEqualTo(String? id) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [],
+              upper: [id],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [id],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [id],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [],
+              upper: [id],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+}
+
+extension MerchandisePurchaseQueryFilter on QueryBuilder<MerchandisePurchase,
+    MerchandisePurchase, QFilterCondition> {
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'id',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'id',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'id',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      idIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'id',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      isDirtyEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isDirty',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      isarIdEqualTo(Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      isarIdGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      isarIdLessThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      isarIdBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'isarId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'lastUpdated',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'lastUpdated',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'lastUpdated',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'lastUpdated',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastUpdated',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      lastUpdatedIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'lastUpdated',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'merchandise_item_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'merchandise_item_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'merchandise_item_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'merchandise_item_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'merchandise_item_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'merchandise_item_ID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'merchandise_item_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'merchandise_item_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'merchandise_item_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'merchandise_item_ID',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'merchandise_item_ID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      merchandise_item_IDIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'merchandise_item_ID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumQuantityIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'minimiumQuantity',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumQuantityIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'minimiumQuantity',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumQuantityEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'minimiumQuantity',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumQuantityGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'minimiumQuantity',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumQuantityLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'minimiumQuantity',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumQuantityBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'minimiumQuantity',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'minimiumStockID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'minimiumStockID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'minimiumStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'minimiumStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'minimiumStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'minimiumStockID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'minimiumStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'minimiumStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'minimiumStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'minimiumStockID',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'minimiumStockID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockIDIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'minimiumStockID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'minimiumStockType',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'minimiumStockType',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'minimiumStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'minimiumStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'minimiumStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'minimiumStockType',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'minimiumStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'minimiumStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'minimiumStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'minimiumStockType',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'minimiumStockType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      minimiumStockTypeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'minimiumStockType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderQuantityIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'orderQuantity',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderQuantityIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'orderQuantity',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderQuantityEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'orderQuantity',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderQuantityGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'orderQuantity',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderQuantityLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'orderQuantity',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderQuantityBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'orderQuantity',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'orderStockID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'orderStockID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'orderStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'orderStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'orderStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'orderStockID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'orderStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'orderStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'orderStockID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'orderStockID',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'orderStockID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockIDIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'orderStockID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'orderStockType',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'orderStockType',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'orderStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'orderStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'orderStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'orderStockType',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'orderStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'orderStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'orderStockType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'orderStockType',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'orderStockType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      orderStockTypeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'orderStockType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeIDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'storeID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeIDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'storeID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeIDEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'storeID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeIDGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'storeID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeIDLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'storeID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeIDBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'storeID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'storeType',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'storeType',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'storeType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'storeType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'storeType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'storeType',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'storeType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'storeType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'storeType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'storeType',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'storeType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      storeTypeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'storeType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'supplier_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'supplier_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'supplier_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'supplier_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'supplier_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'supplier_ID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'supplier_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'supplier_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'supplier_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'supplier_ID',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'supplier_ID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterFilterCondition>
+      supplier_IDIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'supplier_ID',
+        value: '',
+      ));
+    });
+  }
+}
+
+extension MerchandisePurchaseQueryObject on QueryBuilder<MerchandisePurchase,
+    MerchandisePurchase, QFilterCondition> {}
+
+extension MerchandisePurchaseQueryLinks on QueryBuilder<MerchandisePurchase,
+    MerchandisePurchase, QFilterCondition> {}
+
+extension MerchandisePurchaseQuerySortBy
+    on QueryBuilder<MerchandisePurchase, MerchandisePurchase, QSortBy> {
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByIsDirtyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByLastUpdated() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByLastUpdatedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByMerchandise_item_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'merchandise_item_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByMerchandise_item_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'merchandise_item_ID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByMinimiumQuantity() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumQuantity', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByMinimiumQuantityDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumQuantity', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByMinimiumStockID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumStockID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByMinimiumStockIDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumStockID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByMinimiumStockType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumStockType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByMinimiumStockTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumStockType', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByOrderQuantity() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderQuantity', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByOrderQuantityDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderQuantity', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByOrderStockID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderStockID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByOrderStockIDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderStockID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByOrderStockType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderStockType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByOrderStockTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderStockType', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByStoreID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'storeID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByStoreIDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'storeID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByStoreType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'storeType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortByStoreTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'storeType', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortBySupplier_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'supplier_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      sortBySupplier_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'supplier_ID', Sort.desc);
+    });
+  }
+}
+
+extension MerchandisePurchaseQuerySortThenBy
+    on QueryBuilder<MerchandisePurchase, MerchandisePurchase, QSortThenBy> {
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByIsDirtyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByIsarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isarId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByIsarIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isarId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByLastUpdated() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByLastUpdatedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByMerchandise_item_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'merchandise_item_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByMerchandise_item_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'merchandise_item_ID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByMinimiumQuantity() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumQuantity', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByMinimiumQuantityDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumQuantity', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByMinimiumStockID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumStockID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByMinimiumStockIDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumStockID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByMinimiumStockType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumStockType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByMinimiumStockTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'minimiumStockType', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByOrderQuantity() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderQuantity', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByOrderQuantityDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderQuantity', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByOrderStockID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderStockID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByOrderStockIDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderStockID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByOrderStockType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderStockType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByOrderStockTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'orderStockType', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByStoreID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'storeID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByStoreIDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'storeID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByStoreType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'storeType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenByStoreTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'storeType', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenBySupplier_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'supplier_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QAfterSortBy>
+      thenBySupplier_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'supplier_ID', Sort.desc);
+    });
+  }
+}
+
+extension MerchandisePurchaseQueryWhereDistinct
+    on QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct> {
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctById({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'id', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isDirty');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByLastUpdated({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'lastUpdated', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByMerchandise_item_ID({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'merchandise_item_ID',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByMinimiumQuantity() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'minimiumQuantity');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByMinimiumStockID({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'minimiumStockID',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByMinimiumStockType({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'minimiumStockType',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByOrderQuantity() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'orderQuantity');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByOrderStockID({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'orderStockID', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByOrderStockType({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'orderStockType',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByStoreID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'storeID');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctByStoreType({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'storeType', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, MerchandisePurchase, QDistinct>
+      distinctBySupplier_ID({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'supplier_ID', caseSensitive: caseSensitive);
+    });
+  }
+}
+
+extension MerchandisePurchaseQueryProperty
+    on QueryBuilder<MerchandisePurchase, MerchandisePurchase, QQueryProperty> {
+  QueryBuilder<MerchandisePurchase, int, QQueryOperations> isarIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isarId');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, String?, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, bool, QQueryOperations> isDirtyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isDirty');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, String?, QQueryOperations>
+      lastUpdatedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'lastUpdated');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, String?, QQueryOperations>
+      merchandise_item_IDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'merchandise_item_ID');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, double?, QQueryOperations>
+      minimiumQuantityProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'minimiumQuantity');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, String?, QQueryOperations>
+      minimiumStockIDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'minimiumStockID');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, String?, QQueryOperations>
+      minimiumStockTypeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'minimiumStockType');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, double?, QQueryOperations>
+      orderQuantityProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'orderQuantity');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, String?, QQueryOperations>
+      orderStockIDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'orderStockID');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, String?, QQueryOperations>
+      orderStockTypeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'orderStockType');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, int?, QQueryOperations> storeIDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'storeID');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, String?, QQueryOperations>
+      storeTypeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'storeType');
+    });
+  }
+
+  QueryBuilder<MerchandisePurchase, String?, QQueryOperations>
+      supplier_IDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'supplier_ID');
+    });
+  }
+}

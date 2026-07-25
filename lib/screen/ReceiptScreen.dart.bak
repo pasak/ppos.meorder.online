@@ -43,7 +43,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
   Future<void> _loadData() async {
     setState(() => isLoading = true);
     try {
-      await SyncService.syncReceipt(widget.config);
+      await SyncService.syncTransaction(widget.config);
       DateTime now = DateTime.now();
       String todayStr = DateTime(
         now.year,
@@ -240,7 +240,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           receipt.isDirty = true;
           await isar.receiptList.put(receipt);
         });
-        await SyncService.syncReceipt(widget.config);
+        await SyncService.syncTransaction(widget.config);
 
         if (status == 'Paid') {
           final foodOrders = await isar.foodOrderList
@@ -588,7 +588,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
 */
                                         });
 
-                                        await SyncService.syncReceipt(widget.config);
+                                        await SyncService.syncTransaction(widget.config);
                                         _loadData();
                                       },
                                     ),
@@ -638,7 +638,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                                                 debugPrint('Order ID: ${o.id}, status: ${o.status}, isDirty: ${o.isDirty}');
                                               }
 
-                                              await SyncService.syncReceipt(widget.config);
+                                              await SyncService.syncTransaction(widget.config);
                                               _loadData();
                                             }
                                           },

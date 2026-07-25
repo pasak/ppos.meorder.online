@@ -1058,11 +1058,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     onPressed: _isExpired ? null : () async {
-                      debugPrint('print button pressed, calling syncReceipt');
+                      debugPrint('print button pressed, calling syncTransaction');
 
-                      bool isSyncSuccess = await SyncService.syncReceipt(widget.config);
+                      bool isSyncSuccess = await SyncService.syncTransaction(widget.config);
 
-                      debugPrint('syncReceipt completed isSyncSuccess=${isSyncSuccess}');
+                      debugPrint('syncTransaction completed isSyncSuccess=${isSyncSuccess}');
 
                       if (isSyncSuccess) {
                         await PrintService.printPaymentInfo(isar: isar, config: widget.config, receipt: receipt, mtValues: mtValues, isThai: isThai);
@@ -1217,8 +1217,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
       isThai: isThai,
       isMT: false,
       onComplete: () async {
-        if (isDebug) { setState(() => _debugText = 'call syncReceipt'); debugPrint(_debugText); }
-        await SyncService.syncReceipt(widget.config);
+        if (isDebug) { setState(() => _debugText = 'call syncTransaction'); debugPrint(_debugText); }
+        await SyncService.syncTransaction(widget.config);
         _navigateBack();
       },
     ); 
@@ -1261,8 +1261,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
       isThai: isThai,
       isMT: true,
       onComplete: () async {
-        if (isDebug) { setState(() => _debugText = 'call syncReceipt'); debugPrint(_debugText); }
-        await SyncService.syncReceipt(widget.config);
+        if (isDebug) { setState(() => _debugText = 'call syncTransaction'); debugPrint(_debugText); }
+        await SyncService.syncTransaction(widget.config);
         _navigateBack();
       },
     ); 
@@ -1404,7 +1404,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = jsonDecode(response.body);
         if (data['encodedImage'] != null && data['encodedImage']['imageBase64Encoded'] != null) {
-          await SyncService.syncReceipt(widget.config);
+          await SyncService.syncTransaction(widget.config);
 
           setState(() { _ppQrBase64 = data['encodedImage']['imageBase64Encoded']; });
         } else {

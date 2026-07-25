@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:meorder_ppos/screen/MerchandiseCategoryScreen.dart';
 import 'package:meorder_ppos/screen/SettingValueScreen.dart';
 import 'package:meorder_ppos/screen/DocumentTypeScreen.dart';
+import 'package:meorder_ppos/screen/SupplierScreen.dart';
 
 class GeneralServices {
   static Future<Map<String, String?>?> getRoleTransactionPermissionList(
@@ -102,6 +103,8 @@ class GeneralServices {
 
   static Widget? _getScreen(String id, EnvConfig config) {
     switch (id) {
+      case 'FO_SUPPLIER':
+        return SupplierScreen(config: config);
       case 'FO_MERCHANDISE_CATEGORY':
         return MerchandiseCategoryScreen(config: config);
       case 'FO_SETTING_VALUE':

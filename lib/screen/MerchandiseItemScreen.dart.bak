@@ -1,11 +1,15 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:isar/isar.dart';
 import 'package:uuid/uuid.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
 import 'package:meorder_ppos/services/GeneralServices.dart';
 import 'package:meorder_ppos/services/SyncService.dart';
+import 'package:meorder_ppos/screen/MerchandisePackScreen.dart';
 
 class MerchandiseItemScreen extends StatefulWidget {
   final EnvConfig config;
@@ -25,6 +29,11 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
   List<String> _unitNameList = [];
   String _parentName = '';
   String _error = '';
+  
+  bool canCreate = false;
+  bool canUpdate = false;
+  bool canDelete = false;
+  bool canReadPack = false;
 
   @override
   void initState() {
@@ -37,9 +46,16 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
     final roleID = widget.config.UserRole;
     if (roleID != null) {
       final menu = await GeneralServices.getAdminMenuList(roleID, widget.config);
+      final mp = await GeneralServices.getRoleMasterPermission(roleID, 'FO_MERCHANDISE_ITEM');
+      final mpPack = await GeneralServices.getRoleMasterPermission(roleID, 'FO_MERCHANDISE_PACK');
+      
       if (mounted) {
         setState(() {
           _adminMenuList = menu;
+          canCreate = mp?.canCreate == 'Y';
+          canUpdate = mp?.canUpdate == 'Y';
+          canDelete = mp?.canDelete == 'Y';
+          canReadPack = mpPack?.canRead == 'Y';
         });
       }
     }
@@ -66,6 +82,7 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
         'Price': e.price,
         'UnitName': e.unitName,
         'Tax': e.tax,
+        'localPicture': e.localPicture,
       }).toList();
 
       final Set<String> units = {};
@@ -116,10 +133,42 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
         item.price = double.tryParse(payload['Price'].toString()) ?? 0;
         item.unitName = payload['UnitName'];
         item.tax = payload['Tax'];
+        item.localPicture = payload['localPicture'];
         item.isDirty = true;
         item.lastUpdated = DateTime.now().toIso8601String();
         
+        debugPrint('_saveMerchandiseItem before save item.id = ${item.id}, item.localPicture = ${item.localPicture}');
+        
         await isar.merchandiseItemList.put(item);
+        
+        final savedId = item.id;
+        item = await isar.merchandiseItemList.filter().idEqualTo(savedId).findFirst();
+
+        if (payload['minimiumStockType'] != null || payload['orderStockType'] != null) {
+          MerchandisePurchase? mp;
+          if (savedId != null && savedId.toString().isNotEmpty) {
+             mp = await isar.merchandisePurchaseList.filter().merchandise_item_IDEqualTo(savedId).findFirst();
+          }
+          if (mp == null) {
+             mp = MerchandisePurchase()
+               ..id = const Uuid().v4()
+               ..merchandise_item_ID = savedId
+               ..storeType = 'shop_branch'
+               ..storeID = int.tryParse(widget.config.shop_branch_ID ?? '');
+          }
+          mp.supplier_ID = payload['supplier_ID'];
+          mp.minimiumQuantity = double.tryParse(payload['minimiumQuantity']?.toString() ?? '0') ?? 0;
+          mp.minimiumStockType = payload['minimiumStockType'];
+          mp.minimiumStockID = payload['minimiumStockID'];
+          mp.orderQuantity = double.tryParse(payload['orderQuantity']?.toString() ?? '0') ?? 0;
+          mp.orderStockType = payload['orderStockType'];
+          mp.orderStockID = payload['orderStockID'];
+          mp.isDirty = true;
+          mp.lastUpdated = DateTime.now().toIso8601String();
+          await isar.merchandisePurchaseList.put(mp);
+        }
+
+        debugPrint('_saveMerchandiseItem after save item.id = ${item?.id}, item.localPicture = ${item?.localPicture}');
       });
 
       await SyncService.syncMaster(widget.config);
@@ -232,14 +281,94 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
     });
   }
 
-  void _showEditDialog({Map<String, dynamic>? item}) {
+  Future<void> _showEditDialog({Map<String, dynamic>? item}) async {
     final bool isAdd = item == null;
     
     final TextEditingController barcodeController = TextEditingController(text: item?['Barcode']?.toString() ?? '');
     final TextEditingController nameController = TextEditingController(text: item?['ProductName']?.toString() ?? '');
     final TextEditingController priceController = TextEditingController(text: item?['Price']?.toString() ?? '');
     final TextEditingController unitController = TextEditingController(text: item?['UnitName']?.toString() ?? '');
+    String? localPicture = item?['localPicture']?.toString();
+
+    if (localPicture != null && localPicture.isNotEmpty && !localPicture.contains('/')) {
+      final docDir = await getApplicationDocumentsDirectory();
+      localPicture = '${docDir.path}/$localPicture';
+    }
+
+    debugPrint('_showEditDialog localPicture : $localPicture');
     
+    final TextEditingController minQuantityController = TextEditingController();
+    final TextEditingController orderQuantityController = TextEditingController();
+
+    MerchandisePurchase? mp;
+    List<Map<String, dynamic>> minUnitPackList = [];
+    List<Map<String, dynamic>> orderUnitPackList = [];
+    Map<String, dynamic>? selectedMinUnitPack;
+    Map<String, dynamic>? selectedOrderUnitPack;
+    List<Supplier> supplierList = [];
+    Supplier? selectedSupplier;
+
+    if (!isAdd) {
+      final isar = Isar.getInstance()!;
+      supplierList = await isar.supplierList.where().findAll();
+      mp = await isar.merchandisePurchaseList
+          .filter()
+          .merchandise_item_IDEqualTo(item?['ID'])
+          .findFirst();
+
+      if (mp == null) {
+         mp = MerchandisePurchase()
+          ..id = const Uuid().v4()
+          ..merchandise_item_ID = item?['ID']
+          ..storeType = 'shop_branch'
+          ..storeID = int.tryParse(widget.config.shop_branch_ID ?? '');
+      }
+
+      double minQ = mp.minimiumQuantity ?? 0;
+      minQuantityController.text = minQ == minQ.toInt() ? minQ.toInt().toString() : minQ.toString();
+
+      double orderQ = mp.orderQuantity ?? 0;
+      orderQuantityController.text = orderQ == orderQ.toInt() ? orderQ.toInt().toString() : orderQ.toString();
+
+      bool selected = (mp.minimiumStockType == 'merchandise_item');
+      minUnitPackList = [
+        {'name': item?['UnitName'] ?? '', 'stockType': 'merchandise_item', 'stockID': item?['ID'], 'selected': selected}
+      ];
+
+      selected = (mp.orderStockType == 'merchandise_item');
+      orderUnitPackList = [
+        {'name': item?['UnitName'] ?? '', 'stockType': 'merchandise_item', 'stockID': item?['ID'], 'selected': selected}
+      ];
+
+      final packList = await isar.merchandisePackList
+          .filter()
+          .merchandise_item_IDEqualTo(item?['ID'])
+          .findAll();
+      
+      packList.sort((a, b) => (a.level ?? 0).compareTo(b.level ?? 0));
+
+      for (var p in packList) {
+        bool selectedMin = (mp.minimiumStockType == 'merchandise_pack' && mp.minimiumStockID == p.id);
+        minUnitPackList.add({'name': p.packName, 'stockType': 'merchandise_pack', 'stockID': p.id, 'selected': selectedMin});
+
+        bool selectedOrder = (mp.orderStockType == 'merchandise_pack' && mp.orderStockID == p.id);
+        orderUnitPackList.add({'name': p.packName, 'stockType': 'merchandise_pack', 'stockID': p.id, 'selected': selectedOrder});
+      }
+      
+      selectedMinUnitPack = minUnitPackList.firstWhere((e) => e['selected'] == true, orElse: () => minUnitPackList.first);
+      selectedOrderUnitPack = orderUnitPackList.firstWhere((e) => e['selected'] == true, orElse: () => orderUnitPackList.first);
+
+      if (mp.supplier_ID != null) {
+        try {
+          selectedSupplier = supplierList.firstWhere((s) => s.id == mp!.supplier_ID);
+        } catch (e) {
+          if (supplierList.isNotEmpty) selectedSupplier = supplierList.first;
+        }
+      } else if (supplierList.isNotEmpty) {
+        selectedSupplier = supplierList.first;
+      }
+    }
+
     bool isTax = item?['Tax'] != 'N'; // default checked = V
 
     showDialog(
@@ -286,41 +415,78 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
                         labelText: isThai ? 'ชื่อสินค้า' : 'Item Name',
                       ),
                     ),
-                    TextField(
-                      controller: priceController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: isThai ? 'ราคา' : 'Price',
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: priceController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: isThai ? 'ราคา' : 'Price',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: unitController,
+                                  decoration: InputDecoration(
+                                    labelText: isThai ? 'หน่วยนับ' : 'Unit',
+                                  ),
+                                ),
+                              ),
+                              if (_unitNameList.isNotEmpty)
+                                PopupMenuButton<String>(
+                                  icon: const Icon(Icons.arrow_drop_down),
+                                  onSelected: (String value) {
+                                    setStateDialog(() {
+                                      unitController.text = value;
+                                    });
+                                  },
+                                  itemBuilder: (BuildContext context) {
+                                    return _unitNameList.map((String unit) {
+                                      return PopupMenuItem<String>(
+                                        value: unit,
+                                        child: Text(unit),
+                                      );
+                                    }).toList();
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(
-                          child: TextField(
-                            controller: unitController,
-                            decoration: InputDecoration(
-                              labelText: isThai ? 'หน่วยนับ' : 'Unit',
+                          child: Text(isThai ? 'รูปภาพ' : 'Picture'),
+                        ),
+                        if (localPicture != null && localPicture!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                            child: Image.file(
+                              File(localPicture!),
+                              height: 100,
                             ),
                           ),
-                        ),
-                        if (_unitNameList.isNotEmpty)
-                          PopupMenuButton<String>(
-                            icon: const Icon(Icons.arrow_drop_down),
-                            onSelected: (String value) {
+                        ElevatedButton(
+                          onPressed: () async {
+                            final ImagePicker picker = ImagePicker();
+                            final XFile? image = await picker.pickImage(source: ImageSource.camera);
+                            if (image != null) {
                               setStateDialog(() {
-                                unitController.text = value;
+                                localPicture = image.path;
                               });
-                            },
-                            itemBuilder: (BuildContext context) {
-                              return _unitNameList.map((String unit) {
-                                return PopupMenuItem<String>(
-                                  value: unit,
-                                  child: Text(unit),
-                                );
-                              }).toList();
-                            },
-                          ),
+                            }
+                          },
+                          child: Text(isThai ? 'ถ่ายรูป' : 'Take Photo'),
+                        ),
                       ],
                     ),
                     CheckboxListTile(
@@ -334,6 +500,103 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
                       controlAffinity: ListTileControlAffinity.leading,
                       contentPadding: EdgeInsets.zero,
                     ),
+                    if (!isAdd) ...[
+                      const SizedBox(height: 8),
+                      // Supplier Row
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(isThai ? 'ผู้จำหน่าย' : 'Supplier'),
+                          DropdownButton<Supplier>(
+                            isExpanded: true,
+                            value: selectedSupplier,
+                            items: supplierList.map((Supplier s) {
+                              return DropdownMenuItem<Supplier>(
+                                value: s,
+                                child: Text(isThai ? (s.thaiName ?? '') : (s.englishName ?? '')),
+                              );
+                            }).toList(),
+                            onChanged: (newValue) {
+                              setStateDialog(() {
+                                selectedSupplier = newValue;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      // Purchase Point Row
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(isThai ? 'จุดสั่งซื้อ' : 'purchase point'),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: minQuantityController,
+                                  keyboardType: TextInputType.number,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: DropdownButton<Map<String, dynamic>>(
+                                  isExpanded: true,
+                                  value: selectedMinUnitPack,
+                                  items: minUnitPackList.map((Map<String, dynamic> value) {
+                                    return DropdownMenuItem<Map<String, dynamic>>(
+                                      value: value,
+                                      child: Text(value['name']?.toString() ?? ''),
+                                    );
+                                  }).toList(),
+                                  onChanged: (newValue) {
+                                    setStateDialog(() {
+                                      selectedMinUnitPack = newValue;
+                                    });
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      // Purchase Quantity Row
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(isThai ? 'จำนวนสั่งซื้อ' : 'purchase quantity'),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: orderQuantityController,
+                                  keyboardType: TextInputType.number,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: DropdownButton<Map<String, dynamic>>(
+                                  isExpanded: true,
+                                  value: selectedOrderUnitPack,
+                                  items: orderUnitPackList.map((Map<String, dynamic> value) {
+                                    return DropdownMenuItem<Map<String, dynamic>>(
+                                      value: value,
+                                      child: Text(value['name']?.toString() ?? ''),
+                                    );
+                                  }).toList(),
+                                  onChanged: (newValue) {
+                                    setStateDialog(() {
+                                      selectedOrderUnitPack = newValue;
+                                    });
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -343,7 +606,22 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
                   child: Text(isThai ? 'ยกเลิก' : 'Cancel'),
                 ),
                 ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    String? savedPictureName = localPicture;
+                    if (localPicture != null && localPicture!.isNotEmpty) {
+                      final docDir = await getApplicationDocumentsDirectory();
+                      final fileName = localPicture!.split('/').last;
+                      final savedPath = '${docDir.path}/$fileName';
+                      if (localPicture != savedPath) {
+                        try {
+                          await File(localPicture!).copy(savedPath);
+                        } catch (e) {
+                          debugPrint('Error copying image: $e');
+                        }
+                      }
+                      savedPictureName = fileName;
+                    }
+
                     final taxValue = isTax ? 'V' : 'N';
                     final payload = {
                       'ID': item?['ID'],
@@ -353,9 +631,19 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
                       'Price': num.tryParse(priceController.text) ?? 0,
                       'UnitName': unitController.text,
                       'Tax': taxValue,
+                      'localPicture': savedPictureName,
+                      if (!isAdd) 'supplier_ID': selectedSupplier?.id,
+                      if (!isAdd) 'minimiumQuantity': minQuantityController.text,
+                      if (!isAdd) 'minimiumStockType': selectedMinUnitPack?['stockType'],
+                      if (!isAdd) 'minimiumStockID': selectedMinUnitPack?['stockID'],
+                      if (!isAdd) 'orderQuantity': orderQuantityController.text,
+                      if (!isAdd) 'orderStockType': selectedOrderUnitPack?['stockType'],
+                      if (!isAdd) 'orderStockID': selectedOrderUnitPack?['stockID'],
                     };
                     _saveMerchandiseItem(payload);
-                    Navigator.pop(context);
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                    }
                   },
                   child: Text(isThai ? 'บันทึก' : 'Save'),
                 ),
@@ -386,11 +674,12 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
               ),
             ),
             GeneralServices.getAdminPopupMenuButton(context, widget.config, _adminMenuList, isThai),
-            IconButton(
-              icon: const Icon(Icons.add, color: Colors.black),
-              onPressed: () => _showEditDialog(),
-              tooltip: isThai ? 'เพิ่มสินค้า' : 'Add Item',
-            ),
+            if (canCreate)
+              IconButton(
+                icon: const Icon(Icons.add, color: Colors.black),
+                onPressed: () => _showEditDialog(),
+                tooltip: isThai ? 'เพิ่มสินค้า' : 'Add Item',
+              ),
             IconButton(
               icon: const Icon(Icons.refresh, color: Colors.black),
               onPressed: _fetchMerchandiseItems,
@@ -467,13 +756,24 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
                                           Row(
                                             mainAxisAlignment: MainAxisAlignment.end,
                                             children: [
+                                              TextButton.icon(
+                                                icon: Icon(Icons.layers, color: canReadPack ? Colors.black : Colors.grey, size: 20),
+                                                label: const Text('แพ็ค', style: TextStyle(color: Colors.black)),
+                                                onPressed: (canReadPack) ? () {
+                                                  Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(builder: (context) => MerchandisePackScreen(config: widget.config, item: item)),
+                                                  );
+                                                } : null,
+                                              ),
+
                                               IconButton(
-                                                icon: const Icon(Icons.edit, color: Colors.blue),
-                                                onPressed: () => _showEditDialog(item: item),
+                                                icon: Icon(Icons.edit, color: canUpdate ? Colors.blue : Colors.grey, size: 20),
+                                                onPressed: (canUpdate) ? () => _showEditDialog(item: item) : null,
                                               ),
                                               IconButton(
-                                                icon: const Icon(Icons.delete, color: Colors.red),
-                                                onPressed: () => _confirmDelete(item),
+                                                icon: Icon(Icons.delete, color: canDelete ? Colors.red : Colors.grey, size: 20),
+                                                onPressed: (canDelete) ? () => _confirmDelete(item) : null,
                                               ),
                                             ],
                                           ),

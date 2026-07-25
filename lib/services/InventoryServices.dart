@@ -485,6 +485,7 @@ class InventoryServices {
         .where()
         .filter()
         .purchase_order_IDEqualTo(poID)
+        .and().not().statusEqualTo('Cancelled')
         .findAll();
 
     final settings = await isar.settingValueList

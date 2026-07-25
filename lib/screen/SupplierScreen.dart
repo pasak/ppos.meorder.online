@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/screen/PPosScreen.dart';
-import 'package:meorder_ppos/screen/AdminScreen.dart';
-import 'package:meorder_ppos/screen/MerchandiseCategoryScreen.dart';
-import 'package:meorder_ppos/screen/MerchandiseStockScreen.dart';
-import 'package:meorder_ppos/screen/SettingValueScreen.dart';
-import 'package:meorder_ppos/screen/DocumentTypeScreen.dart';
+import 'package:meorder_ppos/services/GeneralServices.dart';
+import 'package:meorder_ppos/services/SyncService.dart';
+import 'package:meorder_ppos/database/IsarModels.dart';
+import 'package:isar/isar.dart';
+import 'package:uuid/uuid.dart';
 
 class SupplierScreen extends StatefulWidget {
   final EnvConfig config;
@@ -17,6 +17,199 @@ class SupplierScreen extends StatefulWidget {
 
 class _SupplierScreenState extends State<SupplierScreen> {
   bool get isThai => widget.config.language == 'th';
+  List<RoleMasterPermission> _adminMenuList = [];
+  bool _isLoading = false;
+  List<Supplier> _suppliers = [];
+  String _error = '';
+
+  bool canCreate = false;
+  bool canUpdate = false;
+  bool canDelete = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPermissions();
+    _fetchSuppliers();
+  }
+
+  Future<void> _loadPermissions() async {
+    final roleID = widget.config.UserRole;
+    if (roleID != null) {
+      final menu = await GeneralServices.getAdminMenuList(roleID, widget.config);
+      final mp = await GeneralServices.getRoleMasterPermission(roleID, 'FO_SUPPLIER');
+      
+      if (mounted) {
+        setState(() {
+          _adminMenuList = menu;
+          canCreate = (mp?.canCreate ?? 'N') == 'Y';
+          canUpdate = (mp?.canUpdate ?? 'N') == 'Y';
+          canDelete = (mp?.canDelete ?? 'N') == 'Y';
+        });
+      }
+    }
+  }
+
+  Future<void> _fetchSuppliers() async {
+    setState(() {
+      _isLoading = true;
+      _error = '';
+    });
+
+    try {
+      final isar = Isar.getInstance()!;
+      final rawSuppliers = await isar.supplierList.where().findAll();
+      
+      setState(() {
+        _suppliers = rawSuppliers;
+      });
+    } catch (e) {
+      setState(() {
+        _error = 'Error loading data: $e';
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _saveSupplier(Supplier? supplier, Map<String, dynamic> data) async {
+    setState(() {
+      _isLoading = true;
+      _error = '';
+    });
+
+    try {
+      final isar = Isar.getInstance()!;
+      await isar.writeTxn(() async {
+        Supplier? target;
+        if (supplier != null) {
+          target = await isar.supplierList.filter().idEqualTo(supplier.id).findFirst();
+        }
+        
+        target ??= Supplier()
+          ..id = const Uuid().v4()
+          ..shop_ID = widget.config.shop_ID;
+        
+        target.thaiName = data['thaiName'];
+        target.englishName = data['englishName'];
+        target.thaiAddress = data['thaiAddress'];
+        target.englishAddress = data['englishAddress'];
+        target.contactInformation = data['contactInformation'];
+        target.telephone = data['telephone'];
+        target.email = data['email'];
+        target.taxID = data['taxID'];
+        target.language = data['language'];
+        target.isActive = data['isActive'];
+        target.isDirty = true;
+        target.lastUpdated = DateTime.now().toIso8601String();
+        
+        await isar.supplierList.put(target);
+      });
+
+      await SyncService.syncMaster(widget.config);
+
+      await _fetchSuppliers();
+    } catch (e) {
+      setState(() { _error = 'Error saving data: $e'; });
+    } finally {
+      if (mounted) setState(() { _isLoading = false; });
+    }
+  }
+
+  void _showEditDialog({Supplier? supplier}) {
+    final thaiNameCtrl = TextEditingController(text: supplier?.thaiName ?? '');
+    final englishNameCtrl = TextEditingController(text: supplier?.englishName ?? '');
+    final thaiAddressCtrl = TextEditingController(text: supplier?.thaiAddress ?? '');
+    final englishAddressCtrl = TextEditingController(text: supplier?.englishAddress ?? '');
+    final contactInfoCtrl = TextEditingController(text: supplier?.contactInformation ?? '');
+    final telephoneCtrl = TextEditingController(text: supplier?.telephone ?? '');
+    final emailCtrl = TextEditingController(text: supplier?.email ?? '');
+    final taxIDCtrl = TextEditingController(text: supplier?.taxID ?? '');
+    
+    String selectedLanguage = supplier?.language ?? 'th';
+    bool isActive = (supplier?.isActive ?? 'Y') == 'Y';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              title: Text(supplier == null ? (isThai ? 'เพิ่มผู้จำหน่าย' : 'Add Supplier') : (isThai ? 'แก้ไขผู้จำหน่าย' : 'Edit Supplier')),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(controller: thaiNameCtrl, decoration: InputDecoration(labelText: isThai? 'ชื่อภาษาไทย' : 'Thai Name', border: const OutlineInputBorder())),
+                    const SizedBox(height: 8),
+                    TextField(controller: englishNameCtrl, decoration: InputDecoration(labelText: isThai? 'ชื่อภาษาอังกฤษ' : 'English Name', border: const OutlineInputBorder())),
+                    const SizedBox(height: 8),
+                    TextField(controller: thaiAddressCtrl, decoration: InputDecoration(labelText: isThai? 'ที่อยู่ภาษาไทย' : 'Thai Address', border: const OutlineInputBorder())),
+                    const SizedBox(height: 8),
+                    TextField(controller: englishAddressCtrl, decoration: InputDecoration(labelText: isThai? 'ที่อยู่ภาษาอังกฤษ' : 'English Address', border: const OutlineInputBorder())),
+                    const SizedBox(height: 8),
+                    TextField(controller: contactInfoCtrl, decoration: InputDecoration(labelText: isThai? 'ข้อมูลติดต่อ' : 'Contact Information', border: const OutlineInputBorder())),
+                    const SizedBox(height: 8),
+                    TextField(controller: telephoneCtrl, decoration: InputDecoration(labelText: isThai? 'เบอร์โทรศัพท์' : 'Telephone', border: const OutlineInputBorder())),
+                    const SizedBox(height: 8),
+                    TextField(controller: emailCtrl, decoration: InputDecoration(labelText: isThai? 'อีเมล' : 'Email', border: const OutlineInputBorder())),
+                    const SizedBox(height: 8),
+                    TextField(controller: taxIDCtrl, decoration: InputDecoration(labelText: isThai? 'เลขประจำตัวผู้เสียภาษี' : 'Tax ID', border: const OutlineInputBorder())),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      value: selectedLanguage,
+                      decoration: InputDecoration(labelText: isThai? 'ภาษา' : 'Language', border: const OutlineInputBorder()),
+                      items: [
+                        DropdownMenuItem(value: 'th', child: Text( isThai? 'ภาษาไทย' : 'Thai')),
+                        DropdownMenuItem(value: 'en', child: Text( isThai? 'ภาษาอังกฤษ' : 'English')),
+                      ],
+                      onChanged: (val) {
+                        setStateDialog(() { selectedLanguage = val ?? 'th'; });
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      title: Text(isThai ? 'ใช้งาน' : 'Active'),
+                      value: isActive,
+                      onChanged: (val) {
+                        setStateDialog(() { isActive = val; });
+                      },
+                    )
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(isThai ? 'ยกเลิก' : 'Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _saveSupplier(supplier, {
+                      'thaiName': thaiNameCtrl.text.trim(),
+                      'englishName': englishNameCtrl.text.trim(),
+                      'thaiAddress': thaiAddressCtrl.text.trim(),
+                      'englishAddress': englishAddressCtrl.text.trim(),
+                      'contactInformation': contactInfoCtrl.text.trim(),
+                      'telephone': telephoneCtrl.text.trim(),
+                      'email': emailCtrl.text.trim(),
+                      'taxID': taxIDCtrl.text.trim(),
+                      'language': selectedLanguage,
+                      'isActive': isActive ? 'Y' : 'N',
+                    });
+                  },
+                  child: Text(isThai ? 'บันทึก' : 'Save'),
+                ),
+              ],
+            );
+          }
+        );
+      },
+    );
+  }
 
   Widget _buildTopHeader() {
     return Container(
@@ -26,10 +219,6 @@ class _SupplierScreenState extends State<SupplierScreen> {
         bottom: false,
         child: Row(
           children: [
-            IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
-              onPressed: () => Navigator.pop(context),
-            ),
             Expanded(
               child: Text(
                 isThai ? 'ผู้จำหน่าย' : 'Supplier',
@@ -46,31 +235,17 @@ class _SupplierScreenState extends State<SupplierScreen> {
                 );
               },
             ),
-            PopupMenuButton<int>(
-              icon: const Icon(Icons.menu, color: Colors.black),
-              onSelected: (value) {
-                if (value == 1) {
-                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AdminScreen(config: widget.config)));
-                } else if (value == 2) {
-                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => MerchandiseCategoryScreen(config: widget.config)));
-                } else if (value == 3) {
-                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => MerchandiseStockScreen(config: widget.config)));
-                } else if (value == 4) {
-                  // Already here
-                } else if (value == 5) {
-                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => SettingValueScreen(config: widget.config)));
-                } else if (value == 6) {
-                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => DocumentTypeScreen(config: widget.config)));
-                }
-              },
-              itemBuilder: (context) => [
-                PopupMenuItem(value: 1, child: Text(isThai ? 'ข้อมูลสาขา' : 'Branch Info')),
-                PopupMenuItem(value: 2, child: Text(isThai ? 'สินค้า' : 'Merchandise')),
-                PopupMenuItem(value: 3, child: Text(isThai ? 'สต็อก' : 'Stock')),
-                PopupMenuItem(value: 4, child: Text(isThai ? 'ผู้จำหน่าย' : 'Supplier')),
-                PopupMenuItem(value: 5, child: Text(isThai ? 'ตั้งค่า' : 'Setting')),
-                PopupMenuItem(value: 6, child: Text(isThai ? 'เอกสาร' : 'Document')),
-              ],
+            GeneralServices.getAdminPopupMenuButton(context, widget.config, _adminMenuList, isThai),
+            if (canCreate)
+              IconButton(
+                icon: Icon(Icons.add, color: canCreate ? Colors.black : Colors.grey),
+                onPressed: (canCreate) ? () => _showEditDialog() : null,
+                tooltip: isThai ? 'เพิ่มผู้จำหน่าย' : 'Add Supplier',
+              ),
+            IconButton(
+              icon: const Icon(Icons.refresh, color: Colors.black),
+              onPressed: _fetchSuppliers,
+              tooltip: isThai ? 'รีเฟรช' : 'Refresh',
             ),
           ],
         ),
@@ -86,7 +261,61 @@ class _SupplierScreenState extends State<SupplierScreen> {
         children: [
           _buildTopHeader(),
           Expanded(
-            child: Center(child: Text(isThai ? 'ผู้จำหน่าย' : 'Supplier')),
+            child: _isLoading && _suppliers.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : Column(
+                    children: [
+                      if (_error.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(_error, style: const TextStyle(color: Colors.red)),
+                        ),
+                      Expanded(
+                        child: RefreshIndicator(
+                          onRefresh: _fetchSuppliers,
+                          child: _suppliers.isEmpty
+                              ? ListView(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(32.0),
+                                      child: Center(child: Text(isThai ? 'ไม่มีข้อมูลผู้จำหน่าย' : 'No Suppliers')),
+                                    )
+                                  ],
+                                )
+                              : ListView.builder(
+                                  itemCount: _suppliers.length,
+                                  itemBuilder: (context, index) {
+                                    final supplier = _suppliers[index];
+                                    final title = isThai ? (supplier.thaiName ?? '') : (supplier.englishName ?? '');
+                                    final isInactive = supplier.isActive == 'N';
+                                    
+                                    return Card(
+                                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                      child: ListTile(
+                                        title: Text(title.isNotEmpty ? title : 'No Name'),
+                                        subtitle: Text(supplier.telephone ?? ''),
+                                        trailing: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            if (isInactive)
+                                              const IconButton(
+                                                icon: Icon(Icons.block, color: Colors.red),
+                                                onPressed: null,
+                                              ),
+                                            IconButton(
+                                              icon: Icon(Icons.edit, color: canUpdate ? Colors.blue : Colors.grey),
+                                              onPressed: canUpdate ? () => _showEditDialog(supplier: supplier) : null,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),

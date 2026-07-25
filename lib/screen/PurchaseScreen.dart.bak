@@ -4,6 +4,7 @@ import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
 import 'package:meorder_ppos/services/GeneralServices.dart';
 import 'package:meorder_ppos/services/InventoryServices.dart';
+import 'package:meorder_ppos/services/SyncService.dart';
 import 'package:meorder_ppos/screen/PPosScreen.dart';
 import 'package:intl/intl.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -48,6 +49,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   };
 
   List<PurchaseOrder> _poList = [];
+  PurchaseOrder? _selectedPO;
 
   // AddSection states
   String? _selectedSupplierID;
@@ -67,6 +69,8 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
 
   // AddItemSection states
   bool _showAddItem = false;
+  bool _showEditItem = false;
+  int? _editingItemIndex;
   final TextEditingController _searchController = TextEditingController();
   List<MerchandiseItem> _searchResult = [];
 
@@ -180,14 +184,24 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     final fromDateStr = DateFormat('yyyy-MM-dd').format(_fromDate) + 'T00:00:00.000';
     final toDateStr = DateFormat('yyyy-MM-dd').format(_toDate) + 'T23:59:59.999';
 
+    final allPOs = await isar.purchaseOrderList.where().findAll();
+    debugPrint('all purchaseOrderList length: ${allPOs.length}');
+    for (var po in allPOs) {
+      debugPrint('PO ID: ${po.id}, status: ${po.status}, lastUpdated: ${po.lastUpdated}');
+    }
+
     final result = await isar.purchaseOrderList
         .filter()
-        .lastUpdatedGreaterThan(fromDateStr)
-        .and()
-        .lastUpdatedLessThan(toDateStr)
+        .lastUpdatedBetween(fromDateStr, toDateStr)
         .findAll();
         
+    debugPrint('result length: ${result.length} (from: $fromDateStr, to: $toDateStr)');
+    for (var po in result) {
+      debugPrint('Result PO id: ${po.id}, status: ${po.status}, lastUpdated: ${po.lastUpdated}');
+    }
+
     final filteredResult = result.where((po) => statusList.contains(po.status)).toList();
+    debugPrint('filteredResult length: ${filteredResult.length} (status filter: $statusList)');
 
     setState(() {
       _poList = filteredResult;
@@ -298,9 +312,23 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                   subtitle: Text(statusText[po.status] ?? po.status ?? ''),
                   trailing: IconButton(
                     icon: const Icon(Icons.search),
-                    onPressed: () {
+                    onPressed: () async {
+                      final items = await isar.purchaseOrderItemList.where().filter().purchase_order_IDEqualTo(po.id ?? '').and().not().statusEqualTo('Cancelled').findAll();
+                      final logs = await isar.purchaseOrderLogList.where().filter().purchase_order_IDEqualTo(po.id ?? '').findAll();
+                      
                       setState(() {
                         _currentSection = 'Detail';
+                        _selectedPO = po;
+                        _currentPoItems = items;
+                        _selectedSupplierID = po.supplier_ID;
+                        _docNumberController.text = po.supplierDocumentNumber ?? '';
+                        _vatType = po.vatType ?? 'Excluded';
+                        _paymentType = po.paymentType ?? 'Cash';
+                        _sumAmountController.text = po.sumAmount?.toStringAsFixed(2) ?? '0.00';
+                        _vatAmountController.text = po.vatAmount?.toStringAsFixed(2) ?? '0.00';
+                        _totalAmountController.text = po.totalAmount?.toStringAsFixed(2) ?? '0.00';
+                        _paidAmountController.text = po.paidAmount?.toStringAsFixed(2) ?? '0.00';
+                        _remarkController.text = logs.isNotEmpty ? (logs.last.remark ?? '') : '';
                       });
                     },
                   ),
@@ -347,14 +375,23 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                           Text(isThai ? 'ผู้ขาย' : 'Supplier'),
                           const SizedBox(height: 8),
                           DropdownButtonFormField<String>(
-                            value: _selectedSupplierID,
+                            isExpanded: true,
+                            value: _supplierList.any((s) => s.id == _selectedSupplierID) ? _selectedSupplierID : null,
                             decoration: const InputDecoration(border: OutlineInputBorder()),
                             items: _supplierList.map((supplier) {
+                              String name = isThai ? (supplier.thaiName ?? '') : (supplier.englishName ?? '');
+                              if (name.length > 15) {
+                                name = '${name.substring(0, 15)}...';
+                              }
                               return DropdownMenuItem(
                                 value: supplier.id,
-                                child: Text(isThai ? (supplier.thaiName ?? '') : (supplier.englishName ?? '')),
+                                child: Text(
+                                  name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               );
                             }).toList(),
+
                             onChanged: (val) {
                               setState(() {
                                 _selectedSupplierID = val;
@@ -391,7 +428,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                           Text(isThai ? 'ประเภทภาษีมูลค่าเพิ่ม' : 'Vat Type'),
                           const SizedBox(height: 8),
                           DropdownButtonFormField<String>(
-                            value: _vatType,
+                            value: ['Non', 'Included', 'Excluded'].contains(_vatType) ? _vatType : 'Excluded',
                             decoration: const InputDecoration(border: OutlineInputBorder()),
                             items: [
                               DropdownMenuItem(value: 'Non', child: Text(isThai ? 'ไม่มี' : 'Non')),
@@ -415,7 +452,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                           Text(isThai ? 'ประเภทการชำระเงิน' : 'Payment Type'),
                           const SizedBox(height: 8),
                           DropdownButtonFormField<String>(
-                            value: _paymentType,
+                            value: ['Cash', 'MoneyTransfer'].contains(_paymentType) ? _paymentType : 'Cash',
                             decoration: const InputDecoration(border: OutlineInputBorder()),
                             items: [
                               DropdownMenuItem(value: 'Cash', child: Text(isThai ? 'เงินสด' : 'Cash')),
@@ -601,7 +638,9 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
           TextButton(
             onPressed: () {
               setState(() {
-                _currentPoItems.removeAt(index);
+                _currentPoItems[index].status = 'Cancelled';
+                _currentPoItems[index].isDirty = true;
+                _currentPoItems[index].lastUpdated = DateTime.now().toIso8601String();
                 _recalculateTotals();
               });
               Navigator.pop(context);
@@ -620,7 +659,9 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   void _recalculateTotals() {
     double sum = 0.0;
     for (var item in _currentPoItems) {
-      sum += (item.itemAmount ?? 0.0);
+      if (item.status != 'Cancelled') {
+        sum += (item.itemAmount ?? 0.0);
+      }
     }
     
     double vatAmt = 0.0;
@@ -642,6 +683,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   }
 
   Future<void> _processOrder(String status) async {
+    bool isDebug = true;
     String code = await GeneralServices.getDocumentCode('PURCHASE_ORDER');
     String poID = const Uuid().v4();
     
@@ -667,13 +709,17 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
       ..purchase_order_ID = poID
       ..status = status
       ..remark = _remarkController.text
-      ..shop_user_ID = int.tryParse(_config.user_ID ?? '0') ?? 0
+      ..shop_user_ID = int.tryParse(_config.UserID ?? '0') ?? 0
       ..lastUpdated = DateTime.now().toIso8601String()
       ..isDirty = true;
 
     await isar.writeTxn(() async {
       await isar.purchaseOrderList.put(po);
       await isar.purchaseOrderLogList.put(poLog);
+
+      if (isDebug) { 
+        debugPrint('save PurchaseOrder ID: ${po.id}, code: ${po.code}, status: ${po.status}');
+      }
       
       for (var item in _currentPoItems) {
         item.purchase_order_ID = poID;
@@ -681,18 +727,89 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
         item.lastUpdated = DateTime.now().toIso8601String();
         item.isDirty = true;
         await isar.purchaseOrderItemList.put(item);
+
+        if (isDebug) { 
+          debugPrint('save PurchaseOrderItem seq: ${item.seq}, receivedQuantity: ${item.receivedQuantity}, unitCost: ${item.unitCost}, itemAmount: ${item.itemAmount}');
+        }
       }
     });
 
     if (status == 'Received') {
       await InventoryServices.receivedPoIncreaseStock(poID);
     }
+
+    await SyncService.syncPurchaseOrder(_config!);
     
     setState(() {
       _currentSection = 'List';
       _currentPoItems.clear();
       _docNumberController.clear();
       _remarkController.clear();
+    });
+    await _handleSearchList();
+  }
+
+  Future<void> _updateOrder(String status) async {
+    if (_selectedPO == null) return;
+    
+    bool isDebug = true;
+    String poID = _selectedPO!.id ?? '';
+    
+    _selectedPO!
+      ..supplier_ID = _selectedSupplierID
+      ..supplierDocumentNumber = _docNumberController.text
+      ..vatType = _vatType
+      ..sumAmount = double.tryParse(_sumAmountController.text) ?? 0.0
+      ..vatAmount = double.tryParse(_vatAmountController.text) ?? 0.0
+      ..totalAmount = double.tryParse(_totalAmountController.text) ?? 0.0
+      ..paidAmount = double.tryParse(_paidAmountController.text) ?? 0.0
+      ..status = status
+      ..paymentType = _paymentType
+      ..lastUpdated = DateTime.now().toIso8601String()
+      ..isDirty = true;
+
+    final poLog = PurchaseOrderLog()
+      ..id = const Uuid().v4()
+      ..purchase_order_ID = poID
+      ..status = status
+      ..remark = _remarkController.text
+      ..shop_user_ID = int.tryParse(_config.UserID ?? '0') ?? 0
+      ..lastUpdated = DateTime.now().toIso8601String()
+      ..isDirty = true;
+
+    await isar.writeTxn(() async {
+      await isar.purchaseOrderList.put(_selectedPO!);
+      await isar.purchaseOrderLogList.put(poLog);
+
+      if (isDebug) { 
+        debugPrint('update PurchaseOrder ID: ${_selectedPO!.id}, code: ${_selectedPO!.code}, status: ${_selectedPO!.status}');
+      }
+      
+      for (var item in _currentPoItems) {
+        item.purchase_order_ID = poID;
+        item.status = status;
+        item.lastUpdated = DateTime.now().toIso8601String();
+        item.isDirty = true;
+        await isar.purchaseOrderItemList.put(item);
+
+        if (isDebug) { 
+          debugPrint('update PurchaseOrderItem seq: ${item.seq}, receivedQuantity: ${item.receivedQuantity}, unitCost: ${item.unitCost}, itemAmount: ${item.itemAmount}');
+        }
+      }
+    });
+
+    if (status == 'Received') {
+      await InventoryServices.receivedPoIncreaseStock(poID);
+    }
+
+    await SyncService.syncPurchaseOrder(_config);
+    
+    setState(() {
+      _currentSection = 'List';
+      _currentPoItems.clear();
+      _docNumberController.clear();
+      _remarkController.clear();
+      _selectedPO = null;
     });
     await _handleSearchList();
   }
@@ -1096,7 +1213,12 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     double price = double.tryParse(_unitPriceController.text) ?? 0.0;
     double rQty = double.tryParse(_receivedQuantityController.text) ?? 0.0;
     if (_unitPriceController.text.isNotEmpty && _receivedQuantityController.text.isNotEmpty) {
-      _itemAmountController.text = (price * rQty).toStringAsFixed(2);
+      if (rQty > 0.0) {
+        _itemAmountController.text = (price * rQty).toStringAsFixed(2);
+      } else if (_unitPriceController.text.isNotEmpty && _orderQuantityController.text.isNotEmpty) {
+        double oQty = double.tryParse(_orderQuantityController.text) ?? 0.0;
+        _itemAmountController.text = (price * oQty).toStringAsFixed(2);
+      }
     }
     _changeItemAmount('');
   }
@@ -1175,8 +1297,529 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     });
   }
 
+  Future<void> _startEditItem(int index) async {
+    final poItem = _currentPoItems[index];
+    final isar = Isar.getInstance()!;
+    MerchandiseItem? item;
+    MerchandisePack? pack;
+
+    if (poItem.stockType == 'merchandise_pack') {
+      pack = await isar.merchandisePackList.where().filter().idEqualTo(poItem.stockID ?? '').findFirst();
+      if (pack != null) {
+        item = await isar.merchandiseItemList.where().filter().idEqualTo(pack.merchandise_item_ID ?? '').findFirst();
+      }
+    } else {
+      item = await isar.merchandiseItemList.where().filter().idEqualTo(poItem.stockID ?? '').findFirst();
+    }
+
+    if (item == null) return;
+
+    int selectedUP = 0;
+    List<Map<String, dynamic>> unitPackList = [{'name': item.unitName, 'pack': null}];
+
+    final packList = await isar.merchandisePackList
+        .where()
+        .filter()
+        .merchandise_item_IDEqualTo(item.id)
+        .findAll();
+    
+    packList.sort((a, b) => (a.level ?? 0).compareTo(b.level ?? 0));
+
+    for (var p in packList) {
+      if (p.id == pack?.id) { selectedUP = p.level ?? 0; }
+      unitPackList.add({'name': p.packName, 'pack': p});
+    }
+
+    setState(() {
+      _selectedUP = selectedUP;
+      _unitPackList = unitPackList;
+      _selectedItem = item;
+      _selectedPack = pack;
+      _searchResult = [];
+      _editingItemIndex = index;
+      _showEditItem = true;
+      _showAddItem = false;
+      
+      if (pack != null) {
+        _selectedItemName = '${pack.packName} (${item?.productName})';
+      } else {
+        _selectedItemName = item?.productName ?? '';
+      }
+
+      _orderQuantityController.text = _formatNumber(poItem.orderQuantity);
+      _receivedQuantityController.text = _formatNumber(poItem.receivedQuantity);
+      _unitPriceController.text = _formatNumber(poItem.unitPrice);
+      _itemAmountController.text = _formatNumber(poItem.itemAmount);
+    });
+  }
+
+  void _updateItem() {
+    if (_selectedItem == null || _editingItemIndex == null) return;
+    
+    double itemAmt = double.tryParse(_itemAmountController.text) ?? 0.0;
+    double rQty = double.tryParse(_receivedQuantityController.text) ?? 1.0;
+    double oQty = double.tryParse(_orderQuantityController.text) ?? 1.0;
+    double price = double.tryParse(_unitPriceController.text) ?? 0.0;
+    
+    double costAmount = itemAmt;
+
+    String priceType = _settingValue['FOC_PRICE_TYPE'] ?? 'PriceNon';
+    
+    if ((priceType == 'PriceNon' || priceType == 'PriceIncluded') && _vatType == 'Excluded') {
+      costAmount += (costAmount * _vatPercent / 100);
+    } else if (priceType == 'PriceExcluded' && _vatType == 'Included') {
+      costAmount = costAmount * 100 / (_vatPercent + 100);
+    }
+
+    double unitCost = rQty > 0 ? costAmount / rQty : 0.0;
+
+    final existingItem = _currentPoItems[_editingItemIndex!];
+    existingItem.stockType = _selectedPack != null ? 'merchandise_pack' : 'merchandise_item';
+    existingItem.stockID = _selectedPack?.id ?? _selectedItem?.id;
+    existingItem.orderQuantity = oQty;
+    existingItem.unitPrice = price;
+    existingItem.itemAmount = itemAmt;
+    existingItem.receivedQuantity = rQty;
+    existingItem.unitCost = unitCost;
+    existingItem.lastUpdated = DateTime.now().toIso8601String();
+    existingItem.isDirty = true;
+
+    setState(() {
+      _selectedItem = null;
+      _selectedPack = null;
+      _showEditItem = false;
+      _editingItemIndex = null;
+      _recalculateTotals();
+    });
+  }
+
+  Widget _buildEditItemSection() {
+    return Column(
+      children: [
+        // Item form if selected
+        if (_selectedItem != null) ...[
+          // Row 2
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(
+              _selectedItemName,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
+          // Row 3
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
+            child: Wrap(
+              spacing: 8.0,
+              children: _unitPackList.map((up) {
+                final pack = up['pack'];
+                final int level = pack?.level ?? 0;
+                final bool isSelected = _selectedUP == level;
+                return ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isSelected ? Colors.blue : Colors.grey[300],
+                    foregroundColor: isSelected ? Colors.white : Colors.black,
+                  ),
+                  onPressed: () => _addToItem(_selectedItem!, pack),
+                  child: Text(up['name'] ?? ''),
+                );
+              }).toList(),
+            ),
+          ),
+          // Row 4
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _orderQuantityController,
+                    decoration: InputDecoration(
+                      labelText: isThai ? 'จำนวนที่สั่ง' : 'Order Quantity',
+                      border: const OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                    onChanged: _changeOrderQuantity,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _receivedQuantityController,
+                    decoration: InputDecoration(
+                      labelText: isThai ? 'จำนวนที่ได้รับ' : 'Received Quantity',
+                      border: const OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                    onChanged: _changeUnitPrice,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Row 4 (continued)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _unitPriceController,
+                    decoration: InputDecoration(
+                      labelText: isThai ? 'ราคาต่อหน่วย' : 'Unit Price',
+                      border: const OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                    onChanged: _changeUnitPrice,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _itemAmountController,
+                    decoration: InputDecoration(
+                      labelText: isThai ? 'รวม' : 'Item Amount',
+                      border: const OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                    onChanged: _changeItemAmount,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Row 5
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.25,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                    onPressed: () {
+                      setState(() {
+                        _showEditItem = false;
+                        _editingItemIndex = null;
+                        _selectedItem = null;
+                        _selectedPack = null;
+                      });
+                    },
+                    child: Text(isThai ? 'ยกเลิก' : 'Cancel', style: const TextStyle(color: Colors.white)),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+                    onPressed: _updateItem,
+                    child: Text(isThai ? 'บันทึก' : 'Save', style: const TextStyle(color: Colors.white)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildDetailSection() {
-    return const Center(child: Text('Detail Section Placeholder'));
+    if (_selectedPO == null) return const Center(child: Text('No PO selected'));
+    final po = _selectedPO!;
+    bool isEditable = po.status == 'Created';
+
+    if (_showAddItem && isEditable) {
+      return _buildAddItemSection();
+    }
+    if (_showEditItem && isEditable) {
+      return _buildEditItemSection();
+    }
+
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Row 0: Header
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  color: Colors.grey[200],
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    statusText[po.status] ?? (po.status ?? ''),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                // Row 1: Supplier & Document Number
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(isThai ? 'ผู้ขาย' : 'Supplier'),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            isExpanded: true,
+                            value: _supplierList.any((s) => s.id == _selectedSupplierID) ? _selectedSupplierID : null,
+                            decoration: const InputDecoration(border: OutlineInputBorder()),
+                            items: _supplierList.map((supplier) {
+                              String name = isThai ? (supplier.thaiName ?? '') : (supplier.englishName ?? '');
+                              if (name.length > 15) {
+                                name = '${name.substring(0, 15)}...';
+                              }
+                              return DropdownMenuItem(
+                                value: supplier.id,
+                                child: Text(
+                                  name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: isEditable ? (val) {
+                              setState(() {
+                                _selectedSupplierID = val;
+                              });
+                            } : null,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(isThai ? 'หมายเลขเอกสาร' : 'Document Number'),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: _docNumberController,
+                            decoration: const InputDecoration(border: OutlineInputBorder()),
+                            readOnly: !isEditable,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Row 3: Vat Type & Payment Type
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(isThai ? 'ประเภทภาษีมูลค่าเพิ่ม' : 'Vat Type'),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            value: ['Non', 'Included', 'Excluded'].contains(_vatType) ? _vatType : 'Excluded',
+                            decoration: const InputDecoration(border: OutlineInputBorder()),
+                            items: [
+                              DropdownMenuItem(value: 'Non', child: Text(isThai ? 'ไม่มี' : 'Non')),
+                              DropdownMenuItem(value: 'Included', child: Text(isThai ? 'รวม' : 'Included')),
+                              DropdownMenuItem(value: 'Excluded', child: Text(isThai ? 'ไม่รวม' : 'Excluded')),
+                            ],
+                            onChanged: isEditable ? (val) {
+                              setState(() {
+                                _vatType = val ?? 'Excluded';
+                              });
+                            } : null,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(isThai ? 'ประเภทการชำระเงิน' : 'Payment Type'),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            value: ['Cash', 'MoneyTransfer'].contains(_paymentType) ? _paymentType : 'Cash',
+                            decoration: const InputDecoration(border: OutlineInputBorder()),
+                            items: [
+                              DropdownMenuItem(value: 'Cash', child: Text(isThai ? 'เงินสด' : 'Cash')),
+                              DropdownMenuItem(value: 'MoneyTransfer', child: Text(isThai ? 'โอนเงิน' : 'Money Transfer')),
+                            ],
+                            onChanged: isEditable ? (val) {
+                              setState(() {
+                                _paymentType = val ?? 'Cash';
+                              });
+                            } : null,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                // Middle section: Item list
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _currentPoItems.length,
+                  itemBuilder: (context, index) {
+                    final item = _currentPoItems[index];
+                    if (item.status == 'Cancelled') return const SizedBox.shrink();
+                    return FutureBuilder<Map<String, dynamic>>(
+                      future: _getPoItemDetails(item),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) return const CircularProgressIndicator();
+                        final details = snapshot.data!;
+                        return Card(
+                          child: ListTile(
+                            onTap: isEditable ? () => _startEditItem(index) : null,
+                            title: Text(details['productName'] ?? ''),
+                            subtitle: Text('${_formatNumber(item.orderQuantity)} ${details['unitName']} @${_formatNumber(item.unitPrice)}'),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _formatNumber(item.itemAmount),
+                                  style: const TextStyle(color: Colors.blue, fontSize: 20),
+                                ),
+                                if (isEditable)
+                                  IconButton(
+                                    icon: const Icon(Icons.delete, color: Colors.red),
+                                    onPressed: () => _confirmDeleteItem(index),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                // Add Item Button
+                if (isEditable)
+                  ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        _showAddItem = true;
+                        _searchResult = [];
+                        _searchController.clear();
+                      });
+                    },
+                    child: Text(isThai ? 'เพิ่มรายการ' : 'Add Item'),
+                  ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _remarkController,
+                  decoration: InputDecoration(
+                    labelText: isThai ? 'หมายเหตุ' : 'Remark',
+                    border: const OutlineInputBorder(),
+                  ),
+                  maxLines: 2,
+                  readOnly: !isEditable,
+                ),
+              ],
+            ),
+          ),
+        ),
+        // Footer fixed bottom Row 3
+        Container(
+          padding: const EdgeInsets.all(16),
+          color: Colors.grey[200],
+          child: Column(
+            children: [
+              // Row 1
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _sumAmountController,
+                      decoration: InputDecoration(
+                        labelText: isThai ? 'รวม' : 'Sum Amount',
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: isEditable ? _updateTotalAmount : null,
+                      readOnly: !isEditable,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _vatAmountController,
+                      decoration: InputDecoration(
+                        labelText: isThai ? 'ภาษีมูลค่าเพิ่ม' : 'Vat Amount',
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: isEditable ? _updateTotalAmount : null,
+                      readOnly: !isEditable,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Row 2
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _totalAmountController,
+                      decoration: InputDecoration(
+                        labelText: isThai ? 'รวมทั้งหมด' : 'Total Amount',
+                        border: const OutlineInputBorder(),
+                      ),
+                      readOnly: !isEditable,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _paidAmountController,
+                      decoration: InputDecoration(
+                        labelText: isThai ? 'จำนวนเงินที่จ่าย' : 'Paid Amount',
+                        border: const OutlineInputBorder(),
+                      ),
+                      readOnly: !isEditable,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              // Row 3
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: () {
+                  if (po.status == 'Created') {
+                    return _status.keys.map((statusKey) {
+                      Widget title = Text(statusText[statusKey] ?? statusKey);
+                      if (statusKey == 'Created') {
+                        title = Text(isThai ? 'บันทึก' : 'Save');
+                      }
+                      return ElevatedButton(
+                        onPressed: () => _updateOrder(statusKey),
+                        child: title,
+                      );
+                    }).toList();
+                  } else if (po.status == 'Issued') {
+                    return _status.keys.where((k) => k == 'Received' || k == 'Cancelled').map((statusKey) {
+                      return ElevatedButton(
+                        onPressed: () => _updateOrder(statusKey),
+                        child: Text(statusText[statusKey] ?? statusKey),
+                      );
+                    }).toList();
+                  }
+                  return <Widget>[];
+                }(),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -1203,6 +1846,13 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
               setState(() {
                 _currentSection = 'List';
               });
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () async {
+              await SyncService.syncPurchaseOrder(_config);
+              _handleSearchList();
             },
           ),
           if (poCreate || poFull)
