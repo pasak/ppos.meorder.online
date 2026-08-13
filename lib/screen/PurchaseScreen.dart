@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:isar/isar.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
@@ -211,6 +213,52 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   String _formatNumber(double? val) {
     if (val == null) return '';
     return val % 1 == 0 ? val.toInt().toString() : val.toString();
+  }
+
+  String _formatDate(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return '-';
+    try {
+      DateTime dt = DateTime.parse(dateStr);
+      int year = isThai ? dt.year + 543 : dt.year;
+      return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/$year';
+    } catch (_) {
+      return dateStr;
+    }
+  }
+
+  Future<void> _copyPurchaseOrder() async {
+    final po = _selectedPO;
+    if (po == null) return;
+    
+    final sup = _supplierList.firstWhere(
+      (s) => s.id == po.supplier_ID,
+      orElse: () => Supplier(),
+    );
+
+    String textToCopy = '';
+    textToCopy += '${isThai ? 'ใบสั่งซื้อเลขที่' : 'Purchase order #'}: ${po.code ?? ''}\n';
+    textToCopy += '${isThai ? 'วันที่สั่งซื้อ' : 'Order date'}: ${_formatDate(po.lastUpdated)}\n';
+    textToCopy += '${isThai ? 'ชื่อร้าน' : 'Shop name'}: ${_config.ShopName ?? ''}\n';
+    textToCopy += '${isThai ? 'สาขา' : 'Branch name'}: ${_config.BranchName ?? ''}\n';
+    textToCopy += '${isThai ? 'ที่อยู่' : 'Address'}: ${_config.Address ?? ''}\n';
+    textToCopy += '${isThai ? 'โทร' : 'Telephone'}: ${_config.Telephone ?? ''}\n';
+    textToCopy += '${isThai ? 'ผู้จำหน่าย' : 'Supplier name'}: ${isThai ? (sup.thaiName ?? '') : (sup.englishName ?? '')}\n';
+    textToCopy += '${isThai ? 'ที่อยู่' : 'Address'}: ${isThai ? (sup.thaiAddress ?? '') : (sup.englishAddress ?? '')}\n';
+    textToCopy += '${isThai ? 'โทร' : 'Telephone'}: ${sup.telephone ?? ''}\n';
+    textToCopy += '${isThai ? 'อีเมล' : 'Email'}: ${sup.email ?? ''}\n\n';
+    
+    textToCopy += '${isThai ? 'รายการสั่งซื้อ' : 'Order items'}:\n';
+    for (var item in _currentPoItems) {
+      final details = await _getPoItemDetails(item);
+      textToCopy += '${details['productName'] ?? ''} ${_formatNumber(item.orderQuantity)} ${details['unitName'] ?? ''}\n';
+    }
+
+    await Clipboard.setData(ClipboardData(text: textToCopy));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(isThai ? 'คัดลอกใบสั่งซื้อแล้ว' : 'Copy purchase order done')),
+      );
+    }
   }
 
   Future<void> _selectDate(BuildContext context, bool isFrom) async {
@@ -789,12 +837,6 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
       }
       
       for (var item in _currentPoItems) {
-        /*
-        item.purchase_order_ID = poID;
-        item.status = status;
-        item.lastUpdated = DateTime.now().toIso8601String();
-        item.isDirty = true;
-        */
         await isar.purchaseOrderItemList.put(item);
 
         if (isDebug) { 
@@ -1557,9 +1599,20 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                   color: Colors.grey[200],
                   width: double.infinity,
                   margin: const EdgeInsets.only(bottom: 16),
-                  child: Text(
-                    statusText[po.status] ?? (po.status ?? ''),
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        statusText[po.status] ?? (po.status ?? ''),
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                      if (po.status == 'Created')
+                        ElevatedButton.icon(
+                          onPressed: _copyPurchaseOrder,
+                          icon: const Icon(Icons.copy),
+                          label: Text(isThai ? 'คัดลอก' : 'Copy'),
+                        ),
+                    ],
                   ),
                 ),
                 // Row 1: Supplier & Document Number
@@ -1835,7 +1888,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
         title: Text(isThai ? 'สั่งซื้อ' : 'Purchase'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.home),
+            icon: const Icon(CupertinoIcons.home),
             onPressed: () {
               Navigator.pushAndRemoveUntil(
                 context,
@@ -1847,7 +1900,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.list),
+            icon: const Icon(CupertinoIcons.list_bullet),
             onPressed: () {
               setState(() {
                 _currentSection = 'List';
@@ -1855,7 +1908,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(CupertinoIcons.refresh),
             onPressed: () async {
               await SyncService.syncPurchaseOrder(_config);
               _handleSearchList();
@@ -1863,7 +1916,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
           ),
           if (poCreate || poFull)
             IconButton(
-              icon: const Icon(Icons.add),
+              icon: const Icon(CupertinoIcons.add),
               onPressed: () {
                 setState(() {
                   _currentSection = 'Add';

@@ -846,8 +846,10 @@ class _InitScreenState extends State<InitScreen> {
                     stock.storeID = _parseInt(item['StoreID'] ?? item['storeID']);
                     stock.stockType = _parseString(item['StockType'] ?? item['stockType']);
                     stock.stockID = _parseString(item['StockID'] ?? item['stockID']);
+                    stock.unitCost = _parseDouble(item['UnitCost'] ?? item['unitCost']);
                     stock.currentQuantity = _parseDouble(item['CurrentQuantity'] ?? item['currentQuantity']);
                     stock.availableQuantity = _parseDouble(item['AvailableQuantity'] ?? item['availableQuantity']);
+                    stock.createdAt = _parseString(item['CreatedAt'] ?? item['createdAt']);
                     stock.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
                     stock.isDirty = false;
 

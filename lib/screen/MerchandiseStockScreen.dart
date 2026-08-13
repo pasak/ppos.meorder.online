@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/screen/PPosScreen.dart';
 import 'package:meorder_ppos/services/GeneralServices.dart';
@@ -441,7 +442,7 @@ class _MerchandiseStockScreenState extends State<MerchandiseStockScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.home, color: Colors.black),
+                  icon: const Icon(CupertinoIcons.home, color: Colors.black),
                   onPressed: () {
                     Navigator.pushAndRemoveUntil(
                       context,

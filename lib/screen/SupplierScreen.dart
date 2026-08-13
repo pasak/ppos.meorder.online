@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/screen/PPosScreen.dart';
 import 'package:meorder_ppos/services/GeneralServices.dart';
@@ -25,6 +26,8 @@ class _SupplierScreenState extends State<SupplierScreen> {
   bool canCreate = false;
   bool canUpdate = false;
   bool canDelete = false;
+
+  bool activeSelected = true;
 
   @override
   void initState() {
@@ -58,7 +61,8 @@ class _SupplierScreenState extends State<SupplierScreen> {
 
     try {
       final isar = Isar.getInstance()!;
-      final rawSuppliers = await isar.supplierList.where().findAll();
+      final isActiveStr = activeSelected ? 'Y' : 'N';
+      final rawSuppliers = await isar.supplierList.filter().isActiveEqualTo(isActiveStr).findAll();
       
       setState(() {
         _suppliers = rawSuppliers;
@@ -162,8 +166,8 @@ class _SupplierScreenState extends State<SupplierScreen> {
                       value: selectedLanguage,
                       decoration: InputDecoration(labelText: isThai? 'ภาษา' : 'Language', border: const OutlineInputBorder()),
                       items: [
-                        DropdownMenuItem(value: 'th', child: Text( isThai? 'ภาษาไทย' : 'Thai')),
-                        DropdownMenuItem(value: 'en', child: Text( isThai? 'ภาษาอังกฤษ' : 'English')),
+                        DropdownMenuItem(value: 'th', child: Text( isThai? 'ไทย' : 'Thai')),
+                        DropdownMenuItem(value: 'en', child: Text( isThai? 'อังกฤษ' : 'English')),
                       ],
                       onChanged: (val) {
                         setStateDialog(() { selectedLanguage = val ?? 'th'; });
@@ -211,41 +215,102 @@ class _SupplierScreenState extends State<SupplierScreen> {
     );
   }
 
+  void _showStatusChangeConfirmDialog(Supplier supplier, String newStatus) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(newStatus == 'N' 
+            ? (isThai ? 'ยืนยันการลบ' : 'Confirm delete')
+            : (isThai ? 'ยืนยันการกู้คืน' : 'Confirm undelete')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(isThai ? 'ยกเลิก' : 'Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _saveSupplier(supplier, {
+                'thaiName': supplier.thaiName,
+                'englishName': supplier.englishName,
+                'thaiAddress': supplier.thaiAddress,
+                'englishAddress': supplier.englishAddress,
+                'contactInformation': supplier.contactInformation,
+                'telephone': supplier.telephone,
+                'email': supplier.email,
+                'taxID': supplier.taxID,
+                'language': supplier.language,
+                'isActive': newStatus,
+              });
+            },
+            child: Text(isThai ? 'ยืนยัน' : 'Confirm'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTopHeader() {
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: SafeArea(
         bottom: false,
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                isThai ? 'ผู้จำหน่าย' : 'Supplier',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    isThai ? 'ผู้จำหน่าย' : 'Supplier',
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(CupertinoIcons.home, color: Colors.black),
+                  onPressed: () {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (context) => PPosScreen(config: widget.config)),
+                      (Route<dynamic> route) => false,
+                    );
+                  },
+                ),
+                GeneralServices.getAdminPopupMenuButton(context, widget.config, _adminMenuList, isThai),
+                if (canCreate)
+                  IconButton(
+                    icon: Icon(CupertinoIcons.add, color: canCreate ? Colors.black : Colors.grey),
+                    onPressed: (canCreate) ? () => _showEditDialog() : null,
+                    tooltip: isThai ? 'เพิ่มผู้จำหน่าย' : 'Add Supplier',
+                  ),
+                IconButton(
+                  icon: const Icon(CupertinoIcons.refresh, color: Colors.black),
+                  onPressed: () {
+                    setState(() { activeSelected = true; });
+                    _fetchSuppliers();
+                  },
+                  tooltip: isThai ? 'ใช้งาน' : 'Active',
+                ),
+                IconButton(
+                  icon: const Icon(Icons.restore, color: Colors.black),
+                  onPressed: () {
+                    setState(() { activeSelected = false; });
+                    _fetchSuppliers();
+                  },
+                  tooltip: isThai ? 'ไม่ใช้งาน' : 'InActive',
+                ),
+              ],
             ),
-            IconButton(
-              icon: const Icon(Icons.home, color: Colors.black),
-              onPressed: () {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => PPosScreen(config: widget.config)),
-                  (Route<dynamic> route) => false,
-                );
-              },
-            ),
-            GeneralServices.getAdminPopupMenuButton(context, widget.config, _adminMenuList, isThai),
-            if (canCreate)
-              IconButton(
-                icon: Icon(Icons.add, color: canCreate ? Colors.black : Colors.grey),
-                onPressed: (canCreate) ? () => _showEditDialog() : null,
-                tooltip: isThai ? 'เพิ่มผู้จำหน่าย' : 'Add Supplier',
-              ),
-            IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.black),
-              onPressed: _fetchSuppliers,
-              tooltip: isThai ? 'รีเฟรช' : 'Refresh',
+            Row(
+              children: [
+                Text(
+                  activeSelected 
+                      ? (isThai ? 'ใช้งาน' : 'Active') 
+                      : (isThai ? 'ไม่ใช้งาน' : 'Inactive'),
+                  style: const TextStyle(fontSize: 20, color: Colors.black),
+                ),
+              ],
             ),
           ],
         ),
@@ -287,7 +352,7 @@ class _SupplierScreenState extends State<SupplierScreen> {
                                   itemBuilder: (context, index) {
                                     final supplier = _suppliers[index];
                                     final title = isThai ? (supplier.thaiName ?? '') : (supplier.englishName ?? '');
-                                    final isInactive = supplier.isActive == 'N';
+                                    final isActive = supplier.isActive == 'Y';
                                     
                                     return Card(
                                       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -297,15 +362,23 @@ class _SupplierScreenState extends State<SupplierScreen> {
                                         trailing: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            if (isInactive)
-                                              const IconButton(
-                                                icon: Icon(Icons.block, color: Colors.red),
-                                                onPressed: null,
+                                            if (isActive) ...[
+                                              if (canUpdate)
+                                                IconButton(
+                                                  icon: const Icon(Icons.edit, color: Colors.blue),
+                                                  onPressed: () => _showEditDialog(supplier: supplier),
+                                                ),
+                                              if (canDelete)
+                                                IconButton(
+                                                  icon: const Icon(Icons.delete, color: Colors.red),
+                                                  onPressed: () => _showStatusChangeConfirmDialog(supplier, 'N'),
+                                                ),
+                                            ] else if (canDelete) ...[
+                                              IconButton(
+                                                icon: const Icon(Icons.restore, color: Colors.green),
+                                                onPressed: () => _showStatusChangeConfirmDialog(supplier, 'Y'),
                                               ),
-                                            IconButton(
-                                              icon: Icon(Icons.edit, color: canUpdate ? Colors.blue : Colors.grey),
-                                              onPressed: canUpdate ? () => _showEditDialog(supplier: supplier) : null,
-                                            ),
+                                            ],
                                           ],
                                         ),
                                       ),

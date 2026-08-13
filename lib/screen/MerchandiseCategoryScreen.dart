@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/screen/PPosScreen.dart';
 import 'package:meorder_ppos/services/GeneralServices.dart';
@@ -394,7 +395,7 @@ class _MerchandiseCategoryScreenState extends State<MerchandiseCategoryScreen> {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.home, color: Colors.black),
+              icon: const Icon(CupertinoIcons.home, color: Colors.black),
               onPressed: () {
                 Navigator.pushAndRemoveUntil(
                   context,
@@ -406,12 +407,12 @@ class _MerchandiseCategoryScreenState extends State<MerchandiseCategoryScreen> {
             GeneralServices.getAdminPopupMenuButton(context, widget.config, _adminMenuList, isThai),
             if (canCreate)
               IconButton(
-                icon: Icon(Icons.add, color: canCreate ? Colors.black : Colors.grey),
+                icon: Icon(CupertinoIcons.add, color: canCreate ? Colors.black : Colors.grey),
                 onPressed: (canCreate) ? () => _showEditDialog(parentType: 'shop', parentId: widget.config.shop_ID) : null,
                 tooltip: isThai ? 'เพิ่มหมวดหมู่หลัก' : 'Add Main Category',
               ),
             IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.black),
+              icon: const Icon(CupertinoIcons.refresh, color: Colors.black),
               onPressed: _fetchMerchandiseCategories,
               tooltip: isThai ? 'รีเฟรช' : 'Refresh',
             ),

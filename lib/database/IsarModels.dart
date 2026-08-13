@@ -15,6 +15,8 @@ class User {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'roleList')
@@ -27,6 +29,8 @@ class Role {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'roleTransactionPermissionList')
@@ -41,6 +45,8 @@ class RoleTransactionPermission {
   String? partialAmount;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'roleMasterPermissionList')
@@ -58,6 +64,8 @@ class RoleMasterPermission {
   String? canDelete;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'shopCustomerList')
@@ -77,6 +85,8 @@ class ShopCustomer {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'shopTableList')
@@ -90,6 +100,8 @@ class ShopTable {
   String? status;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'settingValueList')
@@ -104,6 +116,8 @@ class SettingValue {
   String? list;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'documentCodeList')
@@ -119,6 +133,8 @@ class DocumentCode {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'documentTypeList')
@@ -129,6 +145,8 @@ class DocumentType {
   String? printerModel;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'documentTemplateList')
@@ -144,6 +162,8 @@ class DocumentTemplate {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'foodCategoryList')
@@ -159,6 +179,8 @@ class FoodCategory {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'foodSizeList')
@@ -175,6 +197,8 @@ class FoodSize {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'foodItemList')
@@ -198,6 +222,8 @@ class FoodItem {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'foodItemSizeList')
@@ -211,6 +237,8 @@ class FoodItemSize {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'foodOptionList')
@@ -225,6 +253,8 @@ class FoodOption {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'foodChoiceList')
@@ -247,6 +277,8 @@ class FoodChoice {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'foodChoiceSizeList')
@@ -260,6 +292,8 @@ class FoodChoiceSize {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'receiptList')
@@ -284,6 +318,8 @@ class Receipt {
   String? slipFileName;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'shopOpenTableList')
@@ -299,6 +335,8 @@ class ShopOpenTable {
   String? status;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'foodOrderList')
@@ -316,6 +354,8 @@ class FoodOrder {
   String? status;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'foodOrderItemList')
@@ -334,6 +374,8 @@ class FoodOrderItem {
   String? description;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'paymentList')
@@ -348,6 +390,8 @@ class Payment {
   String? lastUpdated;
   String? name;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'paymentValueList')
@@ -363,6 +407,8 @@ class PaymentValue {
   String? type;
   String? localPicture;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'lastSyncList')
@@ -372,7 +418,8 @@ class LastSync {
   int? id;
   String? master;
   String? receipt;
-  String? purchaseOrder;
+  String? purchaseOrder; 
+  String? stockCount;
 }
 
 @Collection(accessor: 'paymentTransactionList')
@@ -386,6 +433,8 @@ class PaymentTransaction {
   String? verifyReason;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'merchandiseCategoryList')
@@ -399,6 +448,8 @@ class MerchandiseCategory {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'merchandiseItemList')
@@ -460,6 +511,8 @@ class ReceiptItem {
   double? discountAmount;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'receiptItemStockList')
@@ -472,6 +525,8 @@ class ReceiptItemStock {
   double? quantity;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'merchandiseStockList')
@@ -489,6 +544,8 @@ class MerchandiseStock {
   String? createdAt;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'transferStockList')
@@ -505,6 +562,8 @@ class TransferStock {
   double? toQuantity;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'purchaseOrderList')
@@ -526,6 +585,8 @@ class PurchaseOrder {
   String? paymentType;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'purchaseOrderLogList')
@@ -539,6 +600,8 @@ class PurchaseOrderLog {
   int? shop_user_ID;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'purchaseOrderItemList')
@@ -558,6 +621,8 @@ class PurchaseOrderItem {
   String? status;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'supplierList')
@@ -580,6 +645,8 @@ class Supplier {
   String? isActive;
   String? lastUpdated;
   bool isDirty = false;
+  @ignore
+  bool selected = true;
 }
 
 @Collection(accessor: 'merchandisePurchaseList')
@@ -597,6 +664,96 @@ class MerchandisePurchase {
   String? orderStockType;
   String? orderStockID;
   double? orderQuantity;
+  String? lastUpdated;
+  bool isDirty = false;
+  @ignore
+  bool selected = true;
+}
+
+@Collection(accessor: 'stockCountList')
+class StockCount {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? code;
+  String? storeType;
+  String? storeID;
+  String? status;
+  String? lastUpdated;
+  bool isDirty = false;
+}
+
+@Collection(accessor: 'stockCountLogList')
+class StockCountLog {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? stock_count_ID;
+  String? status;
+  String? remark;
+  int? shop_user_ID;
+  String? lastUpdated;
+  bool isDirty = false;
+}
+
+@Collection(accessor: 'stockCountItemList')
+class StockCountItem {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? stock_count_ID;
+  int? seq;
+  String? stockType;
+  String? stockID;
+  double? countQuantity;
+  double? diffQuantity;
+  String? status;
+  String? lastUpdated;
+  bool isDirty = false;
+  @ignore
+  bool selected = true;
+  double? currentQuantity;
+  double? unitCost;
+}
+
+
+@Collection(accessor: 'stockAdjustList')
+class StockAdjust {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? code;
+  String? stock_count_ID;
+  String? adjustType;
+  String? status;
+  String? lastUpdated;
+  bool isDirty = false;
+}
+
+@Collection(accessor: 'stockAdjustLogList')
+class StockAdjustLog {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? stock_adjust_ID;
+  String? status;
+  String? remark;
+  int? shop_user_ID;
+  String? lastUpdated;
+  bool isDirty = false;
+}
+
+@Collection(accessor: 'stockAdjustItemList')
+class StockAdjustItem {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? stock_adjust_ID;
+  String? stock_count_item_ID;
+  double? unitCost;
+  double? adjustQuantity;
+  double? currentQuantity;
+  String? status;
   String? lastUpdated;
   bool isDirty = false;
 }

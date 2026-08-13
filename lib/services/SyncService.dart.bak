@@ -54,8 +54,10 @@ class SyncService {
     };
 
     final merchandiseCategories = await isar.merchandiseCategoryList.where().filter().isDirtyEqualTo(true).findAll();
-    final merchandiseitemss = await isar.merchandiseItemList.where().filter().isDirtyEqualTo(true).findAll();
+    final merchandiseItems = await isar.merchandiseItemList.where().filter().isDirtyEqualTo(true).findAll();
+    final merchandisePacks = await isar.merchandisePackList.where().filter().isDirtyEqualTo(true).findAll();
     final suppliers = await isar.supplierList.where().filter().isDirtyEqualTo(true).findAll();
+    final merchandisePurchases = await isar.merchandisePurchaseList.where().filter().isDirtyEqualTo(true).findAll();
     final settingValues = await isar.settingValueList.where().filter().isDirtyEqualTo(true).findAll();
     final documentTypes = await isar.documentTypeList.where().filter().isDirtyEqualTo(true).findAll();
 
@@ -87,7 +89,9 @@ class SyncService {
         });
       }).toList(),
       
-      'MerchandiseItemList': merchandiseitemss.map((e) {
+      'MerchandiseItemList': merchandiseItems.map((e) {
+        debugPrint('syncMaster e.price = ${e.price}, e.localPicture = ${e.localPicture}');
+
         return capitalizeKeys({
           'id': e.id,
           'barcode': e.barcode,
@@ -95,8 +99,26 @@ class SyncService {
           'productName': e.productName,
           'price': e.price,
           'unitName': e.unitName,
-          'picture': e.picture,
+          'picture': e.localPicture,
           'tax': e.tax,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+      
+      'MerchandisePackList': merchandisePacks.map((e) {
+        debugPrint('syncMaster e.price = ${e.price}, e.localPicture = ${e.localPicture}');
+
+        return capitalizeKeys({
+          'id': e.id,
+          'barcode': e.barcode,
+          'sku': e.sku,
+          'merchandise_item_ID': e.merchandise_item_ID,
+          'level': e.level,
+          'quantity': e.quantity,
+          'packName': e.packName,
+          'price': e.price,
+          'picture': e.localPicture,
           'isActive': e.isActive,
           'lastUpdated': e.lastUpdated,
         });
@@ -121,6 +143,24 @@ class SyncService {
           'lastUpdated': e.lastUpdated,
         });
       }).toList(),
+      
+      'MerchandisePurchaseList': merchandisePurchases.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'merchandise_item_ID': e.merchandise_item_ID,
+          'storeType': e.storeType,
+          'storeID': e.storeID,
+          'supplier_ID': e.supplier_ID,
+          'minimiumStockType': e.minimiumStockType,
+          'minimiumStockID': e.minimiumStockID,
+          'minimiumQuantity': e.minimiumQuantity,
+          'orderStockType': e.orderStockType,
+          'orderStockID': e.orderStockID,
+          'orderQuantity': e.orderQuantity,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
       'SettingValueList': settingValues.map((e) {
         return capitalizeKeys({
           'id': e.id,
@@ -132,6 +172,7 @@ class SyncService {
           'lastUpdated': e.lastUpdated,
         });
       }).toList(),
+
       'DocumentTypeList': documentTypes.map((e) {
         return capitalizeKeys({
           'id': e.id,
@@ -141,20 +182,63 @@ class SyncService {
       }).toList(),
     };
 
-    final Map<String, dynamic> requestBody = {
-      'shop_branch_service_ID': config.shop_branch_service_ID,
-      'Language': config.language ?? 'th',
-      'LastSync': syncTime,
-    };
+    var request = http.MultipartRequest('POST', uri);
+    request.headers.addAll({
+      'Authorization': 'Bearer ${config.apiToken}',
+    });
+
+    request.fields['shop_branch_service_ID'] = config.shop_branch_service_ID.toString();
+    request.fields['Language'] = config.language ?? 'th';
+    request.fields['LastSync'] = syncTime;
+
+    pushData.forEach((key, value) {
+      request.fields[key] = jsonEncode(value);
+    });
+
+    final docDir = await getApplicationDocumentsDirectory();
+
+    for (var item in merchandiseItems) {
+      debugPrint('syncMaster item.id = ${item.id}, item.localPicture = ${item.localPicture}');
+
+      if (item.localPicture != null && item.localPicture!.isNotEmpty) {
+        final filePath = '${docDir.path}/${item.localPicture}';
+        final fileExists = await File(filePath).exists();
+        debugPrint('syncMaster checking file: $filePath, exists: $fileExists');
+        
+        if (fileExists) {
+          request.files.add(
+            await http.MultipartFile.fromPath('Picture[]', filePath),
+          );
+          debugPrint('syncMaster added file to request: $filePath');
+        }
+      }
+    }
     
-    requestBody.addAll(pushData);
+    for (var pack in merchandisePacks) {
+      debugPrint('syncMaster pack.id = ${pack.id}, pack.localPicture = ${pack.localPicture}');
 
-    final body = jsonEncode(requestBody);
+      if (pack.localPicture != null && pack.localPicture!.isNotEmpty) {
+        final filePath = '${docDir.path}/${pack.localPicture}';
+        final fileExists = await File(filePath).exists();
+        debugPrint('syncMaster checking file: $filePath, exists: $fileExists');
+        
+        if (fileExists) {
+          request.files.add(
+            await http.MultipartFile.fromPath('Picture[]', filePath),
+          );
+          debugPrint('syncMaster added file to request: $filePath');
+        }
+      }
+    }
 
-    // debugPrint('syncMaster body: ' + body);
+    debugPrint('syncMaster total files to send: ${request.files.length}');
+    for (var f in request.files) {
+      debugPrint('syncMaster file in request: field=${f.field}, filename=${f.filename}, length=${f.length}');
+    }
 
     try {
-      final response = await http.post(uri, headers: headers, body: body);
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
       
       if (response.statusCode == 200) {
         final newSyncTime = DateTime.now().toIso8601String();
@@ -162,15 +246,112 @@ class SyncService {
 
         final appDocDir = await getApplicationDocumentsDirectory();
 
+        // Download images OUTSIDE the Isar transaction to avoid MdbxError (11) lock timeouts
+        if (responseData['FoodItemList'] is List) {
+          for (var e in responseData['FoodItemList']) {
+            final String? pic = e['Picture'];
+            if (pic != null && pic.isNotEmpty) {
+              final url = config.apiUrl + pic;
+              try {
+                final filename = pic.split('/').last;
+                final localFile = File('${appDocDir.path}/$filename');
+                if (!await localFile.exists()) {
+                  final picResponse = await http.get(Uri.parse(url));
+                  if (picResponse.statusCode == 200) {
+                    await localFile.writeAsBytes(picResponse.bodyBytes);
+                  }
+                }
+              } catch (err) {
+                debugPrint("Error pre-downloading picture for food item: $err");
+              }
+            }
+          }
+        }
+
+        if (responseData['PaymentValueList'] is List) {
+          for (var e in responseData['PaymentValueList']) {
+            if (e['Type'] == 'P' && e['Value'] != null && e['Value'].toString().isNotEmpty) {
+              final String pic = e['Value'].toString();
+              final url = config.apiUrl + pic;
+              try {
+                final filename = pic.split('/').last;
+                final localFile = File('${appDocDir.path}/$filename');
+                if (!await localFile.exists()) {
+                  final picResponse = await http.get(Uri.parse(url));
+                  if (picResponse.statusCode == 200) {
+                    await localFile.writeAsBytes(picResponse.bodyBytes);
+                  }
+                }
+              } catch (err) {
+                debugPrint("Error pre-downloading payment image: $err");
+              }
+            }
+          }
+        }
+
+        if (responseData['MerchandiseItemList'] is List) {
+          for (var e in responseData['MerchandiseItemList']) {
+            final String? pic = e['Picture'];
+            if (pic != null && pic.isNotEmpty) {
+              final url = config.apiUrl + pic;
+              try {
+                final filename = pic.split('/').last;
+                final localFile = File('${appDocDir.path}/$filename');
+                if (!await localFile.exists()) {
+                  final picResponse = await http.get(Uri.parse(url));
+                  if (picResponse.statusCode == 200) {
+                    await localFile.writeAsBytes(picResponse.bodyBytes);
+                  }
+                }
+              } catch (err) {
+                debugPrint("Error pre-downloading picture for merchandise item: $err");
+              }
+            }
+          }
+        }
+
+        if (responseData['MerchandisePackList'] is List) {
+          for (var e in responseData['MerchandisePackList']) {
+            final String? pic = e['Picture'];
+            if (pic != null && pic.isNotEmpty) {
+              final url = config.apiUrl + pic;
+              try {
+                final filename = pic.split('/').last;
+                final localFile = File('${appDocDir.path}/$filename');
+                if (!await localFile.exists()) {
+                  final picResponse = await http.get(Uri.parse(url));
+                  if (picResponse.statusCode == 200) {
+                    await localFile.writeAsBytes(picResponse.bodyBytes);
+                  }
+                }
+              } catch (err) {
+                debugPrint("Error pre-downloading picture for merchandise pack: $err");
+              }
+            }
+          }
+        }
+
         await isar.writeTxn(() async {
           // Clear dirty flags for pushed items
           for (var mc in merchandiseCategories) {
             mc.isDirty = false;
             await isar.merchandiseCategoryList.put(mc);
           }
+          for (var mi in merchandiseItems) {
+            mi.isDirty = false;
+            await isar.merchandiseItemList.put(mi);
+          }
+          for (var mp in merchandisePacks) {
+            mp.isDirty = false;
+            await isar.merchandisePackList.put(mp);
+          }
           for (var s in suppliers) {
             s.isDirty = false;
             await isar.supplierList.put(s);
+          }
+          for (var mp in merchandisePurchases) {
+            mp.isDirty = false;
+            await isar.merchandisePurchaseList.put(mp);
           }
           for (var sv in settingValues) {
             sv.isDirty = false;
@@ -445,20 +626,9 @@ class SyncService {
                 item.isDirty = false;
 
                 if (item.picture != null && item.picture!.isNotEmpty) {
-                  final url = config.apiUrl + item.picture!;
-                  try {
-                    final filename = item.picture!.split('/').last;
-                    final localFile = File('${appDocDir.path}/$filename');
-                    if (!await localFile.exists()) {
-                      final picResponse = await http.get(Uri.parse(url));
-                      if (picResponse.statusCode == 200) {
-                        await localFile.writeAsBytes(picResponse.bodyBytes);
-                        item.localPicture = localFile.path;
-                      }
-                    }
-                  } catch (err) {
-                    debugPrint("Error downloading picture for food item ${item.id}: $err");
-                  }
+                  final filename = item.picture!.split('/').last;
+                  final localFile = File('${appDocDir.path}/$filename');
+                  item.localPicture = localFile.path;
                 }
                 
                 await isar.foodItemList.put(item);
@@ -583,20 +753,9 @@ class SyncService {
                 item.isDirty = false;
 
                 if (item.type == 'P' && item.value != null && item.value!.isNotEmpty) {
-                  final url = config.apiUrl + item.value!;
-                  try {
-                    final filename = item.value!.split('/').last;
-                    final localFile = File('${appDocDir.path}/$filename');
-                    if (!await localFile.exists()) {
-                      final picResponse = await http.get(Uri.parse(url));
-                      if (picResponse.statusCode == 200) {
-                        await localFile.writeAsBytes(picResponse.bodyBytes);
-                        item.localPicture = localFile.path;
-                      }
-                    }
-                  } catch (err) {
-                    debugPrint("Error downloading payment image: $err");
-                  }
+                  final filename = item.value!.split('/').last;
+                  final localFile = File('${appDocDir.path}/$filename');
+                  item.localPicture = localFile.path;
                 }
                 
                 await isar.paymentValueList.put(item);
@@ -629,16 +788,25 @@ class SyncService {
               if (id != null) {
                 var item = await isar.merchandiseItemList.where().filter().idEqualTo(id).findFirst() ?? MerchandiseItem();
                 item.id = id;
-                item.barcode = e['Barcode'];
-                item.sku = e['SKU'];
+                item.barcode = e['Barcode'] ?? e['barcode'];
+                item.sku = e['SKU'] ?? e['sku'];
                 item.merchandise_category_ID = e['merchandise_category_ID'];
-                item.productName = e['ProductName'];
-                item.price = _parseDouble(e['Price']);
-                item.unitName = e['UnitName'];
-                item.tax = e['Tax'];
+                item.productName = e['ProductName'] ?? e['productName'];
+                item.price = _parseDouble(e['Price'] ?? e['price']);
+                item.unitName = e['UnitName'] ?? e['unitName'];
+                item.picture = e['Picture'] ?? e['picture'];
+                item.tax = e['Tax'] ?? e['tax'];
                 item.isActive = e['IsActive'];
                 item.lastUpdated = e['LastUpdated'];
                 item.isDirty = false;
+
+                if (item.picture != null && item.picture!.isNotEmpty) {
+                  final filename = item.picture!.split('/').last;
+                  if (filename != item.localPicture) {
+                    item.localPicture = filename;
+                  }
+                }
+
                 await isar.merchandiseItemList.put(item);
               }
             }
@@ -658,6 +826,7 @@ class SyncService {
                 item.quantity = _parseInt(e['Quantity']);
                 item.packName = e['PackName'];
                 item.price = _parseDouble(e['Price']);
+                item.picture = e['Picture'] ?? e['picture'];
                 item.isActive = e['IsActive'];
                 item.lastUpdated = e['LastUpdated'];
                 item.isDirty = false;

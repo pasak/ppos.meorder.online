@@ -193,11 +193,28 @@ class GeneralServices {
     if (numberCode != null) {
       digit = int.tryParse(numberCode.seperator ?? '4') ?? 4;
       if (numberCode.value == 'SEQUENCE') {
-        final existingCount = await isar.receiptList
+        var existingCount;
+        
+        if (documentType == 'STOCK_COUNT') {
+          existingCount = await isar.stockCountList
             .where()
             .filter()
             .codeStartsWith(codePrefix)
             .count();
+        } else if (documentType == 'STOCK_ADJUST') {
+          existingCount = await isar.stockAdjustList
+            .where()
+            .filter()
+            .codeStartsWith(codePrefix)
+            .count();
+        } else {
+          existingCount = await isar.receiptList
+              .where()
+              .filter()
+              .codeStartsWith(codePrefix)
+              .count();
+        }
+
         seqNumber = existingCount + 1;
         code += seqNumber.toString().padLeft(digit, '0');
       } else {

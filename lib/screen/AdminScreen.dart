@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/screen/SignInScreen.dart';
 import 'package:meorder_ppos/services/SyncService.dart';
@@ -11,6 +12,7 @@ import 'package:meorder_ppos/screen/MerchandiseStockScreen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:meorder_ppos/screen/SupplierScreen.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
+import 'package:meorder_ppos/screen/StockCountScreen.dart';
 
 class AdminScreen extends StatefulWidget {
   final EnvConfig config;
@@ -103,13 +105,13 @@ class _AdminScreenState extends State<AdminScreen> {
   Widget _buildTopHeader() {
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
       child: SafeArea(
         bottom: false,
         child: Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
+              icon: const Icon(CupertinoIcons.arrow_left, color: Colors.black),
               onPressed: () => Navigator.pop(context),
             ),
             /*
@@ -123,17 +125,17 @@ class _AdminScreenState extends State<AdminScreen> {
             GeneralServices.getAdminPopupMenuButton(context, _config, _adminMenuList, isThai),
             
             IconButton(
-              icon: Icon(Icons.person, color: _activeSection == 'User' ? Colors.blue : Colors.black),
+              icon: Icon(CupertinoIcons.person, color: _activeSection == 'User' ? Colors.blue : Colors.black),
               onPressed: () { setState(() { _activeSection = 'User'; }); },
             ),
             IconButton(
-              icon: Icon(Icons.info, color: _activeSection == 'Branch' ? Colors.blue : Colors.black),
+              icon: Icon(CupertinoIcons.info, color: _activeSection == 'Branch' ? Colors.blue : Colors.black),
               onPressed: () { setState(() { _activeSection = 'Branch'; }); },
             ),
 
             if (foPurchaseOrder != null && foPurchaseOrder!['PermissionLevel'] != 'No') ...[
               IconButton(
-                icon: const Icon(Icons.inventory, color: Colors.black),
+                icon: const Icon(CupertinoIcons.cube_box, color: Colors.black),
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -144,7 +146,18 @@ class _AdminScreenState extends State<AdminScreen> {
                 },
               ),
               IconButton(
-                icon: const Icon(Icons.shopping_cart, color: Colors.black),
+                icon: const Icon(CupertinoIcons.collections, color: Colors.black),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => StockCountScreen(config: _config),
+                    ),
+                  );
+                },
+              ),
+              IconButton(
+                icon: const Icon(CupertinoIcons.cart, color: Colors.black),
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -155,8 +168,9 @@ class _AdminScreenState extends State<AdminScreen> {
                 },
               ),
             ],
+            
             IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.black),
+              icon: const Icon(CupertinoIcons.refresh, color: Colors.black),
               onPressed: () async {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(isThai ? 'กำลังซิงค์...' : 'Syncing...')),
@@ -169,6 +183,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 }
               },
             ),
+            
           ],
         ),
       ),

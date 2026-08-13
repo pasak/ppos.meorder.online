@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
@@ -518,11 +519,11 @@ class _MerchandisePackScreenState extends State<MerchandisePackScreen> {
           : (isThai ? 'แพ็คสินค้า' : 'Merchandise Pack')),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(CupertinoIcons.refresh),
             onPressed: _fetchMerchandisePacks,
           ),
           IconButton(
-            icon: Icon(Icons.add, color: canCreate ? Colors.blue : Colors.grey, size: 20),
+            icon: Icon(CupertinoIcons.add, color: canCreate ? Colors.blue : Colors.grey, size: 20),
             onPressed: canCreate ? () => _showEditDialog() : null,
             tooltip: isThai ? 'เพิ่มแพ็ค' : 'Add Pack',
           ),

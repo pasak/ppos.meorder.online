@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/screen/FoodMenuScreen.dart';
@@ -617,26 +618,26 @@ class _PPosScreenState extends State<PPosScreen> {
                   children: [
                     if (_canSellMerchandise) ...[
                       IconButton(
-                        icon: const Icon(Icons.category, color: Colors.black),
+                        icon: const Icon(CupertinoIcons.square_grid_2x2, color: Colors.black),
                         onPressed: () { setState(() { _currentSection = 'Category'; }); },
                       ),
                       IconButton(
-                        icon: const Icon(Icons.qr_code_scanner, color: Colors.black),
+                        icon: const Icon(CupertinoIcons.qrcode_viewfinder, color: Colors.black),
                         onPressed: () => _openScanner(onScan: _handleScanCode),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.search, color: Colors.black),
+                        icon: const Icon(CupertinoIcons.search, color: Colors.black),
                         onPressed: () { setState(() { _currentSection = 'SearchResult'; }); },
                       ),
                       IconButton(
-                        icon: const Icon(Icons.shopping_cart, color: Colors.black),
+                        icon: const Icon(CupertinoIcons.cart, color: Colors.black),
                         onPressed: () { setState(() { _currentSection = 'Cart'; }); },
                       ),
                     ], // if (_canSellMerchandise)
 
                     if (_canOrderFood) ...[
                       IconButton(
-                        icon: const Icon(Icons.restaurant_menu, color: Colors.black),
+                        icon: const Icon(CupertinoIcons.book, color: Colors.black),
                         onPressed: () {
                           Navigator.push(
                             context,
@@ -652,7 +653,7 @@ class _PPosScreenState extends State<PPosScreen> {
                     ],
 
                     IconButton(
-                      icon: const Icon(Icons.list, color: Colors.black),
+                      icon: const Icon(CupertinoIcons.printer, color: Colors.black),
                       onPressed: () {
                         Navigator.push(
                           context,
@@ -663,7 +664,7 @@ class _PPosScreenState extends State<PPosScreen> {
                       },
                     ),
                     IconButton(
-                      icon: const Icon(Icons.settings, color: Colors.black),
+                      icon: const Icon(CupertinoIcons.settings, color: Colors.black),
                       onPressed: () async {
                         await Navigator.push(
                           context,

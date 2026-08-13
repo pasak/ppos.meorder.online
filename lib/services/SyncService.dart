@@ -53,13 +53,41 @@ class SyncService {
       'Authorization': 'Bearer ${config.apiToken}',
     };
 
-    final merchandiseCategories = await isar.merchandiseCategoryList.where().filter().isDirtyEqualTo(true).findAll();
-    final merchandiseItems = await isar.merchandiseItemList.where().filter().isDirtyEqualTo(true).findAll();
-    final merchandisePacks = await isar.merchandisePackList.where().filter().isDirtyEqualTo(true).findAll();
-    final suppliers = await isar.supplierList.where().filter().isDirtyEqualTo(true).findAll();
-    final merchandisePurchases = await isar.merchandisePurchaseList.where().filter().isDirtyEqualTo(true).findAll();
-    final settingValues = await isar.settingValueList.where().filter().isDirtyEqualTo(true).findAll();
-    final documentTypes = await isar.documentTypeList.where().filter().isDirtyEqualTo(true).findAll();
+    final merchandiseCategories = await isar.merchandiseCategoryList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final merchandiseItems = await isar.merchandiseItemList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final merchandisePacks = await isar.merchandisePackList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final suppliers = await isar.supplierList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final merchandisePurchases = await isar.merchandisePurchaseList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final settingValues = await isar.settingValueList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final documentTypes = await isar.documentTypeList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
 
     Map<String, dynamic> capitalizeKeys(Map<String, dynamic> json) {
       final Map<String, dynamic> result = {};
@@ -88,9 +116,11 @@ class SyncService {
           'lastUpdated': e.lastUpdated,
         });
       }).toList(),
-      
+
       'MerchandiseItemList': merchandiseItems.map((e) {
-        debugPrint('syncMaster e.price = ${e.price}, e.localPicture = ${e.localPicture}');
+        debugPrint(
+          'syncMaster e.price = ${e.price}, e.localPicture = ${e.localPicture}',
+        );
 
         return capitalizeKeys({
           'id': e.id,
@@ -105,9 +135,11 @@ class SyncService {
           'lastUpdated': e.lastUpdated,
         });
       }).toList(),
-      
+
       'MerchandisePackList': merchandisePacks.map((e) {
-        debugPrint('syncMaster e.price = ${e.price}, e.localPicture = ${e.localPicture}');
+        debugPrint(
+          'syncMaster e.price = ${e.price}, e.localPicture = ${e.localPicture}',
+        );
 
         return capitalizeKeys({
           'id': e.id,
@@ -143,7 +175,7 @@ class SyncService {
           'lastUpdated': e.lastUpdated,
         });
       }).toList(),
-      
+
       'MerchandisePurchaseList': merchandisePurchases.map((e) {
         return capitalizeKeys({
           'id': e.id,
@@ -183,11 +215,10 @@ class SyncService {
     };
 
     var request = http.MultipartRequest('POST', uri);
-    request.headers.addAll({
-      'Authorization': 'Bearer ${config.apiToken}',
-    });
+    request.headers.addAll({'Authorization': 'Bearer ${config.apiToken}'});
 
-    request.fields['shop_branch_service_ID'] = config.shop_branch_service_ID.toString();
+    request.fields['shop_branch_service_ID'] = config.shop_branch_service_ID
+        .toString();
     request.fields['Language'] = config.language ?? 'th';
     request.fields['LastSync'] = syncTime;
 
@@ -198,13 +229,15 @@ class SyncService {
     final docDir = await getApplicationDocumentsDirectory();
 
     for (var item in merchandiseItems) {
-      debugPrint('syncMaster item.id = ${item.id}, item.localPicture = ${item.localPicture}');
+      debugPrint(
+        'syncMaster item.id = ${item.id}, item.localPicture = ${item.localPicture}',
+      );
 
       if (item.localPicture != null && item.localPicture!.isNotEmpty) {
         final filePath = '${docDir.path}/${item.localPicture}';
         final fileExists = await File(filePath).exists();
         debugPrint('syncMaster checking file: $filePath, exists: $fileExists');
-        
+
         if (fileExists) {
           request.files.add(
             await http.MultipartFile.fromPath('Picture[]', filePath),
@@ -213,15 +246,17 @@ class SyncService {
         }
       }
     }
-    
+
     for (var pack in merchandisePacks) {
-      debugPrint('syncMaster pack.id = ${pack.id}, pack.localPicture = ${pack.localPicture}');
+      debugPrint(
+        'syncMaster pack.id = ${pack.id}, pack.localPicture = ${pack.localPicture}',
+      );
 
       if (pack.localPicture != null && pack.localPicture!.isNotEmpty) {
         final filePath = '${docDir.path}/${pack.localPicture}';
         final fileExists = await File(filePath).exists();
         debugPrint('syncMaster checking file: $filePath, exists: $fileExists');
-        
+
         if (fileExists) {
           request.files.add(
             await http.MultipartFile.fromPath('Picture[]', filePath),
@@ -233,13 +268,15 @@ class SyncService {
 
     debugPrint('syncMaster total files to send: ${request.files.length}');
     for (var f in request.files) {
-      debugPrint('syncMaster file in request: field=${f.field}, filename=${f.filename}, length=${f.length}');
+      debugPrint(
+        'syncMaster file in request: field=${f.field}, filename=${f.filename}, length=${f.length}',
+      );
     }
 
     try {
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
-      
+
       if (response.statusCode == 200) {
         final newSyncTime = DateTime.now().toIso8601String();
         final responseData = jsonDecode(response.body);
@@ -270,7 +307,9 @@ class SyncService {
 
         if (responseData['PaymentValueList'] is List) {
           for (var e in responseData['PaymentValueList']) {
-            if (e['Type'] == 'P' && e['Value'] != null && e['Value'].toString().isNotEmpty) {
+            if (e['Type'] == 'P' &&
+                e['Value'] != null &&
+                e['Value'].toString().isNotEmpty) {
               final String pic = e['Value'].toString();
               final url = config.apiUrl + pic;
               try {
@@ -304,7 +343,9 @@ class SyncService {
                   }
                 }
               } catch (err) {
-                debugPrint("Error pre-downloading picture for merchandise item: $err");
+                debugPrint(
+                  "Error pre-downloading picture for merchandise item: $err",
+                );
               }
             }
           }
@@ -325,7 +366,9 @@ class SyncService {
                   }
                 }
               } catch (err) {
-                debugPrint("Error pre-downloading picture for merchandise pack: $err");
+                debugPrint(
+                  "Error pre-downloading picture for merchandise pack: $err",
+                );
               }
             }
           }
@@ -367,7 +410,13 @@ class SyncService {
             for (var e in responseData['UserList']) {
               final id = _parseInt(e['ID'] ?? e['id']);
               if (id != null) {
-                var item = await isar.userList.where().filter().idEqualTo(id).findFirst() ?? User();
+                var item =
+                    await isar.userList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    User();
                 item.id = id;
                 item.name = e['Name'];
                 item.userName = e['UserName'];
@@ -387,7 +436,13 @@ class SyncService {
             for (var e in responseData['RoleList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.roleList.where().filter().idEqualTo(id).findFirst() ?? Role();
+                var item =
+                    await isar.roleList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    Role();
                 item.id = id;
                 item.thaiName = e['ThaiName'];
                 item.englishName = e['EnglishName'];
@@ -404,9 +459,22 @@ class SyncService {
             for (var e in responseData['RoleMasterPermissionList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.roleMasterPermissionList.where().filter().idEqualTo(id).findFirst() ?? RoleMasterPermission();
+                var item =
+                    await isar.roleMasterPermissionList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    RoleMasterPermission();
 
-                if (item != null) { debugPrint('update ' + e['master_permission_ID'] + ' = ' + e['PermissionLevel']);}
+                if (item != null) {
+                  debugPrint(
+                    'update ' +
+                        e['master_permission_ID'] +
+                        ' = ' +
+                        e['PermissionLevel'],
+                  );
+                }
 
                 item.id = id;
                 item.role_ID = e['role_ID'];
@@ -429,9 +497,22 @@ class SyncService {
             for (var e in responseData['RoleTransactionPermissionList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.roleTransactionPermissionList.where().filter().idEqualTo(id).findFirst() ?? RoleTransactionPermission();
+                var item =
+                    await isar.roleTransactionPermissionList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    RoleTransactionPermission();
 
-                if (item != null) { debugPrint('update ' + e['transaction_permission_ID'] + ' = ' + e['PermissionLevel']);}
+                if (item != null) {
+                  debugPrint(
+                    'update ' +
+                        e['transaction_permission_ID'] +
+                        ' = ' +
+                        e['PermissionLevel'],
+                  );
+                }
 
                 item.id = id;
                 item.role_ID = e['role_ID'];
@@ -451,7 +532,13 @@ class SyncService {
             for (var e in responseData['ShopCustomerList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.shopCustomerList.where().filter().idEqualTo(id).findFirst() ?? ShopCustomer();
+                var item =
+                    await isar.shopCustomerList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    ShopCustomer();
                 item.id = id;
                 item.firstName = e['FirstName'];
                 item.lastName = e['LastName'];
@@ -475,7 +562,13 @@ class SyncService {
             for (var e in responseData['ShopTableList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.shopTableList.where().filter().idEqualTo(id).findFirst() ?? ShopTable();
+                var item =
+                    await isar.shopTableList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    ShopTable();
                 item.id = id;
                 item.code = _parseInt(e['Code']);
                 item.tableNumber = e['TableNumber'];
@@ -493,7 +586,13 @@ class SyncService {
             for (var e in responseData['SettingValueList']) {
               final id = _parseInt(e['ID']);
               if (id != null) {
-                var item = await isar.settingValueList.where().filter().idEqualTo(id).findFirst() ?? SettingValue();
+                var item =
+                    await isar.settingValueList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    SettingValue();
                 item.id = id;
                 item.setting_ID = e['setting_ID'];
                 item.name = e['Name'];
@@ -512,7 +611,13 @@ class SyncService {
             for (var e in responseData['DocumentCodeList']) {
               final id = _parseInt(e['ID']);
               if (id != null) {
-                var item = await isar.documentCodeList.where().filter().idEqualTo(id).findFirst() ?? DocumentCode();
+                var item =
+                    await isar.documentCodeList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    DocumentCode();
                 item.id = id;
                 item.seq = _parseInt(e['Seq']);
                 item.name = e['Name'];
@@ -531,7 +636,13 @@ class SyncService {
             for (var e in responseData['DocumentTypeList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.documentTypeList.where().filter().idEqualTo(id).findFirst() ?? DocumentType();
+                var item =
+                    await isar.documentTypeList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    DocumentType();
                 item.id = id;
                 item.printerModel = e['PrinterModel'];
                 item.lastUpdated = e['LastUpdated'];
@@ -546,7 +657,13 @@ class SyncService {
             for (var e in responseData['DocumentTemplateList']) {
               final id = _parseInt(e['ID']);
               if (id != null) {
-                var item = await isar.documentTemplateList.where().filter().idEqualTo(id).findFirst() ?? DocumentTemplate();
+                var item =
+                    await isar.documentTemplateList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    DocumentTemplate();
                 item.id = id;
                 item.document_type_ID = e['document_type_ID'];
                 item.seq = _parseInt(e['Seq']);
@@ -566,7 +683,13 @@ class SyncService {
             for (var e in responseData['FoodCategoryList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.foodCategoryList.where().filter().idEqualTo(id).findFirst() ?? FoodCategory();
+                var item =
+                    await isar.foodCategoryList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    FoodCategory();
                 item.id = id;
                 item.parentType = e['ParentType'];
                 item.parentID = e['ParentID'];
@@ -586,7 +709,13 @@ class SyncService {
             for (var e in responseData['FoodSizeList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.foodSizeList.where().filter().idEqualTo(id).findFirst() ?? FoodSize();
+                var item =
+                    await isar.foodSizeList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    FoodSize();
                 item.id = id;
                 item.parentType = e['ParentType'];
                 item.parentID = e['ParentID'];
@@ -607,7 +736,13 @@ class SyncService {
             for (var e in responseData['FoodItemList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.foodItemList.where().filter().idEqualTo(id).findFirst() ?? FoodItem();
+                var item =
+                    await isar.foodItemList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    FoodItem();
                 item.id = id;
                 item.food_category_ID = e['food_category_ID'];
                 item.seq = _parseInt(e['Seq']);
@@ -630,7 +765,7 @@ class SyncService {
                   final localFile = File('${appDocDir.path}/$filename');
                   item.localPicture = localFile.path;
                 }
-                
+
                 await isar.foodItemList.put(item);
               }
             }
@@ -641,7 +776,13 @@ class SyncService {
             for (var e in responseData['FoodItemSizeList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.foodItemSizeList.where().filter().idEqualTo(id).findFirst() ?? FoodItemSize();
+                var item =
+                    await isar.foodItemSizeList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    FoodItemSize();
                 item.id = id;
                 item.food_item_ID = e['food_item_ID'];
                 item.food_size_ID = e['food_size_ID'];
@@ -659,7 +800,13 @@ class SyncService {
             for (var e in responseData['FoodOptionList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.foodOptionList.where().filter().idEqualTo(id).findFirst() ?? FoodOption();
+                var item =
+                    await isar.foodOptionList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    FoodOption();
                 item.id = id;
                 item.food_item_ID = e['food_item_ID'];
                 item.seq = _parseInt(e['Seq']);
@@ -678,7 +825,13 @@ class SyncService {
             for (var e in responseData['FoodChoiceList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.foodChoiceList.where().filter().idEqualTo(id).findFirst() ?? FoodChoice();
+                var item =
+                    await isar.foodChoiceList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    FoodChoice();
                 item.id = id;
                 item.parentType = e['ParentType'];
                 item.parentID = e['ParentID'];
@@ -705,7 +858,13 @@ class SyncService {
             for (var e in responseData['FoodChoiceSizeList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.foodChoiceSizeList.where().filter().idEqualTo(id).findFirst() ?? FoodChoiceSize();
+                var item =
+                    await isar.foodChoiceSizeList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    FoodChoiceSize();
                 item.id = id;
                 item.food_choice_ID = e['food_choice_ID'];
                 item.food_size_ID = e['food_size_ID'];
@@ -723,7 +882,13 @@ class SyncService {
             for (var e in responseData['PaymentList']) {
               final id = _parseInt(e['ID']);
               if (id != null) {
-                var item = await isar.paymentList.where().filter().idEqualTo(id).findFirst() ?? Payment();
+                var item =
+                    await isar.paymentList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    Payment();
                 item.id = id;
                 item.payment_channel_ID = e['payment_channel_ID'];
                 item.feePercent = _parseDouble(e['FeePercent']);
@@ -742,7 +907,13 @@ class SyncService {
             for (var e in responseData['PaymentValueList']) {
               final id = _parseInt(e['ID']);
               if (id != null) {
-                var item = await isar.paymentValueList.where().filter().idEqualTo(id).findFirst() ?? PaymentValue();
+                var item =
+                    await isar.paymentValueList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    PaymentValue();
                 item.id = id;
                 item.payment_ID = _parseInt(e['payment_ID']);
                 item.payment_parameter_ID = e['payment_parameter_ID'];
@@ -752,12 +923,14 @@ class SyncService {
                 item.type = e['Type'];
                 item.isDirty = false;
 
-                if (item.type == 'P' && item.value != null && item.value!.isNotEmpty) {
+                if (item.type == 'P' &&
+                    item.value != null &&
+                    item.value!.isNotEmpty) {
                   final filename = item.value!.split('/').last;
                   final localFile = File('${appDocDir.path}/$filename');
                   item.localPicture = localFile.path;
                 }
-                
+
                 await isar.paymentValueList.put(item);
               }
             }
@@ -768,7 +941,13 @@ class SyncService {
             for (var e in responseData['MerchandiseCategoryList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.merchandiseCategoryList.where().filter().idEqualTo(id).findFirst() ?? MerchandiseCategory();
+                var item =
+                    await isar.merchandiseCategoryList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    MerchandiseCategory();
                 item.id = id;
                 item.parentType = e['ParentType'];
                 item.parentID = e['ParentID'];
@@ -786,7 +965,13 @@ class SyncService {
             for (var e in responseData['MerchandiseItemList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.merchandiseItemList.where().filter().idEqualTo(id).findFirst() ?? MerchandiseItem();
+                var item =
+                    await isar.merchandiseItemList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    MerchandiseItem();
                 item.id = id;
                 item.barcode = e['Barcode'] ?? e['barcode'];
                 item.sku = e['SKU'] ?? e['sku'];
@@ -817,7 +1002,13 @@ class SyncService {
             for (var e in responseData['MerchandisePackList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.merchandisePackList.where().filter().idEqualTo(id).findFirst() ?? MerchandisePack();
+                var item =
+                    await isar.merchandisePackList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    MerchandisePack();
                 item.id = id;
                 item.barcode = e['Barcode'];
                 item.sku = e['SKU'];
@@ -840,7 +1031,13 @@ class SyncService {
             for (var e in responseData['SupplierList']) {
               final id = _parseString(e['ID']);
               if (id != null) {
-                var item = await isar.supplierList.where().filter().idEqualTo(id).findFirst() ?? Supplier();
+                var item =
+                    await isar.supplierList
+                        .where()
+                        .filter()
+                        .idEqualTo(id)
+                        .findFirst() ??
+                    Supplier();
                 item.id = id;
                 item.shop_ID = e['shop_ID'];
                 item.thaiName = e['ThaiName'];
@@ -869,7 +1066,9 @@ class SyncService {
         debugPrint('syncMaster finished successfully');
         return true;
       } else {
-        debugPrint('syncMaster API Error ${response.statusCode}: ${response.body}');
+        debugPrint(
+          'syncMaster API Error ${response.statusCode}: ${response.body}',
+        );
         return false;
       }
     } catch (e) {
@@ -932,7 +1131,7 @@ class SyncService {
     // Still proceed to call API even if dirty items are empty to get pullData
     // Wait, the original code had: if (receipts.isEmpty && foodOrders.isEmpty && foodOrderItems.isEmpty) return;
     // But if we want to pull data, maybe we should still call it?
-    // Let's keep the return if empty for push, but the user says "when got response as pullData". 
+    // Let's keep the return if empty for push, but the user says "when got response as pullData".
     // Usually sync APIs are called periodically or triggered, and if there's nothing to push, it might still pull?
     // Let's remove the early return so it always pulls, or we can leave it. The original code had:
     // if (receipts.isEmpty && foodOrders.isEmpty && foodOrderItems.isEmpty) return;
@@ -1065,19 +1264,25 @@ class SyncService {
 
     final uri = Uri.parse('${config.apiUrl}api/pos/sync-receipt');
     var request = http.MultipartRequest('POST', uri);
-    request.headers.addAll({
-      'Authorization': 'Bearer ${config.apiToken}',
-    });
+    request.headers.addAll({'Authorization': 'Bearer ${config.apiToken}'});
 
     request.fields['pos_ID'] = config.PosID.toString();
     request.fields['LastSync'] = syncTime;
     request.fields['ReceiptList'] = jsonEncode(pushData['ReceiptList']);
     request.fields['ReceiptItemList'] = jsonEncode(pushData['ReceiptItemList']);
     request.fields['FoodOrderList'] = jsonEncode(pushData['FoodOrderList']);
-    request.fields['FoodOrderItemList'] = jsonEncode(pushData['FoodOrderItemList']);
-    request.fields['MerchandiseStockList'] = jsonEncode(pushData['MerchandiseStockList']);
-    request.fields['TransferStockList'] = jsonEncode(pushData['TransferStockList']);
-    request.fields['ReceiptItemStockList'] = jsonEncode(pushData['ReceiptItemStockList']);
+    request.fields['FoodOrderItemList'] = jsonEncode(
+      pushData['FoodOrderItemList'],
+    );
+    request.fields['MerchandiseStockList'] = jsonEncode(
+      pushData['MerchandiseStockList'],
+    );
+    request.fields['TransferStockList'] = jsonEncode(
+      pushData['TransferStockList'],
+    );
+    request.fields['ReceiptItemStockList'] = jsonEncode(
+      pushData['ReceiptItemStockList'],
+    );
 
     final docDir = await getApplicationDocumentsDirectory();
     for (var r in receipts) {
@@ -1091,7 +1296,9 @@ class SyncService {
       }
     }
 
-    debugPrint('syncReceipt request.fields: MerchandiseStockList ${request.fields['MerchandiseStockList']}  TransferStockList: ${request.fields['TransferStockList']}');
+    debugPrint(
+      'syncReceipt request.fields: MerchandiseStockList ${request.fields['MerchandiseStockList']}  TransferStockList: ${request.fields['TransferStockList']}',
+    );
 
     try {
       final streamedResponse = await request.send();
@@ -1101,7 +1308,7 @@ class SyncService {
 
       if (response.statusCode == 200) {
         final newSyncTime = DateTime.now().toIso8601String();
-        
+
         // Parse response body for pullData
         Map<String, dynamic>? responseData;
         try {
@@ -1136,12 +1343,13 @@ class SyncService {
             ris.isDirty = false;
             await isar.receiptItemStockList.put(ris);
           }
-          
+
           lastSync.receipt = newSyncTime;
           await isar.lastSyncList.put(lastSync);
-          
+
           final now = DateTime.now();
-          final formattedTime = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
+          final formattedTime =
+              '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
           debugPrint('Last sync time $formattedTime');
 
           // Process pullData if available
@@ -1151,25 +1359,57 @@ class SyncService {
               for (var item in responseData['ReceiptList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var receipt = await isar.receiptList.where().filter().idEqualTo(id).findFirst() ?? Receipt();
+                  var receipt =
+                      await isar.receiptList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      Receipt();
                   receipt.id = id;
                   receipt.pos_ID = _parseInt(item['Pos_ID'] ?? item['pos_ID']);
-                  receipt.shop_user_ID = _parseInt(item['Shop_user_ID'] ?? item['shop_user_ID']);
-                  receipt.shop_customer_ID = _parseString(item['Shop_customer_ID'] ?? item['shop_customer_ID']);
+                  receipt.shop_user_ID = _parseInt(
+                    item['Shop_user_ID'] ?? item['shop_user_ID'],
+                  );
+                  receipt.shop_customer_ID = _parseString(
+                    item['Shop_customer_ID'] ?? item['shop_customer_ID'],
+                  );
                   receipt.code = _parseString(item['Code'] ?? item['code']);
-                  receipt.createdAt = _parseDateTime(item['CreatedAt'] ?? item['createdAt']);
-                  receipt.sumAmount = _parseDouble(item['SumAmount'] ?? item['sumAmount']);
-                  receipt.serviceChargeAmount = _parseDouble(item['ServiceChargeAmount'] ?? item['serviceChargeAmount']);
-                  receipt.discountAmount = _parseDouble(item['DiscountAmount'] ?? item['discountAmount']);
-                  receipt.vatAmount = _parseDouble(item['VatAmount'] ?? item['vatAmount']);
-                  receipt.totalAmount = _parseDouble(item['TotalAmount'] ?? item['totalAmount']);
-                  receipt.paidAmount = _parseDouble(item['PaidAmount'] ?? item['paidAmount']);
-                  receipt.status = _parseString(item['Status'] ?? item['status']);
-                  receipt.paymentType = _parseString(item['PaymentType'] ?? item['paymentType']);
-                  receipt.slipFileName = _parseString(item['SlipFileName'] ?? item['slipFileName']);
-                  receipt.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  receipt.createdAt = _parseDateTime(
+                    item['CreatedAt'] ?? item['createdAt'],
+                  );
+                  receipt.sumAmount = _parseDouble(
+                    item['SumAmount'] ?? item['sumAmount'],
+                  );
+                  receipt.serviceChargeAmount = _parseDouble(
+                    item['ServiceChargeAmount'] ?? item['serviceChargeAmount'],
+                  );
+                  receipt.discountAmount = _parseDouble(
+                    item['DiscountAmount'] ?? item['discountAmount'],
+                  );
+                  receipt.vatAmount = _parseDouble(
+                    item['VatAmount'] ?? item['vatAmount'],
+                  );
+                  receipt.totalAmount = _parseDouble(
+                    item['TotalAmount'] ?? item['totalAmount'],
+                  );
+                  receipt.paidAmount = _parseDouble(
+                    item['PaidAmount'] ?? item['paidAmount'],
+                  );
+                  receipt.status = _parseString(
+                    item['Status'] ?? item['status'],
+                  );
+                  receipt.paymentType = _parseString(
+                    item['PaymentType'] ?? item['paymentType'],
+                  );
+                  receipt.slipFileName = _parseString(
+                    item['SlipFileName'] ?? item['slipFileName'],
+                  );
+                  receipt.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   receipt.isDirty = false;
-                  
+
                   await isar.receiptList.put(receipt);
                 }
               }
@@ -1179,15 +1419,31 @@ class SyncService {
               for (var item in responseData['PaymentTransactionList']) {
                 final int? id = _parseInt(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var pt = await isar.paymentTransactionList.where().filter().idEqualTo(id).findFirst() ?? PaymentTransaction();
+                  var pt =
+                      await isar.paymentTransactionList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      PaymentTransaction();
                   pt.id = id;
-                  pt.receipt_ID = _parseString(item['Receipt_ID'] ?? item['receipt_ID']);
-                  pt.reponseCode = _parseString(item['ReponseCode'] ?? item['reponseCode']);
-                  pt.slipFileName = _parseString(item['SlipFileName'] ?? item['slipFileName']);
-                  pt.verifyReason = _parseString(item['VerifyReason'] ?? item['verifyReason']);
-                  pt.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  pt.receipt_ID = _parseString(
+                    item['Receipt_ID'] ?? item['receipt_ID'],
+                  );
+                  pt.reponseCode = _parseString(
+                    item['ReponseCode'] ?? item['reponseCode'],
+                  );
+                  pt.slipFileName = _parseString(
+                    item['SlipFileName'] ?? item['slipFileName'],
+                  );
+                  pt.verifyReason = _parseString(
+                    item['VerifyReason'] ?? item['verifyReason'],
+                  );
+                  pt.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   pt.isDirty = false;
-                  
+
                   await isar.paymentTransactionList.put(pt);
                 }
               }
@@ -1198,17 +1454,37 @@ class SyncService {
               for (var item in responseData['FoodOrderList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var order = await isar.foodOrderList.where().filter().idEqualTo(id).findFirst() ?? FoodOrder();
+                  var order =
+                      await isar.foodOrderList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      FoodOrder();
                   order.id = id;
-                  order.parentType = _parseString(item['ParentType'] ?? item['parentType']);
-                  order.parentID = _parseString(item['ParentID'] ?? item['parentID']);
+                  order.parentType = _parseString(
+                    item['ParentType'] ?? item['parentType'],
+                  );
+                  order.parentID = _parseString(
+                    item['ParentID'] ?? item['parentID'],
+                  );
                   order.number = _parseInt(item['Number'] ?? item['number']);
-                  order.kitchen_ID = _parseInt(item['Kitchen_ID'] ?? item['kitchen_ID']);
-                  order.createdAt = _parseString(item['CreatedAt'] ?? item['createdAt']);
-                  order.serveType = _parseString(item['ServeType'] ?? item['serveType']);
-                  order.orderAmount = _parseDouble(item['OrderAmount'] ?? item['orderAmount']);
+                  order.kitchen_ID = _parseInt(
+                    item['Kitchen_ID'] ?? item['kitchen_ID'],
+                  );
+                  order.createdAt = _parseString(
+                    item['CreatedAt'] ?? item['createdAt'],
+                  );
+                  order.serveType = _parseString(
+                    item['ServeType'] ?? item['serveType'],
+                  );
+                  order.orderAmount = _parseDouble(
+                    item['OrderAmount'] ?? item['orderAmount'],
+                  );
                   order.status = _parseString(item['Status'] ?? item['status']);
-                  order.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  order.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   order.isDirty = false;
 
                   await isar.foodOrderList.put(order);
@@ -1221,82 +1497,157 @@ class SyncService {
               for (var item in responseData['FoodOrderItemList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var orderItem = await isar.foodOrderItemList.where().filter().idEqualTo(id).findFirst() ?? FoodOrderItem();
+                  var orderItem =
+                      await isar.foodOrderItemList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      FoodOrderItem();
                   orderItem.id = id;
-                  orderItem.food_order_ID = _parseString(item['Food_order_ID'] ?? item['food_order_ID']);
-                  orderItem.food_item_ID = _parseString(item['Food_item_ID'] ?? item['food_item_ID']);
-                  orderItem.food_size_ID = _parseString(item['Food_size_ID'] ?? item['food_size_ID']);
-                  orderItem.itemPrice = _parseDouble(item['ItemPrice'] ?? item['itemPrice']);
-                  orderItem.quantity = _parseInt(item['Quantity'] ?? item['quantity']);
-                  orderItem.choiceIDList = _parseString(item['ChoiceIDList'] ?? item['choiceIDList']);
-                  orderItem.description = _parseString(item['Description'] ?? item['description']);
-                  orderItem.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  orderItem.food_order_ID = _parseString(
+                    item['Food_order_ID'] ?? item['food_order_ID'],
+                  );
+                  orderItem.food_item_ID = _parseString(
+                    item['Food_item_ID'] ?? item['food_item_ID'],
+                  );
+                  orderItem.food_size_ID = _parseString(
+                    item['Food_size_ID'] ?? item['food_size_ID'],
+                  );
+                  orderItem.itemPrice = _parseDouble(
+                    item['ItemPrice'] ?? item['itemPrice'],
+                  );
+                  orderItem.quantity = _parseInt(
+                    item['Quantity'] ?? item['quantity'],
+                  );
+                  orderItem.choiceIDList = _parseString(
+                    item['ChoiceIDList'] ?? item['choiceIDList'],
+                  );
+                  orderItem.description = _parseString(
+                    item['Description'] ?? item['description'],
+                  );
+                  orderItem.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   orderItem.isDirty = false;
 
                   await isar.foodOrderItemList.put(orderItem);
                 }
               }
-          }
+            }
 
-          // 4. Process MerchandiseStockList
-          if (responseData['MerchandiseStockList'] is List) {
-            for (var item in responseData['MerchandiseStockList']) {
-              final String? id = _parseString(item['ID'] ?? item['id']);
-              if (id != null) {
-                var stock = await isar.merchandiseStockList.where().filter().idEqualTo(id).findFirst() ?? MerchandiseStock();
-                stock.id = id;
-                stock.storeType = _parseString(item['StoreType'] ?? item['storeType']);
-                stock.storeID = _parseInt(item['StoreID'] ?? item['storeID']);
-                stock.stockType = _parseString(item['StockType'] ?? item['stockType']);
-                stock.stockID = _parseString(item['StockID'] ?? item['stockID']);
-                stock.currentQuantity = _parseDouble(item['CurrentQuantity'] ?? item['currentQuantity']);
-                stock.availableQuantity = _parseDouble(item['AvailableQuantity'] ?? item['availableQuantity']);
-                stock.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
-                stock.isDirty = false;
+            // 4. Process MerchandiseStockList
+            if (responseData['MerchandiseStockList'] is List) {
+              for (var item in responseData['MerchandiseStockList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var stock =
+                      await isar.merchandiseStockList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      MerchandiseStock();
+                  stock.id = id;
+                  stock.storeType = _parseString(
+                    item['StoreType'] ?? item['storeType'],
+                  );
+                  stock.storeID = _parseInt(item['StoreID'] ?? item['storeID']);
+                  stock.stockType = _parseString(
+                    item['StockType'] ?? item['stockType'],
+                  );
+                  stock.stockID = _parseString(
+                    item['StockID'] ?? item['stockID'],
+                  );
+                  stock.currentQuantity = _parseDouble(
+                    item['CurrentQuantity'] ?? item['currentQuantity'],
+                  );
+                  stock.availableQuantity = _parseDouble(
+                    item['AvailableQuantity'] ?? item['availableQuantity'],
+                  );
+                  stock.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
+                  stock.isDirty = false;
 
-                await isar.merchandiseStockList.put(stock);
+                  await isar.merchandiseStockList.put(stock);
+                }
               }
             }
-          }
 
-          // 5. Process TransferStockList
-          if (responseData['TransferStockList'] is List) {
-            for (var item in responseData['TransferStockList']) {
-              final String? id = _parseString(item['ID'] ?? item['id']);
-              if (id != null) {
-                var transfer = await isar.transferStockList.where().filter().idEqualTo(id).findFirst() ?? TransferStock();
-                transfer.id = id;
-                transfer.byType = _parseString(item['ByType'] ?? item['byType']);
-                transfer.byID = _parseString(item['ByID'] ?? item['byID']);
-                transfer.transferType = _parseString(item['TransferType'] ?? item['transferType']);
-                transfer.from_merchandise_stock_ID = _parseString(item['From_merchandise_stock_ID'] ?? item['from_merchandise_stock_ID']);
-                transfer.fromQuantity = _parseDouble(item['FromQuantity'] ?? item['fromQuantity']);
-                transfer.to_merchandise_stock_ID = _parseString(item['To_merchandise_stock_ID'] ?? item['to_merchandise_stock_ID']);
-                transfer.toQuantity = _parseDouble(item['ToQuantity'] ?? item['toQuantity']);
-                transfer.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
-                transfer.isDirty = false;
+            // 5. Process TransferStockList
+            if (responseData['TransferStockList'] is List) {
+              for (var item in responseData['TransferStockList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var transfer =
+                      await isar.transferStockList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      TransferStock();
+                  transfer.id = id;
+                  transfer.byType = _parseString(
+                    item['ByType'] ?? item['byType'],
+                  );
+                  transfer.byID = _parseString(item['ByID'] ?? item['byID']);
+                  transfer.transferType = _parseString(
+                    item['TransferType'] ?? item['transferType'],
+                  );
+                  transfer.from_merchandise_stock_ID = _parseString(
+                    item['From_merchandise_stock_ID'] ??
+                        item['from_merchandise_stock_ID'],
+                  );
+                  transfer.fromQuantity = _parseDouble(
+                    item['FromQuantity'] ?? item['fromQuantity'],
+                  );
+                  transfer.to_merchandise_stock_ID = _parseString(
+                    item['To_merchandise_stock_ID'] ??
+                        item['to_merchandise_stock_ID'],
+                  );
+                  transfer.toQuantity = _parseDouble(
+                    item['ToQuantity'] ?? item['toQuantity'],
+                  );
+                  transfer.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
+                  transfer.isDirty = false;
 
-                await isar.transferStockList.put(transfer);
+                  await isar.transferStockList.put(transfer);
+                }
               }
             }
-          }
-          
-          // 6. Process ReceiptItemStockList
-          if (responseData['ReceiptItemStockList'] is List) {
-            for (var item in responseData['ReceiptItemStockList']) {
-              final String? id = _parseString(item['ID'] ?? item['id']);
-              if (id != null) {
-                var stock = await isar.receiptItemStockList.where().filter().idEqualTo(id).findFirst() ?? ReceiptItemStock();
-                stock.id = id;
-                stock.receipt_item_ID = _parseString(item['Receipt_item_ID'] ?? item['receipt_item_ID']);
-                stock.merchandise_stock_ID = _parseString(item['Merchandise_stock_ID'] ?? item['merchandise_stock_ID']);
-                stock.quantity = _parseDouble(item['Quantity'] ?? item['quantity']);
-                stock.isDirty = false;
 
-                await isar.receiptItemStockList.put(stock);
+            // 6. Process ReceiptItemStockList
+            if (responseData['ReceiptItemStockList'] is List) {
+              for (var item in responseData['ReceiptItemStockList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var stock =
+                      await isar.receiptItemStockList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      ReceiptItemStock();
+                  stock.id = id;
+                  stock.receipt_item_ID = _parseString(
+                    item['Receipt_item_ID'] ?? item['receipt_item_ID'],
+                  );
+                  stock.merchandise_stock_ID = _parseString(
+                    item['Merchandise_stock_ID'] ??
+                        item['merchandise_stock_ID'],
+                  );
+                  stock.quantity = _parseDouble(
+                    item['Quantity'] ?? item['quantity'],
+                  );
+                  stock.isDirty = false;
+
+                  await isar.receiptItemStockList.put(stock);
+                }
               }
             }
-          }
           }
         });
         return true;
@@ -1309,7 +1660,7 @@ class SyncService {
       return false;
     }
   }
-  
+
   static Future<bool> syncPurchaseOrder(EnvConfig config) async {
     debugPrint('syncPurchaseOrder started');
     bool _isExpired = config.isExpired ?? false;
@@ -1322,8 +1673,9 @@ class SyncService {
     final isar = Isar.getInstance()!;
     final lastSync = await isar.lastSyncList.where().findFirst();
     if (lastSync == null) return false;
-    
-    final syncTime = lastSync.purchaseOrder ?? lastSync.master ?? '2000-01-01T00:00:00Z';
+
+    final syncTime =
+        lastSync.purchaseOrder ?? lastSync.master ?? '2000-01-01T00:00:00Z';
 
     final receiptItemStocks = await isar.receiptItemStockList
         .where()
@@ -1361,7 +1713,6 @@ class SyncService {
         .isDirtyEqualTo(true)
         .findAll();
 
-  
     Map<String, dynamic> capitalizeKeys(Map<String, dynamic> json) {
       final Map<String, dynamic> result = {};
       json.forEach((key, value) {
@@ -1498,17 +1849,33 @@ class SyncService {
 
     pushData['shop_branch_ID'] = config.shop_branch_ID;
     pushData['LastSync'] = syncTime;
-    
+
     final body = jsonEncode(pushData);
 
-    debugPrint('syncPurchaseOrder Sync pushData.shop_branch_ID: ${pushData['shop_branch_ID']} LastSync: ${pushData['LastSync']}');
-    debugPrint('syncPurchaseOrder Sync pushData.ReceiptItemStockList: ${pushData['ReceiptItemStockList']}');
-    debugPrint('syncPurchaseOrder Sync pushData.MerchandiseStockList: ${pushData['MerchandiseStockList']}');
-    debugPrint('syncPurchaseOrder Sync pushData.TransferStockList: ${pushData['TransferStockList']}');
-    debugPrint('syncPurchaseOrder Sync pushData.PurchaseOrderList: ${pushData['PurchaseOrderList']}');
-    debugPrint('syncPurchaseOrder Sync pushData.PurchaseOrderLogList: ${pushData['PurchaseOrderLogList']}');
-    debugPrint('syncPurchaseOrder Sync pushData.PurchaseOrderItemList: ${pushData['PurchaseOrderItemList']}');
-    debugPrint('syncPurchaseOrder Sync pushData.SupplierList: ${pushData['SupplierList']}');
+    debugPrint(
+      'syncPurchaseOrder Sync pushData.shop_branch_ID: ${pushData['shop_branch_ID']} LastSync: ${pushData['LastSync']}',
+    );
+    debugPrint(
+      'syncPurchaseOrder Sync pushData.ReceiptItemStockList: ${pushData['ReceiptItemStockList']}',
+    );
+    debugPrint(
+      'syncPurchaseOrder Sync pushData.MerchandiseStockList: ${pushData['MerchandiseStockList']}',
+    );
+    debugPrint(
+      'syncPurchaseOrder Sync pushData.TransferStockList: ${pushData['TransferStockList']}',
+    );
+    debugPrint(
+      'syncPurchaseOrder Sync pushData.PurchaseOrderList: ${pushData['PurchaseOrderList']}',
+    );
+    debugPrint(
+      'syncPurchaseOrder Sync pushData.PurchaseOrderLogList: ${pushData['PurchaseOrderLogList']}',
+    );
+    debugPrint(
+      'syncPurchaseOrder Sync pushData.PurchaseOrderItemList: ${pushData['PurchaseOrderItemList']}',
+    );
+    debugPrint(
+      'syncPurchaseOrder Sync pushData.SupplierList: ${pushData['SupplierList']}',
+    );
 
     try {
       final response = await http.post(uri, headers: headers, body: body);
@@ -1517,7 +1884,7 @@ class SyncService {
 
       if (response.statusCode == 200) {
         final newSyncTime = DateTime.now().toIso8601String();
-        
+
         Map<String, dynamic>? responseData;
         try {
           responseData = jsonDecode(response.body);
@@ -1555,7 +1922,7 @@ class SyncService {
             s.isDirty = false;
             await isar.supplierList.put(s);
           }
-          
+
           lastSync.purchaseOrder = newSyncTime;
           await isar.lastSyncList.put(lastSync);
 
@@ -1565,12 +1932,27 @@ class SyncService {
               for (var item in responseData['ReceiptItemStockList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var stock = await isar.receiptItemStockList.where().filter().idEqualTo(id).findFirst() ?? ReceiptItemStock();
+                  var stock =
+                      await isar.receiptItemStockList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      ReceiptItemStock();
                   stock.id = id;
-                  stock.receipt_item_ID = _parseString(item['Receipt_item_ID'] ?? item['receipt_item_ID']);
-                  stock.merchandise_stock_ID = _parseString(item['Merchandise_stock_ID'] ?? item['merchandise_stock_ID']);
-                  stock.quantity = _parseDouble(item['Quantity'] ?? item['quantity']);
-                  stock.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  stock.receipt_item_ID = _parseString(
+                    item['Receipt_item_ID'] ?? item['receipt_item_ID'],
+                  );
+                  stock.merchandise_stock_ID = _parseString(
+                    item['Merchandise_stock_ID'] ??
+                        item['merchandise_stock_ID'],
+                  );
+                  stock.quantity = _parseDouble(
+                    item['Quantity'] ?? item['quantity'],
+                  );
+                  stock.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   stock.isDirty = false;
                   await isar.receiptItemStockList.put(stock);
                 }
@@ -1582,17 +1964,39 @@ class SyncService {
               for (var item in responseData['MerchandiseStockList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var stock = await isar.merchandiseStockList.where().filter().idEqualTo(id).findFirst() ?? MerchandiseStock();
+                  var stock =
+                      await isar.merchandiseStockList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      MerchandiseStock();
                   stock.id = id;
-                  stock.storeType = _parseString(item['StoreType'] ?? item['storeType']);
+                  stock.storeType = _parseString(
+                    item['StoreType'] ?? item['storeType'],
+                  );
                   stock.storeID = _parseInt(item['StoreID'] ?? item['storeID']);
-                  stock.stockType = _parseString(item['StockType'] ?? item['stockType']);
-                  stock.stockID = _parseString(item['StockID'] ?? item['stockID']);
-                  stock.currentQuantity = _parseDouble(item['CurrentQuantity'] ?? item['currentQuantity']);
-                  stock.availableQuantity = _parseDouble(item['AvailableQuantity'] ?? item['availableQuantity']);
-                  stock.unitCost = _parseDouble(item['UnitCost'] ?? item['unitCost']);
-                  stock.createdAt = _parseString(item['CreatedAt'] ?? item['createdAt']);
-                  stock.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  stock.stockType = _parseString(
+                    item['StockType'] ?? item['stockType'],
+                  );
+                  stock.stockID = _parseString(
+                    item['StockID'] ?? item['stockID'],
+                  );
+                  stock.currentQuantity = _parseDouble(
+                    item['CurrentQuantity'] ?? item['currentQuantity'],
+                  );
+                  stock.availableQuantity = _parseDouble(
+                    item['AvailableQuantity'] ?? item['availableQuantity'],
+                  );
+                  stock.unitCost = _parseDouble(
+                    item['UnitCost'] ?? item['unitCost'],
+                  );
+                  stock.createdAt = _parseString(
+                    item['CreatedAt'] ?? item['createdAt'],
+                  );
+                  stock.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   stock.isDirty = false;
                   await isar.merchandiseStockList.put(stock);
                 }
@@ -1604,16 +2008,38 @@ class SyncService {
               for (var item in responseData['TransferStockList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var transfer = await isar.transferStockList.where().filter().idEqualTo(id).findFirst() ?? TransferStock();
+                  var transfer =
+                      await isar.transferStockList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      TransferStock();
                   transfer.id = id;
-                  transfer.byType = _parseString(item['ByType'] ?? item['byType']);
+                  transfer.byType = _parseString(
+                    item['ByType'] ?? item['byType'],
+                  );
                   transfer.byID = _parseString(item['ByID'] ?? item['byID']);
-                  transfer.transferType = _parseString(item['TransferType'] ?? item['transferType']);
-                  transfer.from_merchandise_stock_ID = _parseString(item['From_merchandise_stock_ID'] ?? item['from_merchandise_stock_ID']);
-                  transfer.fromQuantity = _parseDouble(item['FromQuantity'] ?? item['fromQuantity']);
-                  transfer.to_merchandise_stock_ID = _parseString(item['To_merchandise_stock_ID'] ?? item['to_merchandise_stock_ID']);
-                  transfer.toQuantity = _parseDouble(item['ToQuantity'] ?? item['toQuantity']);
-                  transfer.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  transfer.transferType = _parseString(
+                    item['TransferType'] ?? item['transferType'],
+                  );
+                  transfer.from_merchandise_stock_ID = _parseString(
+                    item['From_merchandise_stock_ID'] ??
+                        item['from_merchandise_stock_ID'],
+                  );
+                  transfer.fromQuantity = _parseDouble(
+                    item['FromQuantity'] ?? item['fromQuantity'],
+                  );
+                  transfer.to_merchandise_stock_ID = _parseString(
+                    item['To_merchandise_stock_ID'] ??
+                        item['to_merchandise_stock_ID'],
+                  );
+                  transfer.toQuantity = _parseDouble(
+                    item['ToQuantity'] ?? item['toQuantity'],
+                  );
+                  transfer.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   transfer.isDirty = false;
                   await isar.transferStockList.put(transfer);
                 }
@@ -1625,21 +2051,46 @@ class SyncService {
               for (var item in responseData['PurchaseOrderList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var po = await isar.purchaseOrderList.where().filter().idEqualTo(id).findFirst() ?? PurchaseOrder();
+                  var po =
+                      await isar.purchaseOrderList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      PurchaseOrder();
                   po.id = id;
                   po.code = _parseString(item['Code'] ?? item['code']);
-                  po.storeType = _parseString(item['StoreType'] ?? item['storeType']);
+                  po.storeType = _parseString(
+                    item['StoreType'] ?? item['storeType'],
+                  );
                   po.storeID = _parseString(item['StoreID'] ?? item['storeID']);
-                  po.supplier_ID = _parseString(item['Supplier_ID'] ?? item['supplier_ID']);
-                  po.supplierDocumentNumber = _parseString(item['SupplierDocumentNumber'] ?? item['supplierDocumentNumber']);
+                  po.supplier_ID = _parseString(
+                    item['Supplier_ID'] ?? item['supplier_ID'],
+                  );
+                  po.supplierDocumentNumber = _parseString(
+                    item['SupplierDocumentNumber'] ??
+                        item['supplierDocumentNumber'],
+                  );
                   po.vatType = _parseString(item['VatType'] ?? item['vatType']);
-                  po.sumAmount = _parseDouble(item['SumAmount'] ?? item['sumAmount']);
-                  po.vatAmount = _parseDouble(item['VatAmount'] ?? item['vatAmount']);
-                  po.totalAmount = _parseDouble(item['TotalAmount'] ?? item['totalAmount']);
-                  po.paidAmount = _parseDouble(item['PaidAmount'] ?? item['paidAmount']);
+                  po.sumAmount = _parseDouble(
+                    item['SumAmount'] ?? item['sumAmount'],
+                  );
+                  po.vatAmount = _parseDouble(
+                    item['VatAmount'] ?? item['vatAmount'],
+                  );
+                  po.totalAmount = _parseDouble(
+                    item['TotalAmount'] ?? item['totalAmount'],
+                  );
+                  po.paidAmount = _parseDouble(
+                    item['PaidAmount'] ?? item['paidAmount'],
+                  );
                   po.status = _parseString(item['Status'] ?? item['status']);
-                  po.paymentType = _parseString(item['PaymentType'] ?? item['paymentType']);
-                  po.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  po.paymentType = _parseString(
+                    item['PaymentType'] ?? item['paymentType'],
+                  );
+                  po.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   po.isDirty = false;
                   await isar.purchaseOrderList.put(po);
                 }
@@ -1651,13 +2102,25 @@ class SyncService {
               for (var item in responseData['PurchaseOrderLogList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var pol = await isar.purchaseOrderLogList.where().filter().idEqualTo(id).findFirst() ?? PurchaseOrderLog();
+                  var pol =
+                      await isar.purchaseOrderLogList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      PurchaseOrderLog();
                   pol.id = id;
-                  pol.purchase_order_ID = _parseString(item['Purchase_order_ID'] ?? item['purchase_order_ID']);
+                  pol.purchase_order_ID = _parseString(
+                    item['Purchase_order_ID'] ?? item['purchase_order_ID'],
+                  );
                   pol.status = _parseString(item['Status'] ?? item['status']);
                   pol.remark = _parseString(item['Remark'] ?? item['remark']);
-                  pol.shop_user_ID = _parseInt(item['Shop_user_ID'] ?? item['shop_user_ID']);
-                  pol.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  pol.shop_user_ID = _parseInt(
+                    item['Shop_user_ID'] ?? item['shop_user_ID'],
+                  );
+                  pol.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   pol.isDirty = false;
                   await isar.purchaseOrderLogList.put(pol);
                 }
@@ -1669,19 +2132,43 @@ class SyncService {
               for (var item in responseData['PurchaseOrderItemList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var poi = await isar.purchaseOrderItemList.where().filter().idEqualTo(id).findFirst() ?? PurchaseOrderItem();
+                  var poi =
+                      await isar.purchaseOrderItemList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      PurchaseOrderItem();
                   poi.id = id;
-                  poi.purchase_order_ID = _parseString(item['Purchase_order_ID'] ?? item['purchase_order_ID']);
+                  poi.purchase_order_ID = _parseString(
+                    item['Purchase_order_ID'] ?? item['purchase_order_ID'],
+                  );
                   poi.seq = _parseInt(item['Seq'] ?? item['seq']);
-                  poi.stockType = _parseString(item['StockType'] ?? item['stockType']);
-                  poi.stockID = _parseString(item['StockID'] ?? item['stockID']);
-                  poi.orderQuantity = _parseDouble(item['OrderQuantity'] ?? item['orderQuantity']);
-                  poi.unitPrice = _parseDouble(item['UnitPrice'] ?? item['unitPrice']);
-                  poi.itemAmount = _parseDouble(item['ItemAmount'] ?? item['itemAmount']);
-                  poi.receivedQuantity = _parseDouble(item['ReceivedQuantity'] ?? item['receivedQuantity']);
-                  poi.unitCost = _parseDouble(item['UnitCost'] ?? item['unitCost']);
+                  poi.stockType = _parseString(
+                    item['StockType'] ?? item['stockType'],
+                  );
+                  poi.stockID = _parseString(
+                    item['StockID'] ?? item['stockID'],
+                  );
+                  poi.orderQuantity = _parseDouble(
+                    item['OrderQuantity'] ?? item['orderQuantity'],
+                  );
+                  poi.unitPrice = _parseDouble(
+                    item['UnitPrice'] ?? item['unitPrice'],
+                  );
+                  poi.itemAmount = _parseDouble(
+                    item['ItemAmount'] ?? item['itemAmount'],
+                  );
+                  poi.receivedQuantity = _parseDouble(
+                    item['ReceivedQuantity'] ?? item['receivedQuantity'],
+                  );
+                  poi.unitCost = _parseDouble(
+                    item['UnitCost'] ?? item['unitCost'],
+                  );
                   poi.status = _parseString(item['Status'] ?? item['status']);
-                  poi.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  poi.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   poi.isDirty = false;
                   await isar.purchaseOrderItemList.put(poi);
                 }
@@ -1693,22 +2180,52 @@ class SyncService {
               for (var item in responseData['SupplierList']) {
                 final String? id = _parseString(item['ID'] ?? item['id']);
                 if (id != null) {
-                  var supplier = await isar.supplierList.where().filter().idEqualTo(id).findFirst() ?? Supplier();
+                  var supplier =
+                      await isar.supplierList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      Supplier();
                   supplier.id = id;
-                  supplier.shop_ID = _parseString(item['Shop_ID'] ?? item['shop_ID']);
-                  supplier.thaiName = _parseString(item['ThaiName'] ?? item['thaiName']);
-                  supplier.englishName = _parseString(item['EnglishName'] ?? item['englishName']);
-                  supplier.thaiAddress = _parseString(item['ThaiAddress'] ?? item['thaiAddress']);
-                  supplier.englishAddress = _parseString(item['EnglishAddress'] ?? item['englishAddress']);
-                  supplier.sub_district_ID = _parseString(item['Sub_district_ID'] ?? item['sub_district_ID']);
-                  supplier.contactInformation = _parseString(item['ContactInformation'] ?? item['contactInformation']);
-                  supplier.pictureFileName = _parseString(item['PictureFileName'] ?? item['pictureFileName']);
-                  supplier.telephone = _parseString(item['Telephone'] ?? item['telephone']);
+                  supplier.shop_ID = _parseString(
+                    item['Shop_ID'] ?? item['shop_ID'],
+                  );
+                  supplier.thaiName = _parseString(
+                    item['ThaiName'] ?? item['thaiName'],
+                  );
+                  supplier.englishName = _parseString(
+                    item['EnglishName'] ?? item['englishName'],
+                  );
+                  supplier.thaiAddress = _parseString(
+                    item['ThaiAddress'] ?? item['thaiAddress'],
+                  );
+                  supplier.englishAddress = _parseString(
+                    item['EnglishAddress'] ?? item['englishAddress'],
+                  );
+                  supplier.sub_district_ID = _parseString(
+                    item['Sub_district_ID'] ?? item['sub_district_ID'],
+                  );
+                  supplier.contactInformation = _parseString(
+                    item['ContactInformation'] ?? item['contactInformation'],
+                  );
+                  supplier.pictureFileName = _parseString(
+                    item['PictureFileName'] ?? item['pictureFileName'],
+                  );
+                  supplier.telephone = _parseString(
+                    item['Telephone'] ?? item['telephone'],
+                  );
                   supplier.email = _parseString(item['Email'] ?? item['email']);
                   supplier.taxID = _parseString(item['TaxID'] ?? item['taxID']);
-                  supplier.language = _parseString(item['Language'] ?? item['language']);
-                  supplier.isActive = _parseString(item['IsActive'] ?? item['isActive']);
-                  supplier.lastUpdated = _parseString(item['LastUpdated'] ?? item['lastUpdated']);
+                  supplier.language = _parseString(
+                    item['Language'] ?? item['language'],
+                  );
+                  supplier.isActive = _parseString(
+                    item['IsActive'] ?? item['isActive'],
+                  );
+                  supplier.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
                   supplier.isDirty = false;
                   await isar.supplierList.put(supplier);
                 }
@@ -1726,4 +2243,474 @@ class SyncService {
       return false;
     }
   } // syncPurchaseOrder
+
+  static Future<bool> syncStockCount(EnvConfig config) async {
+    debugPrint('syncStockCount started');
+    bool _isExpired = config.isExpired ?? false;
+
+    if (_isExpired) {
+      debugPrint('Sync error: Expired');
+      return false;
+    }
+
+    final isar = Isar.getInstance()!;
+    final lastSync = await isar.lastSyncList.where().findFirst();
+    if (lastSync == null) return false;
+
+    final syncTime =
+        lastSync.stockCount ?? lastSync.master ?? '2000-01-01T00:00:00Z';
+
+    debugPrint('syncStockCount syncTime: $syncTime');
+
+    final stockCounts = await isar.stockCountList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final stockCountLogs = await isar.stockCountLogList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final stockCountItems = await isar.stockCountItemList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final stockAdjusts = await isar.stockAdjustList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final stockAdjustLogs = await isar.stockAdjustLogList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final stockAdjustItems = await isar.stockAdjustItemList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final merchandiseStocks = await isar.merchandiseStockList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+
+    Map<String, dynamic> capitalizeKeys(Map<String, dynamic> json) {
+      final Map<String, dynamic> result = {};
+      json.forEach((key, value) {
+        if (key == 'isarId' || key == 'isDirty') return;
+
+        String newKey = key;
+        if (!key.endsWith('_ID')) {
+          if (key.isNotEmpty) {
+            newKey = key[0].toUpperCase() + key.substring(1);
+          }
+        }
+
+        if (key == 'id') newKey = 'ID';
+
+        result[newKey] = value;
+      });
+      return result;
+    }
+
+    Map<String, dynamic> pushData = {
+      'StockCountList': stockCounts.map((e) {
+        final json = {
+          'id': e.id,
+          'code': e.code,
+          'storeType': e.storeType,
+          'storeID': e.storeID,
+          'status': e.status,
+          'lastUpdated': e.lastUpdated,
+        };
+
+        debugPrint(
+          'syncStockCount push stockCount code ${e.code}, e.status: ${e.status}, e.lastUpdated: ${e.lastUpdated}',
+        );
+
+        return capitalizeKeys(json);
+      }).toList(),
+      'StockCountLogList': stockCountLogs.map((e) {
+        final json = {
+          'id': e.id,
+          'stock_count_ID': e.stock_count_ID,
+          'status': e.status,
+          'remark': e.remark,
+          'shop_user_ID': e.shop_user_ID,
+          'lastUpdated': e.lastUpdated,
+        };
+        return capitalizeKeys(json);
+      }).toList(),
+      'StockCountItemList': stockCountItems.map((e) {
+        final json = {
+          'id': e.id,
+          'stock_count_ID': e.stock_count_ID,
+          'seq': e.seq,
+          'stockType': e.stockType,
+          'stockID': e.stockID,
+          'countQuantity': e.countQuantity,
+          'diffQuantity': e.diffQuantity,
+          'status': e.status,
+          'lastUpdated': e.lastUpdated,
+        };
+        return capitalizeKeys(json);
+      }).toList(),
+      'StockAdjustList': stockAdjusts.map((e) {
+        final json = {
+          'id': e.id,
+          'code': e.code,
+          'stock_count_ID': e.stock_count_ID,
+          'adjustType': e.adjustType,
+          'status': e.status,
+          'lastUpdated': e.lastUpdated,
+        };
+        return capitalizeKeys(json);
+      }).toList(),
+      'StockAdjustLogList': stockAdjustLogs.map((e) {
+        final json = {
+          'id': e.id,
+          'stock_adjust_ID': e.stock_adjust_ID,
+          'status': e.status,
+          'remark': e.remark,
+          'shop_user_ID': e.shop_user_ID,
+          'lastUpdated': e.lastUpdated,
+        };
+        return capitalizeKeys(json);
+      }).toList(),
+      'StockAdjustItemList': stockAdjustItems.map((e) {
+        final json = {
+          'id': e.id,
+          'stock_adjust_ID': e.stock_adjust_ID,
+          'stock_count_item_ID': e.stock_count_item_ID,
+          'unitCost': e.unitCost,
+          'adjustQuantity': e.adjustQuantity,
+          'currentQuantity': e.currentQuantity,
+          'status': e.status,
+          'lastUpdated': e.lastUpdated,
+        };
+        return capitalizeKeys(json);
+      }).toList(),
+      'MerchandiseStockList': merchandiseStocks.map((e) {
+        final json = {
+          'id': e.id,
+          'storeType': e.storeType,
+          'storeID': e.storeID,
+          'stockType': e.stockType,
+          'stockID': e.stockID,
+          'currentQuantity': e.currentQuantity,
+          'availableQuantity': e.availableQuantity,
+          'unitCost': e.unitCost,
+          'createdAt': e.createdAt,
+          'lastUpdated': e.lastUpdated,
+        };
+        return capitalizeKeys(json);
+      }).toList(),
+    };
+
+    final uri = Uri.parse('${config.apiUrl}api/pos/sync-stock-count');
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ${config.apiToken}',
+    };
+
+    pushData['shop_branch_ID'] = config.shop_branch_ID;
+    pushData['LastSync'] = syncTime;
+
+    final body = jsonEncode(pushData);
+
+    try {
+      final response = await http.post(uri, headers: headers, body: body);
+
+      if (response.statusCode == 200) {
+        final newSyncTime = DateTime.now().toIso8601String();
+        Map<String, dynamic>? responseData;
+        try {
+          responseData = jsonDecode(response.body);
+        } catch (e) {
+          debugPrint('Error decoding JSON: $e');
+        }
+
+        await isar.writeTxn(() async {
+          for (var sc in stockCounts) {
+            sc.isDirty = false;
+            await isar.stockCountList.put(sc);
+
+            debugPrint(
+              'syncStockCount updated code ${sc.code} isDirty ${sc.isDirty}',
+            );
+          }
+          for (var scl in stockCountLogs) {
+            scl.isDirty = false;
+            await isar.stockCountLogList.put(scl);
+          }
+          for (var sci in stockCountItems) {
+            sci.isDirty = false;
+            await isar.stockCountItemList.put(sci);
+          }
+          for (var sa in stockAdjusts) {
+            sa.isDirty = false;
+            await isar.stockAdjustList.put(sa);
+          }
+          for (var sal in stockAdjustLogs) {
+            sal.isDirty = false;
+            await isar.stockAdjustLogList.put(sal);
+          }
+          for (var sai in stockAdjustItems) {
+            sai.isDirty = false;
+            await isar.stockAdjustItemList.put(sai);
+          }
+          for (var ms in merchandiseStocks) {
+            ms.isDirty = false;
+            await isar.merchandiseStockList.put(ms);
+          }
+
+          if (responseData != null) {
+            if (responseData['StockCountList'] is List) {
+              for (var item in responseData['StockCountList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var sc =
+                      await isar.stockCountList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      StockCount();
+                  sc.id = id;
+                  sc.code = _parseString(item['Code'] ?? item['code']);
+                  sc.storeType = _parseString(
+                    item['StoreType'] ?? item['storeType'],
+                  );
+                  sc.storeID = _parseString(item['StoreID'] ?? item['storeID']);
+                  sc.status = _parseString(item['Status'] ?? item['status']);
+                  sc.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
+                  sc.isDirty = false;
+                  await isar.stockCountList.put(sc);
+
+                  debugPrint(
+                    'syncStockCount received stockCount code ${sc.code} lastupdated ${sc.lastUpdated} isDirty ${sc.isDirty}',
+                  );
+                }
+              }
+            }
+            if (responseData['StockCountLogList'] is List) {
+              for (var item in responseData['StockCountLogList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var scl =
+                      await isar.stockCountLogList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      StockCountLog();
+                  scl.id = id;
+                  scl.stock_count_ID = _parseString(
+                    item['Stock_count_ID'] ?? item['stock_count_ID'],
+                  );
+                  scl.status = _parseString(item['Status'] ?? item['status']);
+                  scl.remark = _parseString(item['Remark'] ?? item['remark']);
+                  scl.shop_user_ID = _parseInt(
+                    item['Shop_user_ID'] ?? item['shop_user_ID'],
+                  );
+                  scl.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
+                  scl.isDirty = false;
+                  await isar.stockCountLogList.put(scl);
+                }
+              }
+            }
+            if (responseData['StockCountItemList'] is List) {
+              for (var item in responseData['StockCountItemList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var sci =
+                      await isar.stockCountItemList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      StockCountItem();
+                  sci.id = id;
+                  sci.stock_count_ID = _parseString(
+                    item['Stock_count_ID'] ?? item['stock_count_ID'],
+                  );
+                  sci.seq = _parseInt(item['Seq'] ?? item['seq']);
+                  sci.stockType = _parseString(
+                    item['StockType'] ?? item['stockType'],
+                  );
+                  sci.stockID = _parseString(
+                    item['StockID'] ?? item['stockID'],
+                  );
+                  sci.countQuantity = _parseDouble(
+                    item['CountQuantity'] ?? item['countQuantity'],
+                  );
+                  sci.diffQuantity = _parseDouble(
+                    item['DiffQuantity'] ?? item['diffQuantity'],
+                  );
+                  sci.status = _parseString(item['Status'] ?? item['status']);
+                  sci.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
+                  sci.isDirty = false;
+                  await isar.stockCountItemList.put(sci);
+                }
+              }
+            }
+            if (responseData['StockAdjustList'] is List) {
+              for (var item in responseData['StockAdjustList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var sa =
+                      await isar.stockAdjustList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      StockAdjust();
+                  sa.id = id;
+                  sa.code = _parseString(item['Code'] ?? item['code']);
+                  sa.stock_count_ID = _parseString(
+                    item['Stock_count_ID'] ?? item['stock_count_ID'],
+                  );
+                  sa.adjustType = _parseString(
+                    item['AdjustType'] ?? item['adjustType'],
+                  );
+                  sa.status = _parseString(item['Status'] ?? item['status']);
+                  sa.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
+                  sa.isDirty = false;
+                  await isar.stockAdjustList.put(sa);
+                }
+              }
+            }
+            if (responseData['StockAdjustLogList'] is List) {
+              for (var item in responseData['StockAdjustLogList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var sal =
+                      await isar.stockAdjustLogList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      StockAdjustLog();
+                  sal.id = id;
+                  sal.stock_adjust_ID = _parseString(
+                    item['Stock_adjust_ID'] ?? item['stock_adjust_ID'],
+                  );
+                  sal.status = _parseString(item['Status'] ?? item['status']);
+                  sal.remark = _parseString(item['Remark'] ?? item['remark']);
+                  sal.shop_user_ID = _parseInt(
+                    item['Shop_user_ID'] ?? item['shop_user_ID'],
+                  );
+                  sal.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
+                  sal.isDirty = false;
+                  await isar.stockAdjustLogList.put(sal);
+                }
+              }
+            }
+            if (responseData['StockAdjustItemList'] is List) {
+              for (var item in responseData['StockAdjustItemList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var sai =
+                      await isar.stockAdjustItemList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      StockAdjustItem();
+                  sai.id = id;
+                  sai.stock_adjust_ID = _parseString(
+                    item['Stock_adjust_ID'] ?? item['stock_adjust_ID'],
+                  );
+                  sai.stock_count_item_ID = _parseString(
+                    item['Stock_count_item_ID'] ?? item['stock_count_item_ID'],
+                  );
+                  sai.unitCost = _parseDouble(
+                    item['UnitCost'] ?? item['unitCost'],
+                  );
+                  sai.adjustQuantity = _parseDouble(
+                    item['AdjustQuantity'] ?? item['adjustQuantity'],
+                  );
+                  sai.currentQuantity = _parseDouble(
+                    item['CurrentQuantity'] ?? item['currentQuantity'],
+                  );
+                  sai.status = _parseString(item['Status'] ?? item['status']);
+                  sai.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
+                  sai.isDirty = false;
+                  await isar.stockAdjustItemList.put(sai);
+                }
+              }
+            }
+            if (responseData['MerchandiseStockList'] is List) {
+              for (var item in responseData['MerchandiseStockList']) {
+                final String? id = _parseString(item['ID'] ?? item['id']);
+                if (id != null) {
+                  var stock =
+                      await isar.merchandiseStockList
+                          .where()
+                          .filter()
+                          .idEqualTo(id)
+                          .findFirst() ??
+                      MerchandiseStock();
+                  stock.id = id;
+                  stock.storeType = _parseString(
+                    item['StoreType'] ?? item['storeType'],
+                  );
+                  stock.storeID = _parseInt(item['StoreID'] ?? item['storeID']);
+                  stock.stockType = _parseString(
+                    item['StockType'] ?? item['stockType'],
+                  );
+                  stock.stockID = _parseString(
+                    item['StockID'] ?? item['stockID'],
+                  );
+                  stock.currentQuantity = _parseDouble(
+                    item['CurrentQuantity'] ?? item['currentQuantity'],
+                  );
+                  stock.availableQuantity = _parseDouble(
+                    item['AvailableQuantity'] ?? item['availableQuantity'],
+                  );
+                  stock.unitCost = _parseDouble(
+                    item['UnitCost'] ?? item['unitCost'],
+                  );
+                  stock.createdAt = _parseString(
+                    item['CreatedAt'] ?? item['createdAt'],
+                  );
+                  stock.lastUpdated = _parseString(
+                    item['LastUpdated'] ?? item['lastUpdated'],
+                  );
+                  stock.isDirty = false;
+                  await isar.merchandiseStockList.put(stock);
+                }
+              }
+            }
+          }
+
+          lastSync.stockCount = newSyncTime;
+          await isar.lastSyncList.put(lastSync);
+        });
+        return true;
+      } else {
+        debugPrint('Sync failed: ${response.statusCode} ${response.body}');
+        return false;
+      }
+    } catch (e) {
+      debugPrint('Sync error: $e');
+      return false;
+    }
+  } // syncStockCount
 }

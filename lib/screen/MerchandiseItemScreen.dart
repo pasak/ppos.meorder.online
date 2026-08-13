@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -664,7 +665,7 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
         child: Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
+              icon: const Icon(CupertinoIcons.arrow_left, color: Colors.black),
               onPressed: () => Navigator.pop(context),
             ),
             Expanded(
@@ -676,12 +677,12 @@ class _MerchandiseItemScreenState extends State<MerchandiseItemScreen> {
             GeneralServices.getAdminPopupMenuButton(context, widget.config, _adminMenuList, isThai),
             if (canCreate)
               IconButton(
-                icon: const Icon(Icons.add, color: Colors.black),
+                icon: const Icon(CupertinoIcons.add, color: Colors.black),
                 onPressed: () => _showEditDialog(),
                 tooltip: isThai ? 'เพิ่มสินค้า' : 'Add Item',
               ),
             IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.black),
+              icon: const Icon(CupertinoIcons.refresh, color: Colors.black),
               onPressed: _fetchMerchandiseItems,
               tooltip: isThai ? 'รีเฟรช' : 'Refresh',
             ),
