@@ -8,6 +8,7 @@ import 'package:meorder_ppos/screen/MerchandiseCategoryScreen.dart';
 import 'package:meorder_ppos/screen/SettingValueScreen.dart';
 import 'package:meorder_ppos/screen/DocumentTypeScreen.dart';
 import 'package:meorder_ppos/screen/SupplierScreen.dart';
+import 'package:meorder_ppos/screen/FoodCategoryScreen.dart';
 
 class GeneralServices {
   static Future<Map<String, String?>?> getRoleTransactionPermissionList(
@@ -111,7 +112,8 @@ class GeneralServices {
         return SettingValueScreen(config: config);
       case 'FO_DOCUMENT_TYPE':
         return DocumentTypeScreen(config: config);
-      // NOTE: Other screens map to null for now as they are not imported or implemented yet
+      case 'FO_FOOD_CATEGORY':
+        return FoodCategoryScreen(config: config);
       default:
         return null;
     }

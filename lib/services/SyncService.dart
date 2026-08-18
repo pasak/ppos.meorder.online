@@ -89,6 +89,17 @@ class SyncService {
         .isDirtyEqualTo(true)
         .findAll();
 
+    final foodCategories = await isar.foodCategoryList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final foodSizes = await isar.foodSizeList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+
     Map<String, dynamic> capitalizeKeys(Map<String, dynamic> json) {
       final Map<String, dynamic> result = {};
       json.forEach((key, value) {
@@ -212,6 +223,34 @@ class SyncService {
           'lastUpdated': e.lastUpdated,
         });
       }).toList(),
+
+      'FoodCategoryList': foodCategories.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'parentType': e.parentType,
+          'parentID': e.parentID,
+          'seq': e.seq,
+          'thaiName': e.thaiName,
+          'englishName': e.englishName,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
+      'FoodSizeList': foodSizes.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'parentType': e.parentType,
+          'parentID': e.parentID,
+          'seq': e.seq,
+          'thaiName': e.thaiName,
+          'englishName': e.englishName,
+          'kitchenName': e.kitchenName,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
     };
 
     var request = http.MultipartRequest('POST', uri);
@@ -403,6 +442,14 @@ class SyncService {
           for (var dt in documentTypes) {
             dt.isDirty = false;
             await isar.documentTypeList.put(dt);
+          }
+          for (var fc in foodCategories) {
+            fc.isDirty = false;
+            await isar.foodCategoryList.put(fc);
+          }
+          for (var fs in foodSizes) {
+            fs.isDirty = false;
+            await isar.foodSizeList.put(fs);
           }
 
           // User
