@@ -224,6 +224,8 @@ class FoodItem {
   bool isDirty = false;
   @ignore
   bool selected = true;
+  @ignore
+  List<FoodItemSize>? sizes;
 }
 
 @Collection(accessor: 'foodItemSizeList')
@@ -239,6 +241,10 @@ class FoodItemSize {
   bool isDirty = false;
   @ignore
   bool selected = true;
+  @ignore
+  String? name;
+  @ignore
+  String? priceText;
 }
 
 @Collection(accessor: 'foodOptionList')

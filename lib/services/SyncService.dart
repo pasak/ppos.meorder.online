@@ -99,6 +99,16 @@ class SyncService {
         .filter()
         .isDirtyEqualTo(true)
         .findAll();
+    final foodItems = await isar.foodItemList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final foodItemSizes = await isar.foodItemSizeList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
 
     Map<String, dynamic> capitalizeKeys(Map<String, dynamic> json) {
       final Map<String, dynamic> result = {};
@@ -251,13 +261,43 @@ class SyncService {
         });
       }).toList(),
 
+      'FoodItemList': foodItems.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'food_category_ID': e.food_category_ID,
+          'seq': e.seq,
+          'thaiName': e.thaiName,
+          'englishName': e.englishName,
+          'kitchenName': e.kitchenName,
+          'price': e.price,
+          'currency_ID': e.currency_ID,
+          'picture': e.picture,
+          'isRecommend': e.isRecommend,
+          'isServeTable': e.isServeTable,
+          'isTakeAway': e.isTakeAway,
+          'isDelivery': e.isDelivery,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
+      'FoodItemSizeList': foodItemSizes.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'food_item_ID': e.food_item_ID,
+          'food_size_ID': e.food_size_ID,
+          'price': e.price,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
     };
 
     var request = http.MultipartRequest('POST', uri);
     request.headers.addAll({'Authorization': 'Bearer ${config.apiToken}'});
 
-    request.fields['shop_branch_service_ID'] = config.shop_branch_service_ID
-        .toString();
+    request.fields['shop_branch_service_ID'] = config.shop_branch_service_ID.toString();
     request.fields['Language'] = config.language ?? 'th';
     request.fields['LastSync'] = syncTime;
 
@@ -413,6 +453,29 @@ class SyncService {
           }
         }
 
+        if (responseData['FoodItemList'] is List) {
+          for (var e in responseData['FoodItemList']) {
+            final String? pic = e['Picture'];
+            if (pic != null && pic.isNotEmpty) {
+              final url = config.apiUrl + pic;
+              try {
+                final filename = pic.split('/').last;
+                final localFile = File('${appDocDir.path}/$filename');
+                if (!await localFile.exists()) {
+                  final picResponse = await http.get(Uri.parse(url));
+                  if (picResponse.statusCode == 200) {
+                    await localFile.writeAsBytes(picResponse.bodyBytes);
+                  }
+                }
+              } catch (err) {
+                debugPrint(
+                  "Error pre-downloading picture for food item: $err",
+                );
+              }
+            }
+          }
+        }
+
         await isar.writeTxn(() async {
           // Clear dirty flags for pushed items
           for (var mc in merchandiseCategories) {
@@ -450,6 +513,14 @@ class SyncService {
           for (var fs in foodSizes) {
             fs.isDirty = false;
             await isar.foodSizeList.put(fs);
+          }
+          for (var fi in foodItems) {
+            fi.isDirty = false;
+            await isar.foodItemList.put(fi);
+          }
+          for (var fis in foodItemSizes) {
+            fis.isDirty = false;
+            await isar.foodItemSizeList.put(fis);
           }
 
           // User

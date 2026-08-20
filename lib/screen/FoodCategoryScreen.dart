@@ -8,6 +8,7 @@ import 'package:meorder_ppos/database/IsarModels.dart';
 import 'package:isar/isar.dart';
 import 'package:uuid/uuid.dart';
 import 'package:meorder_ppos/screen/FoodSizeScreen.dart';
+import 'package:meorder_ppos/screen/FoodItemScreen.dart';
 
 class FoodCategoryScreen extends StatefulWidget {
   final EnvConfig config;
@@ -28,6 +29,9 @@ class _FoodCategoryScreenState extends State<FoodCategoryScreen> {
   bool canUpdate = false;
   bool canDelete = false;
 
+  bool canReadSize = false;
+  bool canReadItem = false;
+
   bool activeSelected = true;
 
   @override
@@ -42,6 +46,8 @@ class _FoodCategoryScreenState extends State<FoodCategoryScreen> {
     if (roleID != null) {
       final menu = await GeneralServices.getAdminMenuList(roleID, widget.config);
       final mp = await GeneralServices.getRoleMasterPermission(roleID, 'FO_FOOD_CATEGORY');
+      final mpSize = await GeneralServices.getRoleMasterPermission(roleID, 'FO_FOOD_SIZE');
+      final mpItem = await GeneralServices.getRoleMasterPermission(roleID, 'FO_FOOD_ITEM');
       
       if (mounted) {
         setState(() {
@@ -49,6 +55,8 @@ class _FoodCategoryScreenState extends State<FoodCategoryScreen> {
           canCreate = (mp?.canCreate ?? 'N') == 'Y';
           canUpdate = (mp?.canUpdate ?? 'N') == 'Y';
           canDelete = (mp?.canDelete ?? 'N') == 'Y';
+          canReadSize = (mpSize?.canCreate ?? 'N') == 'Y';
+          canReadItem = (mpItem?.canCreate ?? 'N') == 'Y';
         });
       }
     }
@@ -322,17 +330,30 @@ class _FoodCategoryScreenState extends State<FoodCategoryScreen> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             if (isActive) ...[
-                                              IconButton(
-                                                icon: const Icon(CupertinoIcons.resize, color: Colors.orange),
-                                                onPressed: () {
-                                                  Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                      builder: (context) => FoodSizeScreen(config: widget.config, foodCategoryID: category.id!),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
+                                              if (canReadSize)
+                                                IconButton(
+                                                  icon: const Icon(CupertinoIcons.resize, color: Colors.orange),
+                                                  onPressed: () {
+                                                    Navigator.push(
+                                                      context,
+                                                      MaterialPageRoute(
+                                                        builder: (context) => FoodSizeScreen(config: widget.config, foodCategoryID: category.id!),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                              if (canReadItem)
+                                                IconButton(
+                                                  icon: const Icon(CupertinoIcons.list_bullet, color: Colors.purple),
+                                                  onPressed: () {
+                                                    Navigator.push(
+                                                      context,
+                                                      MaterialPageRoute(
+                                                        builder: (context) => FoodItemScreen(config: widget.config, foodCategoryID: category.id!),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
                                               if (canUpdate)
                                                 IconButton(
                                                   icon: const Icon(Icons.edit, color: Colors.blue),
