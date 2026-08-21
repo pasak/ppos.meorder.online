@@ -7,7 +7,7 @@ import 'package:meorder_ppos/services/SyncService.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
 import 'package:isar/isar.dart';
 import 'package:uuid/uuid.dart';
-
+import 'package:meorder_ppos/screen/FoodChoiceScreen.dart';
 class FoodOptionScreen extends StatefulWidget {
   final EnvConfig config;
   final String foodItemID;
@@ -281,7 +281,7 @@ class _FoodOptionScreenState extends State<FoodOptionScreen> {
               children: [
                 Text(
                   isThai ? 'กลุ่มตัวเลือก ของ $_foodItemName' : 'Options for $_foodItemName',
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -291,7 +291,7 @@ class _FoodOptionScreenState extends State<FoodOptionScreen> {
                   activeSelected 
                       ? (isThai ? 'สถานะ: ให้บริการ' : 'Status: Served') 
                       : (isThai ? 'สถานะ: ไม่ให้บริการ' : 'Status: UnServed'),
-                  style: const TextStyle(fontSize: 20, color: Colors.black),
+                  style: const TextStyle(fontSize: 16, color: Colors.black),
                 ),
               ],
             ),
@@ -346,6 +346,17 @@ class _FoodOptionScreenState extends State<FoodOptionScreen> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             if (isActive) ...[
+                                              IconButton(
+                                                icon: const Icon(CupertinoIcons.list_number, color: Colors.orange),
+                                                onPressed: () {
+                                                  Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (context) => FoodChoiceScreen(config: widget.config, parentType: 'food_option', parentID: option.id!),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
                                               if (canUpdate)
                                                 IconButton(
                                                   icon: const Icon(Icons.edit, color: Colors.blue),

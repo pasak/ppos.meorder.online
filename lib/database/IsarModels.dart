@@ -280,11 +280,13 @@ class FoodChoice {
   String? isServeTable;
   String? isTakeAway;
   String? isDelivery;
-  String? isActive;
+  String? isActive;    
   String? lastUpdated;
   bool isDirty = false;
   @ignore
   bool selected = true;
+  @ignore
+  List<FoodChoiceSize>? sizes;
 }
 
 @Collection(accessor: 'foodChoiceSizeList')
@@ -300,6 +302,10 @@ class FoodChoiceSize {
   bool isDirty = false;
   @ignore
   bool selected = true;
+  @ignore
+  String? name;
+  @ignore
+  String? priceText;
 }
 
 @Collection(accessor: 'receiptList')

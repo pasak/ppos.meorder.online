@@ -11,7 +11,7 @@ import 'package:isar/isar.dart';
 import 'package:uuid/uuid.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:meorder_ppos/screen/FoodOptionScreen.dart';
-
+import 'package:meorder_ppos/screen/FoodChoiceScreen.dart';
 class FoodItemScreen extends StatefulWidget {
   final EnvConfig config;
   final String foodCategoryID;
@@ -562,7 +562,7 @@ class _FoodItemScreenState extends State<FoodItemScreen> {
               children: [
                 Text(
                     isThai ? 'รายการ ของหมวดหมู่อาหาร ${_foodCategorieName}' : 'Food Items of category ${_foodCategorieName}',
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ]
             ),
@@ -572,7 +572,7 @@ class _FoodItemScreenState extends State<FoodItemScreen> {
                   activeSelected 
                       ? (isThai ? 'สถานะ: ให้บริการ' : 'Status: Served') 
                       : (isThai ? 'สถานะ: ไม่ให้บริการ' : 'Status: UnServed'),
-                  style: const TextStyle(fontSize: 20, color: Colors.black),
+                  style: const TextStyle(fontSize: 16, color: Colors.black),
                 ),
               ],
             ),
@@ -639,7 +639,7 @@ class _FoodItemScreenState extends State<FoodItemScreen> {
                                       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                       child: ListTile(
                                         title: Text(title.isNotEmpty ? title : 'No Name'),
-                                        subtitle: Text(isThai ? 'ราคา: $priceText' : 'Price: $priceText'),
+                                        subtitle: Text(priceText),
                                         trailing: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -656,6 +656,17 @@ class _FoodItemScreenState extends State<FoodItemScreen> {
                                                     );
                                                   },
                                                 ),
+                                              IconButton(
+                                                icon: const Icon(CupertinoIcons.list_number, color: Colors.orange),
+                                                onPressed: () {
+                                                  Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (context) => FoodChoiceScreen(config: widget.config, parentType: 'food_item', parentID: item.id!),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
                                               if (canUpdate)
                                                 IconButton(
                                                   icon: const Icon(Icons.edit, color: Colors.blue),

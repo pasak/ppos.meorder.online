@@ -344,7 +344,7 @@ class _FoodCategoryScreenState extends State<FoodCategoryScreen> {
                                                 ),
                                               if (canReadItem)
                                                 IconButton(
-                                                  icon: const Icon(CupertinoIcons.list_bullet, color: Colors.purple),
+                                                  icon: const Icon(CupertinoIcons.book, color: Colors.purple),
                                                   onPressed: () {
                                                     Navigator.push(
                                                       context,
