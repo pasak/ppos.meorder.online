@@ -109,6 +109,11 @@ class SyncService {
         .filter()
         .isDirtyEqualTo(true)
         .findAll();
+    final foodOptions = await isar.foodOptionList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
 
     Map<String, dynamic> capitalizeKeys(Map<String, dynamic> json) {
       final Map<String, dynamic> result = {};
@@ -287,6 +292,18 @@ class SyncService {
           'food_item_ID': e.food_item_ID,
           'food_size_ID': e.food_size_ID,
           'price': e.price,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
+      'FoodOptionList': foodOptions.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'food_item_ID': e.food_item_ID,
+          'seq': e.seq,
+          'thaiName': e.thaiName,
+          'englishName': e.englishName,
           'isActive': e.isActive,
           'lastUpdated': e.lastUpdated,
         });
@@ -521,6 +538,10 @@ class SyncService {
           for (var fis in foodItemSizes) {
             fis.isDirty = false;
             await isar.foodItemSizeList.put(fis);
+          }
+          for (var fo in foodOptions) {
+            fo.isDirty = false;
+            await isar.foodOptionList.put(fo);
           }
 
           // User

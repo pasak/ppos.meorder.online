@@ -10,6 +10,7 @@ import 'package:meorder_ppos/database/IsarModels.dart';
 import 'package:isar/isar.dart';
 import 'package:uuid/uuid.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:meorder_ppos/screen/FoodOptionScreen.dart';
 
 class FoodItemScreen extends StatefulWidget {
   final EnvConfig config;
@@ -32,6 +33,7 @@ class _FoodItemScreenState extends State<FoodItemScreen> {
   bool canCreate = false;
   bool canUpdate = false;
   bool canDelete = false;
+  bool canReadOption = false;
 
   bool activeSelected = true;
 
@@ -49,13 +51,15 @@ class _FoodItemScreenState extends State<FoodItemScreen> {
     if (roleID != null) {
       final menu = await GeneralServices.getAdminMenuList(roleID, widget.config);
       final mp = await GeneralServices.getRoleMasterPermission(roleID, 'FO_FOOD_ITEM');
-      
+      final mpOption = await GeneralServices.getRoleMasterPermission(roleID, 'FO_FOOD_OPTION');
+
       if (mounted) {
         setState(() {
           _adminMenuList = menu;
           canCreate = (mp?.canCreate ?? 'N') == 'Y';
           canUpdate = (mp?.canUpdate ?? 'N') == 'Y';
           canDelete = (mp?.canDelete ?? 'N') == 'Y';
+          canReadOption = (mpOption?.canRead ?? 'N') == 'Y';
         });
       }
     }
@@ -640,6 +644,18 @@ class _FoodItemScreenState extends State<FoodItemScreen> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             if (isActive) ...[
+                                              if (canReadOption)
+                                                IconButton(
+                                                  icon: const Icon(CupertinoIcons.square_list, color: Colors.purple),
+                                                  onPressed: () {
+                                                    Navigator.push(
+                                                      context,
+                                                      MaterialPageRoute(
+                                                        builder: (context) => FoodOptionScreen(config: widget.config, foodItemID: item.id!),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
                                               if (canUpdate)
                                                 IconButton(
                                                   icon: const Icon(Icons.edit, color: Colors.blue),
