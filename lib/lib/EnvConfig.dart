@@ -29,6 +29,7 @@ class EnvConfig {
   final String? ExpireDate;
   final String? LastUpdated;
   final String? PosID;
+  final String? FoodMenuView;
   final bool? isExpired;
 
   EnvConfig({
@@ -59,6 +60,7 @@ class EnvConfig {
     this.ExpireDate,
     this.LastUpdated,
     this.PosID,
+    this.FoodMenuView,
     this.isExpired,
   });
 
@@ -86,6 +88,7 @@ class EnvConfig {
     String? ExpireDate,
     String? LastUpdated,
     String? PosID,
+    String? FoodMenuView,
     bool? isExpired,
   }) {
     return EnvConfig(
@@ -116,6 +119,7 @@ class EnvConfig {
       ExpireDate: ExpireDate ?? this.ExpireDate,
       LastUpdated: LastUpdated ?? this.LastUpdated,
       PosID: PosID ?? this.PosID,
+      FoodMenuView: FoodMenuView ?? this.FoodMenuView,
       isExpired: isExpired ?? this.isExpired,
     );
   }

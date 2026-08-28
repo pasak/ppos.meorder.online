@@ -15,7 +15,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter/foundation.dart';
 
 void main() async {
-  await Hive.initFlutter(); // มาจาก hive_flutter
+  await Hive.initFlutter(); 
   await Hive.openBox('meOrderBox');
 
   runApp(const MaterialApp(
@@ -161,6 +161,7 @@ class _MainScreenState extends State<MainScreen> {
           PrinterAddress:         branchData['PrinterAddress'],
           isKitchen:              branchData['isKitchen'] == true,
           PosID:                  branchData['PosID']?.toString(),
+          FoodMenuView:           branchData['FoodMenuView'],
           TaxID:                  branchData['TaxID'],
         );
 

@@ -54,66 +54,49 @@ class SyncService {
     };
 
     final merchandiseCategories = await isar.merchandiseCategoryList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final merchandiseItems = await isar.merchandiseItemList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final merchandisePacks = await isar.merchandisePackList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final suppliers = await isar.supplierList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final merchandisePurchases = await isar.merchandisePurchaseList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final settingValues = await isar.settingValueList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final documentTypes = await isar.documentTypeList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
 
     final foodCategories = await isar.foodCategoryList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final foodSizes = await isar.foodSizeList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final foodItems = await isar.foodItemList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final foodItemSizes = await isar.foodItemSizeList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     final foodOptions = await isar.foodOptionList
-        .where()
-        .filter()
-        .isDirtyEqualTo(true)
-        .findAll();
+        .where().filter().isDirtyEqualTo(true).findAll();
+
+    final foodChoices = await isar.foodChoiceList
+        .where().filter().isDirtyEqualTo(true).findAll();
+
+    final foodChoiceSizes = await isar.foodChoiceSizeList
+        .where().filter().isDirtyEqualTo(true).findAll();
+
+    final documentCodes = await isar.documentCodeList
+        .where().filter().isDirtyEqualTo(true).findAll();
 
     Map<String, dynamic> capitalizeKeys(Map<String, dynamic> json) {
       final Map<String, dynamic> result = {};
@@ -309,6 +292,49 @@ class SyncService {
         });
       }).toList(),
 
+      'FoodChoiceList': foodChoices.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'parentType': e.parentType,
+          'parentID': e.parentID,
+          'seq': e.seq,
+          'thaiName': e.thaiName,
+          'englishName': e.englishName,
+          'price': e.price,
+          'currency_ID': e.currency_ID,
+          'picture': e.picture,
+          'isServeTable': e.isServeTable,
+          'isTakeAway': e.isTakeAway,
+          'isDelivery': e.isDelivery,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
+      'FoodChoiceSizeList': foodChoiceSizes.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'food_choice_ID': e.food_choice_ID,
+          'food_size_ID': e.food_size_ID,
+          'price': e.price,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
+      'DocumentCodeList': documentCodes.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'documentType': e.documentType,
+          'seq': e.seq,
+          'name': e.name,
+          'value': e.value,
+          'seperator': e.seperator,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
     };
 
     var request = http.MultipartRequest('POST', uri);
@@ -493,6 +519,29 @@ class SyncService {
           }
         }
 
+        if (responseData['FoodChoiceList'] is List) {
+          for (var e in responseData['FoodChoiceList']) {
+            final String? pic = e['Picture'];
+            if (pic != null && pic.isNotEmpty) {
+              final url = config.apiUrl + pic;
+              try {
+                final filename = pic.split('/').last;
+                final localFile = File('${appDocDir.path}/$filename');
+                if (!await localFile.exists()) {
+                  final picResponse = await http.get(Uri.parse(url));
+                  if (picResponse.statusCode == 200) {
+                    await localFile.writeAsBytes(picResponse.bodyBytes);
+                  }
+                }
+              } catch (err) {
+                debugPrint(
+                  "Error pre-downloading picture for food item: $err",
+                );
+              }
+            }
+          }
+        }
+
         await isar.writeTxn(() async {
           // Clear dirty flags for pushed items
           for (var mc in merchandiseCategories) {
@@ -542,6 +591,18 @@ class SyncService {
           for (var fo in foodOptions) {
             fo.isDirty = false;
             await isar.foodOptionList.put(fo);
+          }
+          for (var fc in foodChoices) {
+            fc.isDirty = false;
+            await isar.foodChoiceList.put(fc);
+          }
+          for (var fcs in foodChoiceSizes) {
+            fcs.isDirty = false;
+            await isar.foodChoiceSizeList.put(fcs);
+          }
+          for (var dc in documentCodes) {
+            dc.isDirty = false;
+            await isar.documentCodeList.put(dc);
           }
 
           // User

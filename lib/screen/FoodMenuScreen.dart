@@ -1,5 +1,9 @@
 import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:isar/isar.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
 import 'package:meorder_ppos/screen/PaymentScreen.dart';
@@ -75,6 +79,7 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
   bool isLoading = true;
   int totalQuantity = 0;
   double totalAmount = 0.0;
+  bool isGridView = false;
 
   bool get isThai => widget.config.language == 'th';
 
@@ -85,7 +90,22 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
     if (widget.config.service_module_ID == 'FOC') {
       serveType = 'TakeAway';
     }
+    isGridView = widget.config.FoodMenuView == 'grid';
     _loadData();
+  }
+
+  Future<void> _saveFoodMenuView(bool gridView) async {
+    try {
+      const storage = FlutterSecureStorage();
+      final branchString = await storage.read(key: 'branch');
+      if (branchString != null) {
+        final Map<String, dynamic> branchData = jsonDecode(branchString);
+        branchData['FoodMenuView'] = gridView ? 'grid' : 'list';
+        await storage.write(key: 'branch', value: jsonEncode(branchData));
+      }
+    } catch (e) {
+      print('Error saving FoodMenuView to FlutterSecureStorage: $e');
+    }
   }
 
   Future<void> _loadData() async {
@@ -204,7 +224,7 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
         newItems.add(vm);
       }
 
-      itemList = newItems;
+      itemList = newItems; 
       _calculateTotal();
     } catch (e) {
       print("Error loading items: $e");
@@ -662,6 +682,34 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
       appBar: AppBar(
         title: const Text('Menu'),
         actions: [
+          IconButton(
+            icon: Icon(
+              CupertinoIcons.rectangle_grid_2x2,
+              color: isGridView ? Theme.of(context).primaryColor : Colors.grey,
+            ),
+            onPressed: () {
+              if (!isGridView) {
+                setState(() {
+                  isGridView = true;
+                });
+                _saveFoodMenuView(true);
+              }
+            },
+          ),
+          IconButton(
+            icon: Icon(
+              CupertinoIcons.list_bullet_below_rectangle,
+              color: !isGridView ? Theme.of(context).primaryColor : Colors.grey,
+            ),
+            onPressed: () {
+              if (isGridView) {
+                setState(() {
+                  isGridView = false;
+                });
+                _saveFoodMenuView(false);
+              }
+            },
+          ),
           if (widget.config.service_module_ID != 'FOC')
             Padding(
               padding: const EdgeInsets.symmetric(
@@ -711,285 +759,9 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
-          : ListView.builder(
-              padding: const EdgeInsets.only(bottom: 150),
-              itemCount:
-                  itemList.length + (isDebug && _debugText.isNotEmpty ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index == itemList.length) {
-                  return Container(
-                    margin: const EdgeInsets.all(12),
-                    padding: const EdgeInsets.all(12),
-                    color: Colors.black87,
-                    child: Text(
-                      _debugText,
-                      style: const TextStyle(
-                        color: Colors.greenAccent,
-                        fontFamily: 'monospace',
-                        fontSize: 12,
-                      ),
-                    ),
-                  );
-                }
-
-                var item = itemList[index];
-                bool hasPicture =
-                    item.data.localPicture != null &&
-                    item.data.localPicture!.isNotEmpty;
-                File? imageFile = hasPicture
-                    ? File(item.data.localPicture!)
-                    : null;
-                bool fileExists = imageFile != null && imageFile.existsSync();
-
-                return Card(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  elevation: 1,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (fileExists)
-                          Center(
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: Image.file(
-                                  imageFile!,
-                                  height: 180,
-                                  width: double.infinity,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                            ),
-                          ),
-                        Text(
-                          isThai
-                              ? (item.data.thaiName ?? '')
-                              : (item.data.englishName ?? ''),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        if (item.sizes.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              isThai ? 'ขนาด:' : 'Size:',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              ...item.sizes.map(
-                                (s) => ChoiceChip(
-                                  label: Text(
-                                    '${isThai ? s.data.thaiName : s.data.englishName} ${s.itemSizeData.price?.toStringAsFixed(0) ?? ''}',
-                                  ),
-                                  selected: s.isSelected,
-                                  showCheckmark: false,
-                                  onSelected: (_) => _handleSelectSize(
-                                    item.data.id!,
-                                    s.data.id!,
-                                  ),
-                                  selectedColor: Colors.blue[600],
-                                  labelStyle: TextStyle(
-                                    color: s.isSelected
-                                        ? Colors.white
-                                        : Colors.black87,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        for (var opt in item.options) ...[
-                          const SizedBox(height: 8),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              '${isThai ? opt.data.thaiName : opt.data.englishName}:',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              ...opt.choices.map(
-                                (c) => ChoiceChip(
-                                  label: Text(
-                                    '${isThai ? c.data.thaiName : c.data.englishName}${_getDisplayChoicePrice(c)}',
-                                  ),
-                                  selected: c.isSelected,
-                                  showCheckmark: false,
-                                  onSelected: (_) => _handleSelectOptionChoice(
-                                    item.data.id!,
-                                    opt.data.id!,
-                                    c.data.id!,
-                                  ),
-                                  selectedColor: Colors.blue[600],
-                                  labelStyle: TextStyle(
-                                    color: c.isSelected
-                                        ? Colors.white
-                                        : Colors.black87,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        if (item.standaloneChoices.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              isThai ? 'เพิ่ม:' : 'Add:',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              ...item.standaloneChoices.map(
-                                (c) => ChoiceChip(
-                                  label: Text(
-                                    '${isThai ? c.data.thaiName : c.data.englishName}${_getDisplayChoicePrice(c)}',
-                                  ),
-                                  selected: c.isSelected,
-                                  showCheckmark: false,
-                                  onSelected: (_) =>
-                                      _handleSelectStandaloneChoice(
-                                        item.data.id!,
-                                        c.data.id!,
-                                      ),
-                                  selectedColor: Colors.blue[600],
-                                  labelStyle: TextStyle(
-                                    color: c.isSelected
-                                        ? Colors.white
-                                        : Colors.black87,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: item.descriptionController,
-                          decoration: InputDecoration(
-                            labelText: isThai ? 'ความต้องการพิเศษเพิ่มเติม' : 'Special Request',
-                            border: const OutlineInputBorder(),
-                            isDense: true,
-                          ),
-                        ),
-                        const Divider(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  isThai ? 'ราคา ' : 'Price ',
-                                  style: const TextStyle(color: Colors.black54),
-                                ),
-                                Text(
-                                  '${item.itemPrice.toStringAsFixed(0)}',
-                                  style: const TextStyle(
-                                    color: Colors.red,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  isThai ? ' บ.' : ' THB',
-                                  style: const TextStyle(color: Colors.black54),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Colors.grey[100],
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                children: [
-                                  if (item.quantity > 0)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        left: 12,
-                                        right: 4,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            isThai ? 'จำนวน ' : 'Qty ',
-                                            style: const TextStyle(
-                                              color: Colors.black54,
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                          Text(
-                                            '${item.quantity}',
-                                            style: const TextStyle(
-                                              color: Colors.blue,
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.remove_circle_outline,
-                                      color: Colors.red,
-                                    ),
-                                    onPressed: item.quantity > 0
-                                        ? () =>
-                                              _handleQuantity(item.data.id!, -1)
-                                        : null,
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.add_circle_outline,
-                                      color: Colors.green,
-                                    ),
-                                    onPressed: () =>
-                                        _handleQuantity(item.data.id!, 1),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+          : isGridView 
+              ? _buildGridView()
+              : _buildListView(),
       bottomSheet: Container(
         padding: const EdgeInsets.all(16),
         decoration: const BoxDecoration(
@@ -1239,6 +1011,407 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
         labelStyle: TextStyle(
           color: isSelected ? Colors.white : Colors.black87,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildListView() {
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 150),
+      itemCount: itemList.length + (isDebug && _debugText.isNotEmpty ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == itemList.length) {
+          return Container(
+            margin: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(12),
+            color: Colors.black87,
+            child: Text(
+              _debugText,
+              style: const TextStyle(
+                color: Colors.greenAccent,
+                fontFamily: 'monospace',
+                fontSize: 12,
+              ),
+            ),
+          );
+        }
+
+        var item = itemList[index];
+        return _buildFullItemCard(item);
+      },
+    );
+  }
+
+  Widget _buildGridView() {
+    return GridView.builder(
+      padding: const EdgeInsets.only(bottom: 8, left: 8, right: 8, top: 8),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        childAspectRatio: 0.9,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+      ),
+      itemCount: itemList.length + (isDebug && _debugText.isNotEmpty ? 1 : 0),
+      itemBuilder: (context, index) {
+        /*
+        if (index == itemList.length) {
+          return Container(
+            padding: const EdgeInsets.all(12),
+            color: Colors.black87,
+            child: Text(
+              _debugText,
+              style: const TextStyle(
+                color: Colors.greenAccent,
+                fontFamily: 'monospace',
+                fontSize: 10,
+              ),
+            ),
+          );
+        }
+        */
+        var item = itemList[index];
+        bool hasChoice = (item.sizes.isNotEmpty || item.options.isNotEmpty || item.standaloneChoices.isNotEmpty);
+        bool hasPicture = item.data.localPicture != null && item.data.localPicture!.isNotEmpty;
+        File? imageFile = hasPicture ? File(item.data.localPicture!) : null;
+        bool fileExists = imageFile != null && imageFile.existsSync();
+
+        return Card(
+          elevation: 1,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (fileExists)
+                  Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.file(
+                        imageFile!,
+                        height: 100,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 100),
+
+                const SizedBox(height: 8),
+                Text(
+                  isThai ? (item.data.thaiName ?? '') : (item.data.englishName ?? ''),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                // const Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${item.itemPrice.toStringAsFixed(0)} ${isThai ? 'บ.' : 'THB'}',
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    if (item.quantity > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.blue,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '${item.quantity}',
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    IconButton(
+                      icon: const Icon(Icons.add_circle_outline, color: Colors.green),
+                      onPressed: () {
+                        if (hasChoice) {
+                          _showItemCard(item);
+                        } else {
+                          _handleQuantity(item.data.id!, 1);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showItemCard(FoodItemViewModel item) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                ),
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.85,
+                ),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: _buildFullItemCard(
+                      item,
+                      onUpdate: () => setModalState(() {}),
+                      onClose: () => Navigator.pop(context),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildFullItemCard(FoodItemViewModel item, {VoidCallback? onUpdate, VoidCallback? onClose}) {
+    bool hasPicture = item.data.localPicture != null && item.data.localPicture!.isNotEmpty;
+    File? imageFile = hasPicture ? File(item.data.localPicture!) : null;
+    bool fileExists = imageFile != null && imageFile.existsSync();
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (fileExists)
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.file(
+                      imageFile!,
+                      height: 180,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
+            Text(
+              isThai ? (item.data.thaiName ?? '') : (item.data.englishName ?? ''),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            if (item.sizes.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  isThai ? 'ขนาด:' : 'Size:',
+                  style: const TextStyle(fontSize: 14, color: Colors.black54),
+                ),
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ...item.sizes.map(
+                    (s) => ChoiceChip(
+                      label: Text(
+                        '${isThai ? s.data.thaiName : s.data.englishName} ${s.itemSizeData.price?.toStringAsFixed(0) ?? ''}',
+                      ),
+                      selected: s.isSelected,
+                      showCheckmark: false,
+                      onSelected: (_) {
+                        _handleSelectSize(item.data.id!, s.data.id!);
+                        if (onUpdate != null) onUpdate();
+                      },
+                      selectedColor: Colors.blue[600],
+                      labelStyle: TextStyle(
+                        color: s.isSelected ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            for (var opt in item.options) ...[
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '${isThai ? opt.data.thaiName : opt.data.englishName}:',
+                  style: const TextStyle(fontSize: 14, color: Colors.black54),
+                ),
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ...opt.choices.map(
+                    (c) => ChoiceChip(
+                      label: Text(
+                        '${isThai ? c.data.thaiName : c.data.englishName}${_getDisplayChoicePrice(c)}',
+                      ),
+                      selected: c.isSelected,
+                      showCheckmark: false,
+                      onSelected: (_) {
+                        _handleSelectOptionChoice(item.data.id!, opt.data.id!, c.data.id!);
+                        if (onUpdate != null) onUpdate();
+                      },
+                      selectedColor: Colors.blue[600],
+                      labelStyle: TextStyle(
+                        color: c.isSelected ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (item.standaloneChoices.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  isThai ? 'เพิ่ม:' : 'Add:',
+                  style: const TextStyle(fontSize: 14, color: Colors.black54),
+                ),
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ...item.standaloneChoices.map(
+                    (c) => ChoiceChip(
+                      label: Text(
+                        '${isThai ? c.data.thaiName : c.data.englishName}${_getDisplayChoicePrice(c)}',
+                      ),
+                      selected: c.isSelected,
+                      showCheckmark: false,
+                      onSelected: (_) {
+                        _handleSelectStandaloneChoice(item.data.id!, c.data.id!);
+                        if (onUpdate != null) onUpdate();
+                      },
+                      selectedColor: Colors.blue[600],
+                      labelStyle: TextStyle(
+                        color: c.isSelected ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
+            TextField(
+              controller: item.descriptionController,
+              decoration: InputDecoration(
+                labelText: isThai ? 'ความต้องการพิเศษเพิ่มเติม' : 'Special Request',
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+            const Divider(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      isThai ? 'ราคา ' : 'Price ',
+                      style: const TextStyle(color: Colors.black54),
+                    ),
+                    Text(
+                      '${item.itemPrice.toStringAsFixed(0)}',
+                      style: const TextStyle(
+                        color: Colors.red,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      isThai ? ' บ.' : ' THB',
+                      style: const TextStyle(color: Colors.black54),
+                    ),
+                  ],
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.grey[100],
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      if (item.quantity > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 12, right: 4),
+                          child: Row(
+                            children: [
+                              Text(
+                                isThai ? 'จำนวน ' : 'Qty ',
+                                style: const TextStyle(color: Colors.black54, fontSize: 12),
+                              ),
+                              Text(
+                                '${item.quantity}',
+                                style: const TextStyle(
+                                  color: Colors.blue,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      IconButton(
+                        icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                        onPressed: item.quantity > 0
+                            ? () {
+                                _handleQuantity(item.data.id!, -1);
+                                if (onUpdate != null) onUpdate();
+                              }
+                            : null,
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add_circle_outline, color: Colors.green),
+                        onPressed: () {
+                          _handleQuantity(item.data.id!, 1);
+                          if (onUpdate != null) onUpdate();
+                        },
+                      ),
+                      if (onClose != null)
+                        TextButton(
+                          onPressed: onClose,
+                          child: Text(
+                            isThai ? 'สั่ง' : 'Order',
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

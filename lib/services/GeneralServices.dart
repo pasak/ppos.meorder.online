@@ -9,6 +9,7 @@ import 'package:meorder_ppos/screen/SettingValueScreen.dart';
 import 'package:meorder_ppos/screen/DocumentTypeScreen.dart';
 import 'package:meorder_ppos/screen/SupplierScreen.dart';
 import 'package:meorder_ppos/screen/FoodCategoryScreen.dart';
+import 'package:meorder_ppos/screen/DocumentCodeScreen.dart';
 
 class GeneralServices {
   static Future<Map<String, String?>?> getRoleTransactionPermissionList(
@@ -114,6 +115,8 @@ class GeneralServices {
         return DocumentTypeScreen(config: config);
       case 'FO_FOOD_CATEGORY':
         return FoodCategoryScreen(config: config);
+      case 'FO_DOCUMENT_CODE':
+        return DocumentCodeScreen(config: config);
       default:
         return null;
     }
@@ -125,7 +128,12 @@ class GeneralServices {
     return PopupMenuButton<String>(
       icon: const Icon(Icons.menu, color: Colors.black),
       onSelected: (value) {
+        // debugPrint('getAdminPopupMenuButton value: $value');
+
         final screen = _getScreen(value, config);
+
+        // debugPrint('getAdminPopupMenuButton screen: $screen');
+
         if (screen != null) {
           Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
         } else {

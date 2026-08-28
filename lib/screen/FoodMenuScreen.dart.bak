@@ -1,5 +1,9 @@
 import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:isar/isar.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
 import 'package:meorder_ppos/screen/PaymentScreen.dart';
@@ -16,6 +20,7 @@ class FoodItemViewModel {
   int quantity = 0;
   double itemPrice = 0.0;
   String? selectedSizeID;
+  final TextEditingController descriptionController = TextEditingController();
 
   FoodItemViewModel({required this.data}) {
     itemPrice = data.price ?? 0.0;
@@ -74,6 +79,7 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
   bool isLoading = true;
   int totalQuantity = 0;
   double totalAmount = 0.0;
+  bool isGridView = widget.config.FoodMenuView == 'grid';
 
   bool get isThai => widget.config.language == 'th';
 
@@ -85,6 +91,21 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
       serveType = 'TakeAway';
     }
     _loadData();
+  }
+
+  Future<void> _saveFoodMenuView(bool gridView) async {
+    try {
+      const storage = FlutterSecureStorage();
+      final branchString = await storage.read(key: 'branch');
+      if (branchString != null) {
+        final Map<String, dynamic> branchData = jsonDecode(branchString);
+        branchData['FoodMenuView'] = gridView ? 'grid' : 'list';
+        await storage.write(key: 'branch', value: jsonEncode(branchData));
+      }
+      widget.config.FoodMenuView = gridView ? 'grid' : 'list';
+    } catch (e) {
+      print('Error saving FoodMenuView to FlutterSecureStorage: $e');
+    }
   }
 
   Future<void> _loadData() async {
@@ -570,7 +591,7 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
               ..itemPrice = vm.itemPrice
               ..quantity = vm.quantity
               ..choiceIDList = ''
-              ..description = vm.data.kitchenName
+              ..description = vm.descriptionController.text
               ..lastUpdated = now.toIso8601String()
               ..isDirty = true;
 
@@ -661,6 +682,34 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
       appBar: AppBar(
         title: const Text('Menu'),
         actions: [
+          IconButton(
+            icon: Icon(
+              CupertinoIcons.rectangle_grid_2x2,
+              color: isGridView ? Theme.of(context).primaryColor : Colors.grey,
+            ),
+            onPressed: () {
+              if (!isGridView) {
+                setState(() {
+                  isGridView = true;
+                });
+                _saveFoodMenuView(true);
+              }
+            },
+          ),
+          IconButton(
+            icon: Icon(
+              CupertinoIcons.list_bullet_below_rectangle,
+              color: !isGridView ? Theme.of(context).primaryColor : Colors.grey,
+            ),
+            onPressed: () {
+              if (isGridView) {
+                setState(() {
+                  isGridView = false;
+                });
+                _saveFoodMenuView(false);
+              }
+            },
+          ),
           if (widget.config.service_module_ID != 'FOC')
             Padding(
               padding: const EdgeInsets.symmetric(
@@ -894,6 +943,15 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
                             ],
                           ),
                         ],
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: item.descriptionController,
+                          decoration: InputDecoration(
+                            labelText: isThai ? 'ความต้องการพิเศษเพิ่มเติม' : 'Special Request',
+                            border: const OutlineInputBorder(),
+                            isDense: true,
+                          ),
+                        ),
                         const Divider(height: 24),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,

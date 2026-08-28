@@ -101,6 +101,7 @@ class _InitScreenState extends State<InitScreen> {
         branchData['isKitchen'] = true;
         branchData['LastAccess'] = DateTime.now().toIso8601String();
         branchData['shop_branch_service_ID'] = serviceCode;
+        branchData['FoodMenuView'] = 'grid';
 
         const storage = FlutterSecureStorage();
         await storage.write(key: 'branch', value: jsonEncode(branchData));
@@ -120,6 +121,7 @@ class _InitScreenState extends State<InitScreen> {
           ExpireDate: branchData['ExpireDate'],
           LastUpdated: branchData['LastUpdated'],
           PosID: branchData['PosID']?.toString(),
+          FoodMenuView: branchData['FoodMenuView'],
           language: _currentLang,
         );
 
