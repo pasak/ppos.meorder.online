@@ -98,6 +98,9 @@ class SyncService {
     final documentCodes = await isar.documentCodeList
         .where().filter().isDirtyEqualTo(true).findAll();
 
+    final documentTemplates = await isar.documentTemplateList
+        .where().filter().isDirtyEqualTo(true).findAll();
+
     Map<String, dynamic> capitalizeKeys(Map<String, dynamic> json) {
       final Map<String, dynamic> result = {};
       json.forEach((key, value) {
@@ -330,6 +333,19 @@ class SyncService {
           'name': e.name,
           'value': e.value,
           'seperator': e.seperator,
+          'isActive': e.isActive,
+          'lastUpdated': e.lastUpdated,
+        });
+      }).toList(),
+
+      'DocumentTemplateList': documentTemplates.map((e) {
+        return capitalizeKeys({
+          'id': e.id,
+          'document_type_ID': e.document_type_ID,
+          'seq': e.seq,
+          'printText': e.printText,
+          'alignment': e.alignment,
+          'fontSize': e.fontSize,
           'isActive': e.isActive,
           'lastUpdated': e.lastUpdated,
         });

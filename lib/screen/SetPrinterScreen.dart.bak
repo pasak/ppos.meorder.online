@@ -12,6 +12,7 @@ import 'package:sunmi_printer_plus/sunmi_printer_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_usb_printer/flutter_usb_printer.dart';
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SetPrinterScreen extends StatefulWidget {
   final EnvConfig config;
@@ -27,6 +28,13 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
   
   final List<String> _connectTypeList = ['LAN', 'USB'];
   String? _selectedConnectType;
+  String? _selectedPrinterAddress;
+
+  // Kitchen Printer Properties
+  bool _sameKitchenPrinter = true;
+  String? _selectedKitchenModel;
+  String? _kitchenConnectType;
+  final TextEditingController _kitchenIpController = TextEditingController();
 
   bool _isPrinting = false;
 
@@ -46,13 +54,18 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
     _selectedModel = widget.config.PrinterModel ?? _printerModelList.first;
     _selectedConnectType = widget.config.ConnectType ?? _connectTypeList.first;
     _ipController.text = widget.config.PrinterAddress ?? "192.168.1.100";
-    
+
+    _selectedKitchenModel = _printerModelList.first;
+    _kitchenConnectType = _connectTypeList.first;
+    _kitchenIpController.text = "192.168.1.101";
+
     _getDevicelist();
   }
 
   @override
   void dispose() {
     _ipController.dispose();
+    _kitchenIpController.dispose();
     super.dispose();
   }
 
@@ -121,10 +134,21 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
     };
 
     configMap.forEach((key, value) {
-      result = result.replaceAll('[$key]', value);
+      result = result.replaceAll('[config.$key]', value);
     });
 
     return result;
+  }
+
+  bool _shouldPrintTemplate(String text) {
+    if (!text.contains('[')) return true;
+    final matches = RegExp(r'\[(.*?)\]').allMatches(text);
+    for (final match in matches) {
+      if (!(match.group(1) ?? '').startsWith('config.')) {
+        return false;
+      }
+    }
+    return true;
   }
 
   SunmiPrintAlign _getAlign(String? alignment) {
@@ -176,16 +200,41 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
 
     bytes += generator.reset();
 
+    debugPrint('_generateReceiptBytes start');
+
     final isar = Isar.getInstance()!;
+
+    debugPrint('_generateReceiptBytes isar = $isar');
+
+    final documentTypes = await isar.documentTypeList
+        .where()
+        .filter()
+        .printerModelEqualTo(_selectedModel)
+        .findAll();
+
+    final documentType = documentTypes.isNotEmpty ? documentTypes.first : null;
+
+    debugPrint('_generateReceiptBytes documentType.id = ${documentType?.id}');
+
+    if (documentType == null) return bytes;
+
     final templates = await isar.documentTemplateList
         .where()
         .filter()
+        .document_type_IDEqualTo(documentType.id)
+        .and()
         .isActiveEqualTo('Y')
         .sortBySeq()
         .findAll();
 
+    debugPrint('_generateReceiptBytes templates.length = ${templates.length}');
+
     for (var dt in templates) {
-      String textToPrint = _replaceVariables(dt.printText ?? '', widget.config);
+      if (dt.alignment == 'Full') continue;
+      String rawText = dt.printText ?? '';
+      if (!_shouldPrintTemplate(rawText)) continue;
+      
+      String textToPrint = _replaceVariables(rawText, widget.config);
       
       if (textToPrint.isNotEmpty) {
          final imageToPrint = await _textToImage(textToPrint, dt.fontSize ?? 24, dt.alignment);
@@ -198,7 +247,7 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
 
     return bytes;
   }
-
+/*
   void _saveConfigAndNavigate(String printerModel, String connectType, String printerAddress) async {
     final updatedConfig = widget.config.copyWith(
       PrinterModel: printerModel,
@@ -206,17 +255,47 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
       PrinterAddress: printerAddress,
     );
 
-    final directory = await getApplicationDocumentsDirectory();
-    final filePath = '${directory.path}/branch.json';
-    final file = File(filePath);
-
-    if (await file.exists()) {
-      final content = await file.readAsString();
-      final branchData = jsonDecode(content);
+    const storage = FlutterSecureStorage();
+    final branchStr = await storage.read(key: 'branch');
+    if (branchStr != null) {
+      final branchData = jsonDecode(branchStr);
       branchData['PrinterModel'] = printerModel;
       branchData['ConnectType'] = connectType;
       branchData['PrinterAddress'] = printerAddress;
-      await file.writeAsString(jsonEncode(branchData));
+      await storage.write(key: 'branch', value: jsonEncode(branchData));
+    }
+
+    if (mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => SignInScreen(config: updatedConfig),
+        ),
+      );
+    }
+  }
+*/
+  void _saveConfigAndNavigate(String receiptPrinterModel, String receiptConnectType, String receiptPrinterAddress, 
+                              String kitchenPrinterModel, String kitchenConnectType, String kitchenPrinterAddress) async {
+    final updatedConfig = widget.config.copyWith(
+      ReceiptPrinterModel: receiptPrinterModel,
+      ReceiptConnectType: receiptConnectType,
+      ReceiptPrinterAddress: receiptPrinterAddress,
+      KitchenPrinterModel: kitchenPrinterModel,
+      KitchenConnectType: kitchenConnectType,
+      KitchenPrinterAddress: kitchenPrinterAddress,
+    );
+
+    const storage = FlutterSecureStorage();
+    final branchStr = await storage.read(key: 'branch');
+    if (branchStr != null) {
+      final branchData = jsonDecode(branchStr);
+      branchData['ReceiptPrinterModel'] = receiptPrinterModel;
+      branchData['ReceiptConnectType'] = receiptConnectType;
+      branchData['ReceiptPrinterAddress'] = receiptPrinterAddress;
+      branchData['KitchenPrinterModel'] = kitchenPrinterModel;
+      branchData['KitchenConnectType'] = kitchenConnectType;
+      branchData['KitchenPrinterAddress'] = kitchenPrinterAddress;
+      await storage.write(key: 'branch', value: jsonEncode(branchData));
     }
 
     if (mounted) {
@@ -228,20 +307,45 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
     }
   }
 
-  Future<void> _printTestSunmi() async {
+  static Future<void> _printSunmiNewLine(int numberOfLine) async {
+    for (var i = 0; i < numberOfLine; i++) {
+      await SunmiPrinter.printText(' ', style: SunmiTextStyle(align: SunmiPrintAlign.LEFT, fontSize: 24));
+    }
+  }
+
+  Future<void> _printReceiptSunmi() async {
     setState(() { _isPrinting = true; });
 
     try {
       final isar = Isar.getInstance()!;
+
+      final documentTypes = await isar.documentTypeList
+          .where()
+          .filter()
+          .printerModelEqualTo(_selectedModel)
+          .findAll();
+      final documentType = documentTypes.isNotEmpty ? documentTypes.first : null;
+
+      if (documentType == null) {
+        setState(() { _isPrinting = false; });
+        return;
+      }
+
       final templates = await isar.documentTemplateList
           .where()
           .filter()
+          .document_type_IDEqualTo(documentType.id)
+          .and()
           .isActiveEqualTo('Y')
           .sortBySeq()
           .findAll();
 
       for (var dt in templates) {
-        String textToPrint = _replaceVariables(dt.printText ?? '', widget.config);
+        if (dt.alignment == 'Full') continue;
+        String rawText = dt.printText ?? '';
+        if (!_shouldPrintTemplate(rawText)) continue;
+        
+        String textToPrint = _replaceVariables(rawText, widget.config);
         
         await SunmiPrinter.printText(
           textToPrint,
@@ -252,10 +356,40 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
         );
       }
 
-      await SunmiPrinter.lineWrap(2); 
+      await _printSunmiNewLine(3);
 
       setState(() { _isPrinting = false; });
-      _saveConfigAndNavigate('Sunmi V series', 'Internal', '');
+
+      if (_sameKitchenPrinter) {
+        _saveConfigAndNavigate('Sunmi V series', 'Internal', '','Sunmi V series', 'Internal', '');
+      } else {
+        _selectedConnectType = 'Internal';
+        _selectedPrinterAddress = '';
+      }
+    } catch (e) {
+      setState(() { _isPrinting = false; });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Print failed: $e')),
+      );
+    }
+  }
+
+  Future<void> _printKitchenSunmi() async {
+    setState(() { _isPrinting = true; });
+
+    try {        
+        await SunmiPrinter.printText(
+          'ทดสอบใบสั่งอาหาร',
+          style: SunmiTextStyle(
+            align: SunmiPrintAlign.LEFT,
+            fontSize: 24, 
+          ),
+        );
+
+      await _printSunmiNewLine(3);
+
+      setState(() { _isPrinting = false; });
+      _saveConfigAndNavigate(_selectedModel, _selectedConnectType, _selectedPrinterAddress, 'Sunmi V series', 'Internal', '');
 
     } catch (e) {
       setState(() { _isPrinting = false; });
@@ -280,10 +414,48 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
       
       setState(() { errorMessage = ""; });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Printed via USB successfully')),
+        const SnackBar(content: Text('Receipt printed via USB successfully')),
       );
       
-      _saveConfigAndNavigate('Xprinter N160ii', 'USB', connectedDevice?['vendorId'] ?? '');
+      if (_sameKitchenPrinter) {
+         _saveConfigAndNavigate('Xprinter N160ii', 'USB', connectedDevice?['vendorId'] ?? '', 'Xprinter N160ii', 'USB', connectedDevice?['vendorId'] ?? '');
+      } ese {
+        _selectedConnectType = 'USB';
+        _selectedPrinterAddress = connectedDevice?['vendorId'] ?? '';
+      }
+      
+    } catch (e) {
+      debugPrint("Error printing via USB: $e");
+      setState(() { errorMessage = e.toString(); });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error printing via USB: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() { _isPrinting = false; });
+      }
+    }
+  }
+
+  void _printKitchenUSB() async {
+    if (!connected) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please connect to a USB printer first')),
+      );
+      return;
+    }
+
+    setState(() { _isPrinting = true; });
+    try {
+      List<int> bytes = await _generateKitchenBytes();
+      await flutterUsbPrinter.write(Uint8List.fromList(bytes));
+      
+      setState(() { errorMessage = ""; });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Kitchen printed via USB successfully')),
+      );
+      
+      _saveConfigAndNavigate(_selectedModel, _selectedConnectType, _selectedPrinterAddress, 'Xprinter N160ii', 'USB', connectedDevice?['vendorId'] ?? '');
     } catch (e) {
       debugPrint("Error printing via USB: $e");
       setState(() { errorMessage = e.toString(); });
@@ -298,6 +470,8 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
   }
 
   void _printReceiptLAN() async {
+    debugPrint('_printReceiptLAN start');
+
     if (_ipController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter Printer IP Address')),
@@ -308,6 +482,8 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
     setState(() { _isPrinting = true; });
 
     try {
+      debugPrint('_printReceiptLAN _generateReceiptBytes');
+
       List<int> bytes = await _generateReceiptBytes();
       
       Socket socket = await Socket.connect(_ipController.text, 9100, timeout: const Duration(seconds: 5));
@@ -322,7 +498,57 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
         const SnackBar(content: Text('Printed via LAN successfully')),
       );
 
-      _saveConfigAndNavigate('Xprinter N160ii', 'LAN', _ipController.text);
+      if (_sameKitchenPrinter) {
+        _saveConfigAndNavigate('Xprinter N160ii', 'LAN', _ipController.text, 'Xprinter N160ii', 'LAN', _ipController.text);
+      } ese {
+        _selectedConnectType = 'LAN';
+        _selectedPrinterAddress = _ipController.text;
+      }
+
+    } catch (e) {
+      debugPrint("Error printing via LAN: $e");
+      if (!mounted) return;
+      setState(() { errorMessage = e.toString(); });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error printing via LAN: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() { _isPrinting = false; });
+      }
+    }
+  }
+
+  void _printKitchenLAN() async {
+    debugPrint('_printKitchenLAN start');
+
+    if (_ipController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter Printer IP Address')),
+      );
+      return;
+    }
+
+    setState(() { _isPrinting = true; });
+
+    try {
+      debugPrint('_printKitchenLAN _generateKitchenBytes');
+
+      List<int> bytes = await _generateKitchenBytes();
+      
+      Socket socket = await Socket.connect(_ipController.text, 9100, timeout: const Duration(seconds: 5));
+      
+      socket.add(bytes);
+      await socket.flush();
+      await socket.close();
+
+      if (!mounted) return;
+      setState(() { errorMessage = ""; });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Printed via LAN successfully')),
+      );
+
+      _saveConfigAndNavigate(_selectedModel, _selectedConnectType, _selectedPrinterAddress, 'Xprinter N160ii', 'LAN', _ipController.text);
     } catch (e) {
       debugPrint("Error printing via LAN: $e");
       if (!mounted) return;
@@ -348,7 +574,7 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'เลือกรุ่นเครื่องพิมพ์ (Printer Model)',
+                'เลือกรุ่นเครื่องพิมพ์ใบเสร็จรับเงิน',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
@@ -453,6 +679,134 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
                 const SizedBox(height: 20),
               ],
 
+              // Checkbox: same kitchen printer as receipt printer
+              Row(
+                children: [
+                  Checkbox(
+                    value: _sameKitchenPrinter,
+                    onChanged: (val) {
+                      setState(() { _sameKitchenPrinter = val ?? true; });
+                    },
+                  ),
+                  const Expanded(
+                    child: Text(
+                      'เครื่องพิมพ์ใบสั่งอาหารและเครื่องดื่ม ใช้เครื่องเดียวกับใบเสร็จรับเงิน',
+                      style: TextStyle(fontSize: 15),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              // selectKitchenPrinterBox — hidden when _sameKitchenPrinter == true
+              if (!_sameKitchenPrinter) ...[
+                const Text(
+                  'เลือกรุ่นเครื่องพิมพ์ใบสั่งอาหาร',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  value: _selectedKitchenModel,
+                  items: _printerModelList.map((model) {
+                    return DropdownMenuItem(
+                      value: model,
+                      child: Text(model),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    setState(() { _selectedKitchenModel = val; });
+                  },
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                if (_selectedKitchenModel == 'Xprinter N160ii') ...[
+                  const Text(
+                    'ประเภทการเชื่อมต่อ (Connect Type)',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: _kitchenConnectType,
+                    items: _connectTypeList.map((type) {
+                      return DropdownMenuItem(value: type, child: Text(type));
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() { _kitchenConnectType = val; });
+                    },
+                    decoration: const InputDecoration(border: OutlineInputBorder()),
+                  ),
+                  const SizedBox(height: 20),
+
+                  if (_kitchenConnectType == 'LAN') ...[
+                    const Text(
+                      'LAN / Network Printer (ใบสั่งอาหาร)',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _kitchenIpController,
+                      decoration: const InputDecoration(
+                        labelText: 'Kitchen Printer IP Address',
+                        hintText: 'e.g. 192.168.1.101',
+                        border: OutlineInputBorder(),
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    ),
+                  ],
+
+                  if (_kitchenConnectType == 'USB') ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'USB OTG Printer (ใบสั่งอาหาร)',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.refresh),
+                          onPressed: _getDevicelist,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      height: 200,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade300),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: devices.isEmpty
+                          ? const Center(child: Text("No USB devices found.\nRefresh to scan."))
+                          : ListView.builder(
+                              itemCount: devices.length,
+                              itemBuilder: (context, index) {
+                                var device = devices[index];
+                                return ListTile(
+                                  leading: const Icon(Icons.usb),
+                                  title: Text(device['manufacturer'] ?? "Unknown Vendor"),
+                                  subtitle: Text(device['productName'] ?? "Unknown Product"),
+                                  trailing: ElevatedButton(
+                                    onPressed: () {
+                                      if (connectedDevice == device) {
+                                        _disconnectUSB();
+                                      } else {
+                                        _connectUSB(device);
+                                      }
+                                    },
+                                    child: Text(connectedDevice == device ? "Disconnect" : "Connect"),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                ],
+              ],
+
               Row(
                 children: [
                   Expanded(
@@ -477,7 +831,7 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
                     child: ElevatedButton(
                       onPressed: _isPrinting ? null : () {
                         if (_selectedModel == 'Sunmi V series') {
-                          _printTestSunmi();
+                          _printReceiptSunmi();
                         } else if (_selectedModel == 'Xprinter N160ii') {
                           if (_selectedConnectType == 'LAN') {
                             _printReceiptLAN();
@@ -489,6 +843,23 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
                             const SnackBar(content: Text('ยังไม่รองรับการพิมพ์รุ่นนี้')),
                           );
                         }
+
+                        if (!_sameKitchenPrinter) {
+                          if (_selectedKitchenModel == 'Sunmi V series') {
+                              _printKitchenSunmi();
+                            } else if (_selectedKitchenModel == 'Xprinter N160ii') {
+                              if (_kitchenConnectType == 'LAN') {
+                                _printKitchenLAN();
+                              } else if (_kitchenConnectType == 'USB') {
+                                _printKitchenUSB();
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('ยังไม่รองรับการพิมพ์รุ่นนี้')),
+                              );
+                            }
+                        }
+
                       },
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),

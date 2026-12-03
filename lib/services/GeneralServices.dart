@@ -10,6 +10,32 @@ import 'package:meorder_ppos/screen/DocumentTypeScreen.dart';
 import 'package:meorder_ppos/screen/SupplierScreen.dart';
 import 'package:meorder_ppos/screen/FoodCategoryScreen.dart';
 import 'package:meorder_ppos/screen/DocumentCodeScreen.dart';
+import 'package:meorder_ppos/screen/DocumentTemplateScreen.dart';
+
+class MainMenuItem {
+  final String id;
+  final String thaiName;
+  final String englishName;
+  final List<String> masterPermissionIDList;
+  final List<RoleMasterPermission> subMenuList = [];
+
+  MainMenuItem({
+    required this.id,
+    required this.thaiName,
+    required this.englishName,
+    required this.masterPermissionIDList,
+  });
+}
+
+class CashierSubMenuGroup {
+  final MainMenuItem mainMenu;
+  final List<RoleMasterPermission> subMenuList;
+
+  const CashierSubMenuGroup({
+    required this.mainMenu,
+    required this.subMenuList,
+  });
+}
 
 class GeneralServices {
   static Future<Map<String, String?>?> getRoleTransactionPermissionList(
@@ -59,7 +85,7 @@ class GeneralServices {
         'FO_SHOP_ZONE',
         'FO_SHOP_TABLE',
         'FO_DOCUMENT_CODE',
-        'FO_DOCUMENT_TYPE',
+        'FO_DOCUMENT_TEMPLATE',
         'FO_KITCHEN',
         'FO_POS',
         'FO_SHOP',
@@ -76,7 +102,7 @@ class GeneralServices {
         'FO_MERCHANDISE_CATEGORY',
         'FO_SHOP_CUSTOMER',
         'FO_DOCUMENT_CODE',
-        'FO_DOCUMENT_TYPE',
+        'FO_DOCUMENT_TEMPLATE',
         'FO_KITCHEN',
         'FO_POS',
         'FO_SHOP',
@@ -117,6 +143,8 @@ class GeneralServices {
         return FoodCategoryScreen(config: config);
       case 'FO_DOCUMENT_CODE':
         return DocumentCodeScreen(config: config);
+      case 'FO_DOCUMENT_TEMPLATE':
+        return DocumentTemplateScreen(config: config);
       default:
         return null;
     }
@@ -240,4 +268,124 @@ class GeneralServices {
     
     return code;
   }
-}
+
+
+  static Future<List<MainMenuItem>> getCashierMenuList(
+      String roleID, EnvConfig config) async {
+    List<MainMenuItem> cashierMenuList = [];
+    List<MainMenuItem> cashierMainMenuList = [];
+
+    if (config.service_module_ID == 'FOA' || config.service_module_ID == 'FOB') {
+      cashierMainMenuList = [
+        MainMenuItem(
+          id: 'FO_CASHIER',
+          thaiName: 'หน้าร้าน',
+          englishName: 'Cashier',
+          masterPermissionIDList: ['FO_FOOD_ORDER', 'FO_RECEIPT'],
+        ),
+        MainMenuItem(
+          id: 'FO_MERCHANDISE',
+          thaiName: 'สินค้า',
+          englishName: 'Merchandise',
+          masterPermissionIDList: ['FO_MERCHANDISE_CATEGORY', 'FO_MERCHANDISE_ITEM'],
+        ),
+      ];
+    } else {
+      cashierMainMenuList = [
+        MainMenuItem(
+          id: 'FO_CASHIER',
+          thaiName: 'หน้าร้าน',
+          englishName: 'Cashier',
+          masterPermissionIDList: ['FO_FOOD_ORDER', 'FO_RECEIPT'],
+        ),
+        MainMenuItem(
+          id: 'FO_MERCHANDISE',
+          thaiName: 'สินค้า',
+          englishName: 'Merchandise',
+          masterPermissionIDList: ['FO_MERCHANDISE_CATEGORY', 'FO_MERCHANDISE_ITEM'],
+        ),
+      ];
+    }
+
+    for (var mainMenuItem in cashierMainMenuList) {
+      for (var mpID in mainMenuItem.masterPermissionIDList) {
+        final mp = await getRoleMasterPermission(roleID, mpID);
+
+        if (mp != null && mp.canRead == 'Y') {
+          mainMenuItem.subMenuList.add(mp);
+        }
+      }
+
+      if (mainMenuItem.subMenuList.isNotEmpty) {
+        cashierMenuList.add(mainMenuItem);
+      }
+    }
+
+    return cashierMenuList;
+  }
+
+  static void _handleMenuAction(
+      BuildContext context,
+      EnvConfig config,
+      String permissionId,
+      bool isThai,
+  ) {
+    final screen = _getScreen(permissionId, config);
+
+    if (screen != null) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isThai ? 'ยังไม่พร้อมใช้งาน' : 'Under Construction'),
+        ),
+      );
+    }
+  }
+
+  static Widget getCashierPopupMenuButton(
+    BuildContext context,
+    EnvConfig config,
+    List<MainMenuItem> cashierMenuList,
+    bool isThai,
+  ) {
+    if (cashierMenuList.isEmpty) return const SizedBox.shrink();
+
+    return MenuAnchor(
+      builder: (context, controller, child) {
+        return IconButton(
+          icon: const Icon(Icons.menu, color: Colors.black),
+          onPressed: () {
+            if (controller.isOpen) {
+              controller.close();
+            } else {
+              controller.open();
+            }
+          },
+        );
+      },
+      menuChildren: cashierMenuList.map((mainMenu) {
+        final menuTitle = isThai ? mainMenu.thaiName : mainMenu.englishName;
+
+        return SubmenuButton(
+          menuChildren: mainMenu.subMenuList.map((subMenu) {
+            final permissionId = subMenu.master_permission_ID ?? '';
+            final subTitle = isThai
+                ? (subMenu.thaiName ?? '')
+                : (subMenu.englishName ?? '');
+
+            return MenuItemButton(
+              onPressed: () {
+                MenuController.maybeOf(context)?.close();
+                _handleMenuAction(context, config, permissionId, isThai);
+              },
+              child: Text(subTitle),
+            );
+          }).toList(),
+          child: Text(menuTitle),
+        );
+      }).toList(),
+    );
+  }
+
+} // GeneralServices

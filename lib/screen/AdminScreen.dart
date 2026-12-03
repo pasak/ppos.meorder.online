@@ -3,14 +3,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/screen/SignInScreen.dart';
 import 'package:meorder_ppos/services/SyncService.dart';
-import 'dart:io';
 import 'dart:convert';
-import 'package:path_provider/path_provider.dart';
 import 'package:meorder_ppos/services/GeneralServices.dart';
 import 'package:meorder_ppos/screen/PurchaseScreen.dart';
 import 'package:meorder_ppos/screen/MerchandiseStockScreen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:meorder_ppos/screen/SupplierScreen.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
 import 'package:meorder_ppos/screen/StockCountScreen.dart';
 
@@ -43,7 +40,10 @@ class _AdminScreenState extends State<AdminScreen> {
   Future<void> _loadPermissions() async {
     final roleID = _config.UserRole;
     if (roleID != null) {
-      final perm = await GeneralServices.getRoleTransactionPermissionList(roleID, 'FO_PURCHASE_ORDER');
+      final perm = await GeneralServices.getRoleTransactionPermissionList(
+        roleID,
+        'FO_PURCHASE_ORDER',
+      );
       final menu = await GeneralServices.getAdminMenuList(roleID, _config);
 
       // debugPrint('AdminScreen.perm: $perm');
@@ -68,11 +68,11 @@ class _AdminScreenState extends State<AdminScreen> {
       final branchStr = await storage.read(key: 'branch');
       if (branchStr != null) {
         final branchData = jsonDecode(branchStr);
-        
+
         branchData['UserID'] = newConfig.UserID;
         branchData['UserRole'] = newConfig.UserRole;
         branchData['isKitchen'] = newConfig.isKitchen;
-        
+
         await storage.write(key: 'branch', value: jsonEncode(branchData));
       }
     } catch (e) {
@@ -84,9 +84,7 @@ class _AdminScreenState extends State<AdminScreen> {
     await _updateConfig(_config.copyWith(UserID: '', UserRole: ''));
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (context) => SignInScreen(config: _config),
-      ),
+      MaterialPageRoute(builder: (context) => SignInScreen(config: _config)),
       (Route<dynamic> route) => false,
     );
   }
@@ -122,31 +120,55 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
             ),
             */
-            GeneralServices.getAdminPopupMenuButton(context, _config, _adminMenuList, isThai),
-            
-            IconButton(
-              icon: Icon(CupertinoIcons.person, color: _activeSection == 'User' ? Colors.blue : Colors.black),
-              onPressed: () { setState(() { _activeSection = 'User'; }); },
-            ),
-            IconButton(
-              icon: Icon(CupertinoIcons.info, color: _activeSection == 'Branch' ? Colors.blue : Colors.black),
-              onPressed: () { setState(() { _activeSection = 'Branch'; }); },
+            GeneralServices.getAdminPopupMenuButton(
+              context,
+              _config,
+              _adminMenuList,
+              isThai,
             ),
 
-            if (foPurchaseOrder != null && foPurchaseOrder!['PermissionLevel'] != 'No') ...[
+            IconButton(
+              icon: Icon(
+                CupertinoIcons.person,
+                color: _activeSection == 'User' ? Colors.blue : Colors.black,
+              ),
+              onPressed: () {
+                setState(() {
+                  _activeSection = 'User';
+                });
+              },
+            ),
+            IconButton(
+              icon: Icon(
+                CupertinoIcons.info,
+                color: _activeSection == 'Branch' ? Colors.blue : Colors.black,
+              ),
+              onPressed: () {
+                setState(() {
+                  _activeSection = 'Branch';
+                });
+              },
+            ),
+
+            if (foPurchaseOrder != null &&
+                foPurchaseOrder!['PermissionLevel'] != 'No') ...[
               IconButton(
                 icon: const Icon(CupertinoIcons.cube_box, color: Colors.black),
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => MerchandiseStockScreen(config: _config),
+                      builder: (context) =>
+                          MerchandiseStockScreen(config: _config),
                     ),
                   );
                 },
               ),
               IconButton(
-                icon: const Icon(CupertinoIcons.collections, color: Colors.black),
+                icon: const Icon(
+                  CupertinoIcons.collections,
+                  color: Colors.black,
+                ),
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -168,22 +190,29 @@ class _AdminScreenState extends State<AdminScreen> {
                 },
               ),
             ],
-            
+
             IconButton(
               icon: const Icon(CupertinoIcons.refresh, color: Colors.black),
               onPressed: () async {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(isThai ? 'กำลังซิงค์...' : 'Syncing...')),
+                  SnackBar(
+                    content: Text(isThai ? 'กำลังซิงค์...' : 'Syncing...'),
+                  ),
                 );
                 bool success = await SyncService.syncMaster(_config);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(success ? (isThai ? 'ซิงค์สำเร็จ' : 'Sync Success') : (isThai ? 'ซิงค์ล้มเหลว' : 'Sync Failed'))),
+                    SnackBar(
+                      content: Text(
+                        success
+                            ? (isThai ? 'ซิงค์สำเร็จ' : 'Sync Success')
+                            : (isThai ? 'ซิงค์ล้มเหลว' : 'Sync Failed'),
+                      ),
+                    ),
                   );
                 }
               },
             ),
-            
           ],
         ),
       ),
@@ -211,7 +240,10 @@ class _AdminScreenState extends State<AdminScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
           ),
           onPressed: _signOut,
-          child: Text(isThai ? 'ออกจากระบบ' : 'Sign Out', style: const TextStyle(fontSize: 16)),
+          child: Text(
+            isThai ? 'ออกจากระบบ' : 'Sign Out',
+            style: const TextStyle(fontSize: 16),
+          ),
         ),
       ],
     );
@@ -222,22 +254,60 @@ class _AdminScreenState extends State<AdminScreen> {
       padding: EdgeInsets.zero,
       children: [
         _buildInfoRow(isThai ? 'ชื่อร้าน' : 'ShopName', _config.ShopName),
-        _buildInfoRow(isThai ? 'เลขประจำตัวผู้เสียภาษี' : 'TaxID', _config.TaxID),
+        _buildInfoRow(
+          isThai ? 'เลขประจำตัวผู้เสียภาษี' : 'TaxID',
+          _config.TaxID,
+        ),
         _buildInfoRow(isThai ? 'สาขา' : 'BranchName', _config.BranchName),
         _buildInfoRow(isThai ? 'ที่อยู่' : 'Address', _config.Address),
         _buildInfoRow(isThai ? 'โทรศัพท์' : 'Telephone', _config.Telephone),
-        _buildInfoRow(isThai ? 'รุ่นเครื่องพิมพ์' : 'PrinterModel', _config.PrinterModel),
-        _buildInfoRow(isThai ? 'ประเภทการเชื่อมต่อ' : 'ConnectType', _config.ConnectType),
-        _buildInfoRow(isThai ? 'ที่อยู่เครื่องพิมพ์' : 'PrinterAddress', _config.PrinterAddress),
-        _buildInfoRow(isThai ? 'วันหมดอายุ' : 'ExpireDate', _formatDate(_config.ExpireDate)),
-        _buildInfoRow(isThai ? 'อัพเดทล่าสุด' : 'LastUpdated', _formatDate(_config.LastUpdated)),
+        _buildInfoRow(
+          isThai ? 'รุ่นเครื่องพิมพ์ใบเสร็จรับเงิน' : 'Receipt Printer Model',
+          _config.ReceiptPrinterModel,
+        ),
+        _buildInfoRow(
+          isThai
+              ? 'ประเภทการเชื่อมต่อเครื่องพิมพ์ใบเสร็จรับเงิน'
+              : 'Receipt Connect Type',
+          _config.ReceiptConnectType,
+        ),
+        _buildInfoRow(
+          isThai
+              ? 'ที่อยู่เครื่องพิมพ์ใบเสร็จรับเงิน'
+              : 'Receipt Printer Address',
+          _config.ReceiptPrinterAddress,
+        ),
+        _buildInfoRow(
+          isThai ? 'รุ่นเครื่องพิมพ์ใบสั่งอาหาร' : 'Kitchen Printer Model',
+          _config.KitchenPrinterModel,
+        ),
+        _buildInfoRow(
+          isThai
+              ? 'ประเภทการเชื่อมต่อเครื่องพิมพ์ใบสั่งอาหาร'
+              : 'Kitchen Connect Type',
+          _config.KitchenConnectType,
+        ),
+        _buildInfoRow(
+          isThai ? 'ที่อยู่เครื่องพิมพ์ใบสั่งอาหาร' : 'Kitchen Printer Address',
+          _config.KitchenPrinterAddress,
+        ),
+        _buildInfoRow(
+          isThai ? 'วันหมดอายุ' : 'ExpireDate',
+          _formatDate(_config.ExpireDate),
+        ),
+        _buildInfoRow(
+          isThai ? 'อัพเดทล่าสุด' : 'LastUpdated',
+          _formatDate(_config.LastUpdated),
+        ),
         _buildInfoRow(isThai ? 'รหัสจุดขาย' : 'PosID', _config.PosID),
         const Divider(),
         SwitchListTile(
           title: Text(isThai ? 'พิมพ์ใบสั่งอาหาร' : 'Print Kitchen Order'),
           value: _isKitchen,
           onChanged: (val) async {
-            setState(() { _isKitchen = val; });
+            setState(() {
+              _isKitchen = val;
+            });
             await _updateConfig(_config.copyWith(isKitchen: val));
           },
         ),
@@ -249,7 +319,10 @@ class _AdminScreenState extends State<AdminScreen> {
     return Column(
       children: [
         ListTile(
-          title: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          title: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
           subtitle: Text(value ?? '-'),
         ),
         const Divider(height: 1),
@@ -265,8 +338,8 @@ class _AdminScreenState extends State<AdminScreen> {
         children: [
           _buildTopHeader(),
           Expanded(
-            child: _activeSection == 'User' 
-                ? _buildUserSection() 
+            child: _activeSection == 'User'
+                ? _buildUserSection()
                 : _buildBranchInfoSection(),
           ),
         ],

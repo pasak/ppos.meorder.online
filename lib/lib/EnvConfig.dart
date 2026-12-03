@@ -23,9 +23,12 @@ class EnvConfig {
   final bool? isKitchen;
   final String? UserID;
   final String? UserRole;
-  final String? PrinterModel;
-  final String? ConnectType;
-  final String? PrinterAddress;
+  final String? ReceiptPrinterModel;
+  final String? ReceiptConnectType;
+  final String? ReceiptPrinterAddress;
+  final String? KitchenPrinterModel;
+  final String? KitchenConnectType;
+  final String? KitchenPrinterAddress;
   final String? ExpireDate;
   final String? LastUpdated;
   final String? PosID;
@@ -54,9 +57,12 @@ class EnvConfig {
     this.isKitchen,
     this.UserID,
     this.UserRole,
-    this.PrinterModel,
-    this.ConnectType,
-    this.PrinterAddress,
+    this.ReceiptPrinterModel,
+    this.ReceiptConnectType,
+    this.ReceiptPrinterAddress,
+    this.KitchenPrinterModel,
+    this.KitchenConnectType,
+    this.KitchenPrinterAddress,
     this.ExpireDate,
     this.LastUpdated,
     this.PosID,
@@ -82,9 +88,12 @@ class EnvConfig {
     bool? isKitchen,
     String? UserID,
     String? UserRole,
-    String? PrinterModel,
-    String? ConnectType,
-    String? PrinterAddress,
+    String? ReceiptPrinterModel,
+    String? ReceiptConnectType,
+    String? ReceiptPrinterAddress,
+    String? KitchenPrinterModel,
+    String? KitchenConnectType,
+    String? KitchenPrinterAddress,
     String? ExpireDate,
     String? LastUpdated,
     String? PosID,
@@ -102,7 +111,8 @@ class EnvConfig {
       TaxID: TaxID ?? this.TaxID,
       shop_branch_ID: shop_branch_ID ?? this.shop_branch_ID,
       service_module_ID: service_module_ID ?? this.service_module_ID,
-      shop_branch_service_ID: shop_branch_service_ID ?? this.shop_branch_service_ID,
+      shop_branch_service_ID:
+          shop_branch_service_ID ?? this.shop_branch_service_ID,
       IntervalType: IntervalType ?? this.IntervalType,
       BranchName: BranchName ?? this.BranchName,
       Address: Address ?? this.Address,
@@ -113,9 +123,14 @@ class EnvConfig {
       isKitchen: isKitchen ?? this.isKitchen,
       UserID: UserID ?? this.UserID,
       UserRole: UserRole ?? this.UserRole,
-      PrinterModel: PrinterModel ?? this.PrinterModel,
-      ConnectType: ConnectType ?? this.ConnectType,
-      PrinterAddress: PrinterAddress ?? this.PrinterAddress,
+      ReceiptPrinterModel: ReceiptPrinterModel ?? this.ReceiptPrinterModel,
+      ReceiptConnectType: ReceiptConnectType ?? this.ReceiptConnectType,
+      ReceiptPrinterAddress:
+          ReceiptPrinterAddress ?? this.ReceiptPrinterAddress,
+      KitchenPrinterModel: KitchenPrinterModel ?? this.KitchenPrinterModel,
+      KitchenConnectType: KitchenConnectType ?? this.KitchenConnectType,
+      KitchenPrinterAddress:
+          KitchenPrinterAddress ?? this.KitchenPrinterAddress,
       ExpireDate: ExpireDate ?? this.ExpireDate,
       LastUpdated: LastUpdated ?? this.LastUpdated,
       PosID: PosID ?? this.PosID,

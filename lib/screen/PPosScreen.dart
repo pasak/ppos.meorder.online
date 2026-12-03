@@ -1,6 +1,8 @@
-import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/screen/FoodMenuScreen.dart';
@@ -23,28 +25,38 @@ class PPosScreen extends StatefulWidget {
 }
 
 class _PPosScreenState extends State<PPosScreen> {
+  late EnvConfig _config;
   bool _isLifeTime = false;
-  bool get _isExpired => widget.config.isExpired ?? false;
+  bool _isExpired = false;
+  bool _isRefreshingExpired = false;
+  bool _isLoading = false;
+  String _error = '';
+  String _debug = '';
+
   bool _canOrderFood = false;
   bool _canSellMerchandise = false;
   bool _canSellNonStock = false;
   Isar isar = Isar.getInstance()!;
-  
+
   bool get isThai => widget.config.language == 'th';
 
   String _currentSection = 'Cart'; // 'Category', 'SearchResult', 'Cart'
   List<Map<String, dynamic>> _categoriesNode = [];
   List<MerchandiseItem> _searchResult = [];
   List<ReceiptItem> _cartItems = [];
-  
+
   Map<String, String> _itemNames = {};
   Map<String, String> _packNames = {};
 
   final TextEditingController _searchController = TextEditingController();
 
+  List<MainMenuItem> cashierMenuList = [];
+
   @override
   void initState() {
     super.initState();
+    _config = widget.config;
+    _isExpired = widget.config.isExpired ?? false;
     _checkLifeTime();
     _checkPermissions();
     _loadCategories();
@@ -52,38 +64,57 @@ class _PPosScreenState extends State<PPosScreen> {
 
   void _checkPermissions() async {
     if (widget.config.UserRole == null) return;
-    
+
     final roleID = widget.config.UserRole!;
-    final foOrderFood = await GeneralServices.getRoleTransactionPermissionList(roleID, 'FO_ORDER_FOOD');
-    final foSellMerchandise = await GeneralServices.getRoleTransactionPermissionList(roleID, 'FO_SELL_MERCHANDISE');
-    final foSellNonStock = await GeneralServices.getRoleTransactionPermissionList(roleID, 'FO_SELL_NON_STOCK');
+    final foOrderFood = await GeneralServices.getRoleTransactionPermissionList(
+      roleID,
+      'FO_ORDER_FOOD',
+    );
+    final foSellMerchandise =
+        await GeneralServices.getRoleTransactionPermissionList(
+          roleID,
+          'FO_SELL_MERCHANDISE',
+        );
+    final foSellNonStock =
+        await GeneralServices.getRoleTransactionPermissionList(
+          roleID,
+          'FO_SELL_NON_STOCK',
+        );
+
+    final menu = await GeneralServices.getCashierMenuList(roleID, _config);
 
     if (mounted) {
       setState(() {
         _canOrderFood = foOrderFood?['PermissionLevel'] == 'Full';
         _canSellMerchandise = foSellMerchandise?['PermissionLevel'] == 'Full';
         _canSellNonStock = foSellNonStock?['PermissionLevel'] == 'Full';
+        cashierMenuList = menu;
       });
     }
 
-    if (foSellMerchandise == null || foSellMerchandise['PermissionLevel'] != 'Full') {
+    if (foSellMerchandise == null ||
+        foSellMerchandise['PermissionLevel'] != 'Full') {
       if (mounted) {
         showDialog(
           context: context,
           barrierDismissible: false,
           builder: (context) => AlertDialog(
             title: const Text('Error'),
-            content: Text(widget.config.language == 'th' ? 'คุณไม่มีสิทธิใช้งาน' : 'You do not have permission to access'),
+            content: Text(
+              widget.config.language == 'th'
+                  ? 'คุณไม่มีสิทธิใช้งาน'
+                  : 'You do not have permission to access',
+            ),
             actions: [
               TextButton(
                 onPressed: () {
-                   Navigator.of(context).pop();
-                   Navigator.of(context).pop(); // Exit screen
+                  Navigator.of(context).pop();
+                  Navigator.of(context).pop(); // Exit screen
                 },
-                child: const Text('OK')
-              )
-            ]
-          )
+                child: const Text('OK'),
+              ),
+            ],
+          ),
         );
       }
     }
@@ -106,7 +137,10 @@ class _PPosScreenState extends State<PPosScreen> {
     return price % 1 == 0 ? price.toInt().toString() : price.toString();
   }
 
-  Future<List<Map<String, dynamic>>> _getChildrenRecursive(String parentType, String parentID) async {
+  Future<List<Map<String, dynamic>>> _getChildrenRecursive(
+    String parentType,
+    String parentID,
+  ) async {
     final children = await isar.merchandiseCategoryList
         .where()
         .filter()
@@ -117,22 +151,30 @@ class _PPosScreenState extends State<PPosScreen> {
         .isActiveEqualTo('Y')
         .findAll();
 
-    final result = await Future.wait(children.map((child) async {
-      final sub = await _getChildrenRecursive('merchandise_category', child.id ?? '');
-      return {
-        'ID': child.id,
-        'ParentType': child.parentType,
-        'ParentID': child.parentID,
-        'CategoryName': child.categoryName,
-        'Sub': sub,
-      };
-    }));
+    final result = await Future.wait(
+      children.map((child) async {
+        final sub = await _getChildrenRecursive(
+          'merchandise_category',
+          child.id ?? '',
+        );
+        return {
+          'ID': child.id,
+          'ParentType': child.parentType,
+          'ParentID': child.parentID,
+          'CategoryName': child.categoryName,
+          'Sub': sub,
+        };
+      }),
+    );
 
     return result;
   }
 
   Future<void> _loadCategories() async {
-    final nodes = await _getChildrenRecursive('shop', widget.config.shop_ID ?? '');
+    final nodes = await _getChildrenRecursive(
+      'shop',
+      widget.config.shop_ID ?? '',
+    );
     if (mounted) {
       setState(() {
         _categoriesNode = nodes;
@@ -142,24 +184,29 @@ class _PPosScreenState extends State<PPosScreen> {
 
   Future<void> _handleSearch(String term) async {
     if (term.length >= 3) {
-      final results = await isar.merchandiseItemList.where()
-         .filter()
-         .barcodeContains(term, caseSensitive: false)
-         .or()
-         .productNameContains(term, caseSensitive: false)
-         .findAll();
-      
+      final results = await isar.merchandiseItemList
+          .where()
+          .filter()
+          .barcodeContains(term, caseSensitive: false)
+          .or()
+          .productNameContains(term, caseSensitive: false)
+          .findAll();
+
       final stockResults = await _getStock(results);
-      
+
       setState(() {
-         _searchResult = stockResults;
-         if (stockResults.isNotEmpty) _currentSection = 'SearchResult';
+        _searchResult = stockResults;
+        if (stockResults.isNotEmpty) _currentSection = 'SearchResult';
       });
     }
   }
 
   Future<void> _searchByCategory(String categoryID) async {
-    final results = await isar.merchandiseItemList.where().filter().merchandise_category_IDEqualTo(categoryID).findAll();
+    final results = await isar.merchandiseItemList
+        .where()
+        .filter()
+        .merchandise_category_IDEqualTo(categoryID)
+        .findAll();
     final stockResults = await _getStock(results);
     setState(() {
       _searchResult = stockResults;
@@ -167,7 +214,10 @@ class _PPosScreenState extends State<PPosScreen> {
     });
   }
 
-  Future<double?> _checkNextLevelMerchandiseStockList(String stockType, String stockID) async {
+  Future<double?> _checkNextLevelMerchandiseStockList(
+    String stockType,
+    String stockID,
+  ) async {
     if (stockType == 'merchandise_item') {
       var packL1List = await isar.merchandisePackList
           .where()
@@ -184,7 +234,9 @@ class _PPosScreenState extends State<PPosScreen> {
             .filter()
             .storeTypeEqualTo('shop_branch')
             .and()
-            .storeIDEqualTo(int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0)
+            .storeIDEqualTo(
+              int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0,
+            )
             .and()
             .stockTypeEqualTo('merchandise_pack')
             .and()
@@ -195,14 +247,16 @@ class _PPosScreenState extends State<PPosScreen> {
         if (packAvail > 0) {
           totalQty += packAvail * (pack.quantity ?? 1).toDouble();
         } else {
-          double? nextQty = await _checkNextLevelMerchandiseStockList('merchandise_pack', pack.id!);
+          double? nextQty = await _checkNextLevelMerchandiseStockList(
+            'merchandise_pack',
+            pack.id!,
+          );
           if (nextQty != null && nextQty > 0) {
-             totalQty += nextQty * (pack.quantity ?? 1).toDouble();
+            totalQty += nextQty * (pack.quantity ?? 1).toDouble();
           }
         }
       }
       return totalQty > 0 ? totalQty : null;
-
     } else if (stockType == 'merchandise_pack') {
       var currentPack = await isar.merchandisePackList
           .where()
@@ -227,7 +281,9 @@ class _PPosScreenState extends State<PPosScreen> {
               .filter()
               .storeTypeEqualTo('shop_branch')
               .and()
-              .storeIDEqualTo(int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0)
+              .storeIDEqualTo(
+                int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0,
+              )
               .and()
               .stockTypeEqualTo('merchandise_pack')
               .and()
@@ -238,7 +294,10 @@ class _PPosScreenState extends State<PPosScreen> {
           if (nextAvail > 0) {
             totalQty += nextAvail * (nextPack.quantity ?? 1).toDouble();
           } else {
-            double? nextQty = await _checkNextLevelMerchandiseStockList('merchandise_pack', nextPack.id!);
+            double? nextQty = await _checkNextLevelMerchandiseStockList(
+              'merchandise_pack',
+              nextPack.id!,
+            );
             if (nextQty != null && nextQty > 0) {
               totalQty += nextQty * (nextPack.quantity ?? 1).toDouble();
             }
@@ -250,7 +309,9 @@ class _PPosScreenState extends State<PPosScreen> {
     return null;
   }
 
-  Future<List<MerchandiseItem>> _getStock(List<MerchandiseItem> merchandiseItemList) async {
+  Future<List<MerchandiseItem>> _getStock(
+    List<MerchandiseItem> merchandiseItemList,
+  ) async {
     List<MerchandiseItem> results = [];
 
     final bool isDebug = true;
@@ -261,7 +322,9 @@ class _PPosScreenState extends State<PPosScreen> {
           .filter()
           .storeTypeEqualTo('shop_branch')
           .and()
-          .storeIDEqualTo(int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0)
+          .storeIDEqualTo(
+            int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0,
+          )
           .and()
           .stockTypeEqualTo('merchandise_item')
           .and()
@@ -269,7 +332,7 @@ class _PPosScreenState extends State<PPosScreen> {
           .findFirst();
 
       if (ms == null) {
-        mi.availableQuantity =  0.0;
+        mi.availableQuantity = 0.0;
 
         /* ไม่จำเป็นต้องสร้างสต๊อคไว้ก่อน
         ms = MerchandiseStock()
@@ -299,7 +362,10 @@ class _PPosScreenState extends State<PPosScreen> {
       if (_canSellNonStock || (mi.availableQuantity ?? 0.0) > 0.0) {
         results.add(mi);
       } else {
-        double? packQty = await _checkNextLevelMerchandiseStockList('merchandise_item', mi.id!);
+        double? packQty = await _checkNextLevelMerchandiseStockList(
+          'merchandise_item',
+          mi.id!,
+        );
 
         if (packQty != null && packQty > 0) {
           mi.availableQuantity = packQty;
@@ -357,7 +423,11 @@ class _PPosScreenState extends State<PPosScreen> {
   }
 
   Future<void> _handleScanCode(String code) async {
-    var item = await isar.merchandiseItemList.where().filter().barcodeEqualTo(code).findFirst();
+    var item = await isar.merchandiseItemList
+        .where()
+        .filter()
+        .barcodeEqualTo(code)
+        .findFirst();
     if (item != null) {
       var stockList = await _getStock([item]);
       if (stockList.isNotEmpty) {
@@ -368,40 +438,58 @@ class _PPosScreenState extends State<PPosScreen> {
       _addToCart(item, null);
       return;
     }
-    
-    var pack = await isar.merchandisePackList.where().filter().barcodeEqualTo(code).findFirst();
-    if (pack != null) {
-      var pItem = await isar.merchandiseItemList.where().filter().idEqualTo(pack.merchandise_item_ID ?? '').findFirst();
-      if (pItem != null) {
-         var packStock = await isar.merchandiseStockList
-             .where()
-             .filter()
-             .storeTypeEqualTo('shop_branch')
-             .and()
-             .storeIDEqualTo(int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0)
-             .and()
-             .stockTypeEqualTo('merchandise_pack')
-             .and()
-             .stockIDEqualTo(pack.id)
-             .findFirst();
 
-         double pAvail = packStock?.availableQuantity ?? 0.0;
-         if (pAvail == 0) {
-           double? nextQty = await _checkNextLevelMerchandiseStockList('merchandise_pack', pack.id!);
-           pAvail = nextQty ?? 0.0;
-         }
-         pack.availableQuantity = pAvail;
-         
-         _addToCart(pItem, pack);
-         return;
+    var pack = await isar.merchandisePackList
+        .where()
+        .filter()
+        .barcodeEqualTo(code)
+        .findFirst();
+    if (pack != null) {
+      var pItem = await isar.merchandiseItemList
+          .where()
+          .filter()
+          .idEqualTo(pack.merchandise_item_ID ?? '')
+          .findFirst();
+      if (pItem != null) {
+        var packStock = await isar.merchandiseStockList
+            .where()
+            .filter()
+            .storeTypeEqualTo('shop_branch')
+            .and()
+            .storeIDEqualTo(
+              int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0,
+            )
+            .and()
+            .stockTypeEqualTo('merchandise_pack')
+            .and()
+            .stockIDEqualTo(pack.id)
+            .findFirst();
+
+        double pAvail = packStock?.availableQuantity ?? 0.0;
+        if (pAvail == 0) {
+          double? nextQty = await _checkNextLevelMerchandiseStockList(
+            'merchandise_pack',
+            pack.id!,
+          );
+          pAvail = nextQty ?? 0.0;
+        }
+        pack.availableQuantity = pAvail;
+
+        _addToCart(pItem, pack);
+        return;
       }
     }
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Not found')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Not found')));
   }
 
   Future<void> _addToCart(MerchandiseItem item, MerchandisePack? pack) async {
     bool _notEnoughQty = false;
-    int idx = _cartItems.indexWhere((e) => e.merchandise_item_ID == item.id && e.merchandise_pack_ID == pack?.id);
+    int idx = _cartItems.indexWhere(
+      (e) =>
+          e.merchandise_item_ID == item.id && e.merchandise_pack_ID == pack?.id,
+    );
     int reqQty = (idx >= 0) ? (_cartItems[idx].quantity ?? 0) + 1 : 1;
 
     if (_canSellNonStock == false) {
@@ -417,7 +505,12 @@ class _PPosScreenState extends State<PPosScreen> {
     }
 
     if (_notEnoughQty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isThai ? 'สต็อคไม่เพียงพอ' : 'Not enough stock'), backgroundColor: Colors.red));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isThai ? 'สต็อคไม่เพียงพอ' : 'Not enough stock'),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
 
@@ -437,21 +530,24 @@ class _PPosScreenState extends State<PPosScreen> {
         ..discountAmount = 0
         ..lastUpdated = DateTime.now().toIso8601String()
         ..isDirty = true;
-        
+
       _itemNames[item.id ?? ''] = item.productName ?? '';
-      
+
       if (pack != null) {
         String unitName = item.unitName ?? '';
         final currentLevel = pack.level ?? 1;
-        
+
         if (currentLevel > 1) {
-          final allPacks = await isar.merchandisePackList.where()
+          final allPacks = await isar.merchandisePackList
+              .where()
               .filter()
               .merchandise_item_IDEqualTo(item.id)
               .findAll();
-              
+
           try {
-            final prevPack = allPacks.firstWhere((p) => (p.level ?? 1) == currentLevel - 1);
+            final prevPack = allPacks.firstWhere(
+              (p) => (p.level ?? 1) == currentLevel - 1,
+            );
             unitName = prevPack.packName ?? '';
           } catch (e) {
             allPacks.sort((a, b) => (a.level ?? 1).compareTo(b.level ?? 1));
@@ -461,18 +557,25 @@ class _PPosScreenState extends State<PPosScreen> {
             }
           }
         }
-        _packNames[pack.id ?? ''] = '${pack.packName ?? '-'} ${pack.quantity ?? 1} $unitName';
+        _packNames[pack.id ?? ''] =
+            '${pack.packName ?? '-'} ${pack.quantity ?? 1} $unitName';
       }
-      
+
       setState(() {
         _cartItems.add(rItem);
       });
     }
-    setState(() { _currentSection = 'Cart'; });
+    setState(() {
+      _currentSection = 'Cart';
+    });
   }
 
   Future<void> _showPacks(MerchandiseItem item) async {
-    final packs = await isar.merchandisePackList.where().filter().merchandise_item_IDEqualTo(item.id).findAll();
+    final packs = await isar.merchandisePackList
+        .where()
+        .filter()
+        .merchandise_item_IDEqualTo(item.id)
+        .findAll();
     if (packs.isEmpty) return;
 
     for (var p in packs) {
@@ -481,7 +584,9 @@ class _PPosScreenState extends State<PPosScreen> {
           .filter()
           .storeTypeEqualTo('shop_branch')
           .and()
-          .storeIDEqualTo(int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0)
+          .storeIDEqualTo(
+            int.tryParse(widget.config.shop_branch_ID ?? '0') ?? 0,
+          )
           .and()
           .stockTypeEqualTo('merchandise_pack')
           .and()
@@ -490,7 +595,10 @@ class _PPosScreenState extends State<PPosScreen> {
 
       double pAvail = pStock?.availableQuantity ?? 0.0;
       if (pAvail == 0) {
-        double? nextQty = await _checkNextLevelMerchandiseStockList('merchandise_pack', p.id!);
+        double? nextQty = await _checkNextLevelMerchandiseStockList(
+          'merchandise_pack',
+          p.id!,
+        );
         pAvail = nextQty ?? 0.0;
       }
       p.availableQuantity = pAvail;
@@ -516,19 +624,22 @@ class _PPosScreenState extends State<PPosScreen> {
                     ),
                     const SizedBox(width: 16),
                     IconButton(
-                      icon: const Icon(Icons.add_shopping_cart, color: Colors.green),
+                      icon: const Icon(
+                        Icons.add_shopping_cart,
+                        color: Colors.green,
+                      ),
                       onPressed: () {
                         Navigator.pop(ctx);
                         _addToCart(item, p);
-                      }
-                    )
+                      },
+                    ),
                   ],
                 ),
               ),
             );
-          }
+          },
         );
-      }
+      },
     );
   }
 
@@ -537,7 +648,7 @@ class _PPosScreenState extends State<PPosScreen> {
     try {
       final uuid = const Uuid();
       DateTime now = DateTime.now();
-      
+
       double totalAmount = 0;
       for (var ci in _cartItems) {
         totalAmount += ((ci.itemPrice ?? 0) * (ci.quantity ?? 1));
@@ -548,12 +659,18 @@ class _PPosScreenState extends State<PPosScreen> {
       await isar.writeTxn(() async {
         Receipt? existingReceipt;
         if (receiptID != null) {
-          existingReceipt = await isar.receiptList.where().filter().idEqualTo(receiptID).findFirst();
+          existingReceipt = await isar.receiptList
+              .where()
+              .filter()
+              .idEqualTo(receiptID)
+              .findFirst();
         }
 
         if (existingReceipt != null) {
-          existingReceipt.sumAmount = (existingReceipt.sumAmount ?? 0.0) + totalAmount;
-          existingReceipt.totalAmount = (existingReceipt.totalAmount ?? 0.0) + totalAmount;
+          existingReceipt.sumAmount =
+              (existingReceipt.sumAmount ?? 0.0) + totalAmount;
+          existingReceipt.totalAmount =
+              (existingReceipt.totalAmount ?? 0.0) + totalAmount;
           existingReceipt.status = 'Wait4Payment';
           existingReceipt.lastUpdated = now.toIso8601String();
           existingReceipt.isDirty = true;
@@ -564,7 +681,10 @@ class _PPosScreenState extends State<PPosScreen> {
             await isar.receiptItemList.put(ci);
           }
         } else {
-          String code = await GeneralServices.getDocumentCode('FO_RECEIPT', posID: widget.config.PosID);
+          String code = await GeneralServices.getDocumentCode(
+            'FO_RECEIPT',
+            posID: widget.config.PosID,
+          );
 
           receiptID = uuid.v4();
           final receipt = Receipt()
@@ -593,12 +713,168 @@ class _PPosScreenState extends State<PPosScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => PaymentScreen(config: widget.config, receiptID: receiptID!)
-        )
+          builder: (context) =>
+              PaymentScreen(config: widget.config, receiptID: receiptID!),
+        ),
       );
     } catch (e) {
       debugPrint(e.toString());
     }
+  }
+
+  Future<bool> _refreshIsExpired() async {
+    final uri = Uri.parse('${widget.config.apiUrl}api/pos/pull-master');
+
+    if (!mounted) return _isExpired;
+    setState(() {
+      _isLoading = true;
+      _error = '';
+      _debug = 'Connecting...';
+    });
+
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ${widget.config.apiToken}',
+      'ngrok-skip-browser-warning': 'true',
+    };
+
+    final body = jsonEncode({
+      'shop_branch_service_ID': widget.config.shop_branch_service_ID,
+      'Language': widget.config.language,
+    });
+
+    try {
+      final response = await http.post(uri, headers: headers, body: body);
+
+      if (response.statusCode == 200) {
+        if (!mounted) return _isExpired;
+        setState(() {
+          _debug = 'Processing data...';
+        });
+        debugPrint(_debug);
+
+        final responseData = jsonDecode(response.body);
+
+        // 1. Process Branch Data
+        final branchData = responseData['Branch'];
+
+        const storage = FlutterSecureStorage();
+        await storage.write(key: 'branch', value: jsonEncode(branchData));
+
+        bool isExpired = false;
+
+        if (branchData != null &&
+            branchData['ExpireDate'] != null &&
+            branchData['ExpireDate'].toString().isNotEmpty) {
+          try {
+            DateTime expireDate = DateTime.parse(branchData['ExpireDate']);
+            if (DateTime.now().isAfter(expireDate)) {
+              isExpired = true;
+            }
+          } catch (e) {
+            debugPrint("Error parsing ExpireDate: $e");
+          }
+        }
+
+        _config = _config.copyWith(
+          isExpired: isExpired,
+          LastUpdated: branchData?['LastUpdated'],
+          ExpireDate: branchData?['ExpireDate'],
+        );
+
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _debug = 'updatedConfig success';
+          });
+        }
+        debugPrint(_debug);
+
+        return isExpired;
+      } else {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _error = 'API Error ${response.statusCode}: ${response.body}';
+          });
+        }
+        return _isExpired;
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = 'Network/Connection Error: $e';
+        });
+      }
+      return _isExpired;
+    }
+  } //
+
+  // เมื่อกดปุ่ม **“ชำระค่าบริการแล้ว”** ระบบจะปิดปุ่มชั่วคราวระหว่างรอผล `_refreshIsExpired()` ได้ค่า `expired` แล้วจะอัปเดต `_isExpired` และเรียก `setState()` ทำให้ `build()` รันใหม่ทันที หากหมดอายุอยู่ก็จะยังอยู่หน้าเดิมพร้อมแสดง `_error` (ถ้ามี) แต่ถ้าต่ออายุสำเร็จ `_isExpired` จะเป็น `false` และเข้าสู่หน้า POS ปกติครับ[cite: 1]
+
+  Widget _buildExpiredScreen() {
+    if (!_isLifeTime && _isExpired) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('PPOS')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  isThai
+                      ? 'บริการหมดอายุ กรุณาชำระค่าบริการ'
+                      : 'Service Expired Please Pay Fee',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: _isRefreshingExpired
+                      ? null
+                      : () async {
+                          setState(() {
+                            _isRefreshingExpired = true;
+                          });
+                          final expired = await _refreshIsExpired();
+                          if (!mounted) return;
+                          setState(() {
+                            _isExpired = expired;
+                            _isRefreshingExpired = false;
+                          });
+                        },
+                  child: _isRefreshingExpired
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(isThai ? 'ชำระค่าบริการแล้ว' : 'Paid'),
+                ),
+                if (_error.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    _error,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.redAccent,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
   }
 
   Widget _buildTopHeader() {
@@ -616,28 +892,62 @@ class _PPosScreenState extends State<PPosScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    GeneralServices.getCashierPopupMenuButton(
+                      context,
+                      _config,
+                      cashierMenuList,
+                      isThai,
+                    ),
+
                     if (_canSellMerchandise) ...[
                       IconButton(
-                        icon: const Icon(CupertinoIcons.square_grid_2x2, color: Colors.black),
-                        onPressed: () { setState(() { _currentSection = 'Category'; }); },
+                        icon: const Icon(
+                          CupertinoIcons.square_grid_2x2,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _currentSection = 'Category';
+                          });
+                        },
                       ),
                       IconButton(
-                        icon: const Icon(CupertinoIcons.qrcode_viewfinder, color: Colors.black),
+                        icon: const Icon(
+                          CupertinoIcons.qrcode_viewfinder,
+                          color: Colors.black,
+                        ),
                         onPressed: () => _openScanner(onScan: _handleScanCode),
                       ),
                       IconButton(
-                        icon: const Icon(CupertinoIcons.search, color: Colors.black),
-                        onPressed: () { setState(() { _currentSection = 'SearchResult'; }); },
+                        icon: const Icon(
+                          CupertinoIcons.search,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _currentSection = 'SearchResult';
+                          });
+                        },
                       ),
                       IconButton(
-                        icon: const Icon(CupertinoIcons.cart, color: Colors.black),
-                        onPressed: () { setState(() { _currentSection = 'Cart'; }); },
+                        icon: const Icon(
+                          CupertinoIcons.cart,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _currentSection = 'Cart';
+                          });
+                        },
                       ),
                     ], // if (_canSellMerchandise)
 
                     if (_canOrderFood) ...[
                       IconButton(
-                        icon: const Icon(CupertinoIcons.book, color: Colors.black),
+                        icon: const Icon(
+                          CupertinoIcons.book,
+                          color: Colors.black,
+                        ),
                         onPressed: () {
                           Navigator.push(
                             context,
@@ -653,23 +963,31 @@ class _PPosScreenState extends State<PPosScreen> {
                     ],
 
                     IconButton(
-                      icon: const Icon(CupertinoIcons.printer, color: Colors.black),
+                      icon: const Icon(
+                        CupertinoIcons.printer,
+                        color: Colors.black,
+                      ),
                       onPressed: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => ReceiptScreen(config: widget.config),
+                            builder: (context) =>
+                                ReceiptScreen(config: widget.config),
                           ),
                         );
                       },
                     ),
                     IconButton(
-                      icon: const Icon(CupertinoIcons.settings, color: Colors.black),
+                      icon: const Icon(
+                        CupertinoIcons.settings,
+                        color: Colors.black,
+                      ),
                       onPressed: () async {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => AdminScreen(config: widget.config),
+                            builder: (context) =>
+                                AdminScreen(config: widget.config),
                           ),
                         );
                         _checkPermissions();
@@ -698,7 +1016,12 @@ class _PPosScreenState extends State<PPosScreen> {
             border: Border(bottom: BorderSide(color: Colors.black12)),
           ),
           child: Padding(
-            padding: EdgeInsets.only(left: paddingLeft, top: 8.0, bottom: 8.0, right: 8.0),
+            padding: EdgeInsets.only(
+              left: paddingLeft,
+              top: 8.0,
+              bottom: 8.0,
+              right: 8.0,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -708,24 +1031,32 @@ class _PPosScreenState extends State<PPosScreen> {
                   ),
                 ),
                 FutureBuilder<int>(
-                  future: isar.merchandiseItemList.where().filter().merchandise_category_IDEqualTo(category['ID']).count(),
+                  future: isar.merchandiseItemList
+                      .where()
+                      .filter()
+                      .merchandise_category_IDEqualTo(category['ID'])
+                      .count(),
                   builder: (context, snapshot) {
                     int count = snapshot.data ?? 0;
                     if (count > 0) {
                       return IconButton(
                         icon: const Icon(Icons.search),
-                        onPressed: () => _searchByCategory(category['ID'] ?? ''),
+                        onPressed: () =>
+                            _searchByCategory(category['ID'] ?? ''),
                       );
                     }
                     return const SizedBox.shrink();
-                  }
+                  },
                 ),
               ],
             ),
           ),
         ),
         if (hasSub)
-          ...subCategories.map((sub) => _buildCategoryNode(Map<String, dynamic>.from(sub), level + 1)),
+          ...subCategories.map(
+            (sub) =>
+                _buildCategoryNode(Map<String, dynamic>.from(sub), level + 1),
+          ),
       ],
     );
   }
@@ -768,38 +1099,54 @@ class _PPosScreenState extends State<PPosScreen> {
             itemCount: _searchResult.length,
             itemBuilder: (context, index) {
               final item = _searchResult[index];
-        return FutureBuilder<int>(
-          future: isar.merchandisePackList.where().filter().merchandise_item_IDEqualTo(item.id).count(),
-          builder: (context, snapshot) {
-            int packCount = snapshot.data ?? 0;
-            return Card(
-              margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: ListTile(
-                title: Text(item.productName ?? ''),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _formatPrice(item.price),
-                      style: const TextStyle(fontSize: 30, color: Colors.blue),
+              return FutureBuilder<int>(
+                future: isar.merchandisePackList
+                    .where()
+                    .filter()
+                    .merchandise_item_IDEqualTo(item.id)
+                    .count(),
+                builder: (context, snapshot) {
+                  int packCount = snapshot.data ?? 0;
+                  return Card(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
                     ),
-                    const SizedBox(width: 16),
-                    if (packCount > 0)
-                      IconButton(
-                        icon: const Icon(Icons.layers, color: Colors.blue), // Pack icon
-                        onPressed: () => _showPacks(item),
+                    child: ListTile(
+                      title: Text(item.productName ?? ''),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _formatPrice(item.price),
+                            style: const TextStyle(
+                              fontSize: 30,
+                              color: Colors.blue,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          if (packCount > 0)
+                            IconButton(
+                              icon: const Icon(
+                                Icons.layers,
+                                color: Colors.blue,
+                              ), // Pack icon
+                              onPressed: () => _showPacks(item),
+                            ),
+                          IconButton(
+                            icon: const Icon(
+                              Icons.add_shopping_cart,
+                              color: Colors.green,
+                            ),
+                            onPressed: () => _addToCart(item, null),
+                          ),
+                        ],
                       ),
-                    IconButton(
-                      icon: const Icon(Icons.add_shopping_cart, color: Colors.green),
-                      onPressed: () => _addToCart(item, null),
-                    )
-                  ],
-                ),
-              ),
-            );
-          }
-        );
-            }
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ),
       ],
@@ -827,7 +1174,10 @@ class _PPosScreenState extends State<PPosScreen> {
                   style: const TextStyle(fontSize: 30, color: Colors.blue),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                  icon: const Icon(
+                    Icons.remove_circle_outline,
+                    color: Colors.red,
+                  ),
                   onPressed: () {
                     setState(() {
                       if (ci.quantity! > 1) {
@@ -836,22 +1186,31 @@ class _PPosScreenState extends State<PPosScreen> {
                         _cartItems.removeAt(index);
                       }
                     });
-                  }
+                  },
                 ),
-                Text('${ci.quantity}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(
+                  '${ci.quantity}',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 IconButton(
-                  icon: const Icon(Icons.add_circle_outline, color: Colors.green),
+                  icon: const Icon(
+                    Icons.add_circle_outline,
+                    color: Colors.green,
+                  ),
                   onPressed: () {
                     setState(() {
                       ci.quantity = ci.quantity! + 1;
                     });
-                  }
+                  },
                 ),
               ],
             ),
           ),
         );
-      }
+      },
     );
   }
 
@@ -870,7 +1229,10 @@ class _PPosScreenState extends State<PPosScreen> {
 
   Widget _buildBottomFooter() {
     int totalQty = _cartItems.fold<int>(0, (p, e) => p + (e.quantity ?? 0));
-    double totalAmt = _cartItems.fold<double>(0, (p, e) => p + ((e.itemPrice ?? 0) * (e.quantity ?? 0)));
+    double totalAmt = _cartItems.fold<double>(
+      0,
+      (p, e) => p + ((e.itemPrice ?? 0) * (e.quantity ?? 0)),
+    );
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -971,7 +1333,9 @@ class _PPosScreenState extends State<PPosScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     onPressed: () {
                       setState(() {
@@ -980,7 +1344,11 @@ class _PPosScreenState extends State<PPosScreen> {
                     },
                     child: Text(
                       isThai ? 'ยกเลิก' : 'Cancel',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -989,9 +1357,13 @@ class _PPosScreenState extends State<PPosScreen> {
                   flex: 3,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: totalQty > 0 ? Colors.green : Colors.grey[300],
+                      backgroundColor: totalQty > 0
+                          ? Colors.green
+                          : Colors.grey[300],
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     onPressed: totalQty > 0 ? _orderMerchandise : null,
                     child: Text(
@@ -1015,16 +1387,7 @@ class _PPosScreenState extends State<PPosScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_isLifeTime && _isExpired) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('PPOS')),
-        body: Center(
-          child: Text(
-            isThai ? 'บริการหมดอายุ กรุณาชำระค่าบริการ' : 'Service Expired Please Pay Fee',
-            style: const TextStyle(fontSize: 20, color: Colors.red, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-        ),
-      );
+      return _buildExpiredScreen();
     }
 
     return Scaffold(
@@ -1032,9 +1395,7 @@ class _PPosScreenState extends State<PPosScreen> {
       body: Column(
         children: [
           _buildTopHeader(),
-          Expanded(
-            child: _buildMiddleSection(),
-          ),
+          Expanded(child: _buildMiddleSection()),
           _buildBottomFooter(),
         ],
       ),

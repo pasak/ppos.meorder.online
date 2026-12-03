@@ -75,6 +75,7 @@ class _InitScreenState extends State<InitScreen> {
     final headers = {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer ${widget.config.apiToken}',
+      'ngrok-skip-browser-warning': 'true'
     };
 
     final body = jsonEncode({
