@@ -60,6 +60,55 @@ class _PPosScreenState extends State<PPosScreen> {
     _checkLifeTime();
     _checkPermissions();
     _loadCategories();
+    if (widget.receiptID != null && widget.receiptID!.isNotEmpty) {
+      _loadReceiptItems();
+    }
+  }
+
+  Future<void> _loadReceiptItems() async {
+    final receiptID = widget.receiptID;
+    if (receiptID == null || receiptID.isEmpty) return;
+
+    final receiptItems = await isar.receiptItemList
+        .where()
+        .filter()
+        .receipt_IDEqualTo(receiptID)
+        .findAll();
+
+    if (receiptItems.isEmpty) return;
+
+    for (var rItem in receiptItems) {
+      if (rItem.merchandise_item_ID != null) {
+        final mItem = await isar.merchandiseItemList
+            .where()
+            .filter()
+            .idEqualTo(rItem.merchandise_item_ID!)
+            .findFirst();
+        if (mItem != null) {
+          _itemNames[mItem.id ?? ''] = mItem.productName ?? '';
+          if (rItem.merchandise_pack_ID != null) {
+            final mPack = await isar.merchandisePackList
+                .where()
+                .filter()
+                .idEqualTo(rItem.merchandise_pack_ID!)
+                .findFirst();
+            if (mPack != null) {
+              await _setPackName(mPack, mItem);
+            }
+          }
+        }
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      for (var rItem in receiptItems) {
+        if (!_cartItems.any((e) => e.id == rItem.id)) {
+          _cartItems.add(rItem);
+        }
+      }
+      _currentSection = 'Cart';
+    });
   }
 
   void _checkPermissions() async {
@@ -534,31 +583,7 @@ class _PPosScreenState extends State<PPosScreen> {
       _itemNames[item.id ?? ''] = item.productName ?? '';
 
       if (pack != null) {
-        String unitName = item.unitName ?? '';
-        final currentLevel = pack.level ?? 1;
-
-        if (currentLevel > 1) {
-          final allPacks = await isar.merchandisePackList
-              .where()
-              .filter()
-              .merchandise_item_IDEqualTo(item.id)
-              .findAll();
-
-          try {
-            final prevPack = allPacks.firstWhere(
-              (p) => (p.level ?? 1) == currentLevel - 1,
-            );
-            unitName = prevPack.packName ?? '';
-          } catch (e) {
-            allPacks.sort((a, b) => (a.level ?? 1).compareTo(b.level ?? 1));
-            int packIdx = allPacks.indexWhere((p) => p.id == pack.id);
-            if (packIdx > 0) {
-              unitName = allPacks[packIdx - 1].packName ?? '';
-            }
-          }
-        }
-        _packNames[pack.id ?? ''] =
-            '${pack.packName ?? '-'} ${pack.quantity ?? 1} $unitName';
+        await _setPackName(pack, item);
       }
 
       setState(() {
@@ -568,6 +593,64 @@ class _PPosScreenState extends State<PPosScreen> {
     setState(() {
       _currentSection = 'Cart';
     });
+  }
+
+  Future<void> _setPackName(MerchandisePack pack, MerchandiseItem item) async {
+    String unitName = item.unitName ?? '';
+    final currentLevel = pack.level ?? 1;
+
+    if (currentLevel > 1) {
+      final allPacks = await isar.merchandisePackList
+          .where()
+          .filter()
+          .merchandise_item_IDEqualTo(item.id)
+          .findAll();
+
+      try {
+        final prevPack = allPacks.firstWhere(
+          (p) => (p.level ?? 1) == currentLevel - 1,
+        );
+        unitName = prevPack.packName ?? '';
+      } catch (e) {
+        allPacks.sort((a, b) => (a.level ?? 1).compareTo(b.level ?? 1));
+        int packIdx = allPacks.indexWhere((p) => p.id == pack.id);
+        if (packIdx > 0) {
+          unitName = allPacks[packIdx - 1].packName ?? '';
+        }
+      }
+    }
+    _packNames[pack.id ?? ''] =
+        '${pack.packName ?? '-'} ${pack.quantity ?? 1} $unitName';
+  }
+
+  String _resolveUnitName(dynamic p, List<dynamic> packs, dynamic item) {
+    String unitName = item.unitName?.toString() ?? '';
+
+    int parseLevel(dynamic val) {
+      if (val is int) return val;
+      return int.tryParse(val?.toString() ?? '1') ?? 1;
+    }
+
+    final int currentLevel = parseLevel(p.level); // ปรับชื่อ property ให้ตรงกับ model ของ p เช่น p.level หรือ p['Level']
+
+    if (currentLevel > 1) {
+      try {
+        final prevPack = packs.firstWhere(
+          (other) => parseLevel(other.level) == currentLevel - 1,
+        );
+        final prevName = prevPack.packName?.toString() ?? '';
+        if (prevName.isNotEmpty) {
+          unitName = prevName;
+        }
+      } catch (e) {
+        // กรณีไม่เจอ level ที่ต่ำกว่า 1 ขั้นพอดี ให้ลองหา pack ลำดับก่อนหน้าใน list หรือตัวสุดท้าย
+        if (packs.isNotEmpty) {
+          unitName = packs.last.packName?.toString() ?? unitName;
+        }
+      }
+    }
+
+    return unitName;
   }
 
   Future<void> _showPacks(MerchandiseItem item) async {
@@ -611,10 +694,12 @@ class _PPosScreenState extends State<PPosScreen> {
           itemCount: packs.length,
           itemBuilder: (ctx, idx) {
             final p = packs[idx];
+            final displayUnitName = _resolveUnitName(p, packs, item);
             return Card(
               margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: ListTile(
-                title: Text('${p.packName} (${p.quantity} ${item.unitName})'),
+                // title: Text('${p.packName} (${p.quantity} ${item.unitName})'),
+                title: Text('${p.packName} (${p.quantity} $displayUnitName)'),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -642,7 +727,7 @@ class _PPosScreenState extends State<PPosScreen> {
       },
     );
   }
-
+/*
   Future<void> _orderMerchandise() async {
     if (_cartItems.isEmpty) return;
     try {
@@ -721,6 +806,135 @@ class _PPosScreenState extends State<PPosScreen> {
       debugPrint(e.toString());
     }
   }
+*/
+
+  Future<void> _orderProcess(String orderAction) async {
+    if (_cartItems.isEmpty) return;
+    try {
+      final uuid = const Uuid();
+      DateTime now = DateTime.now();
+
+      double totalAmount = 0;
+      for (var ci in _cartItems) {
+        totalAmount +=
+            ((ci.itemPrice ?? 0) * (ci.quantity ?? 1)) -
+            (ci.discountAmount ?? 0.0);
+      }
+
+      String? receiptID = widget.receiptID;
+
+      await isar.writeTxn(() async {
+        Receipt? existingReceipt;
+        if (receiptID != null) {
+          existingReceipt = await isar.receiptList
+              .where()
+              .filter()
+              .idEqualTo(receiptID)
+              .findFirst();
+        }
+
+        if (existingReceipt != null) {
+          final existingItems = await isar.receiptItemList
+              .where()
+              .filter()
+              .receipt_IDEqualTo(receiptID)
+              .findAll();
+          final cartItemIds = _cartItems.map((e) => e.id).toSet();
+          final removedIsarIds = existingItems
+              .where((e) => !cartItemIds.contains(e.id))
+              .map((e) => e.isarId)
+              .toList();
+          if (removedIsarIds.isNotEmpty) {
+            await isar.receiptItemList.deleteAll(removedIsarIds);
+          }
+
+          for (var ci in _cartItems) {
+            ci.receipt_ID = receiptID;
+            ci.lastUpdated = now.toIso8601String();
+            ci.isDirty = true;
+            await isar.receiptItemList.put(ci);
+          }
+
+          final foodOrders = await isar.foodOrderList
+              .where()
+              .filter()
+              .parentIDEqualTo(receiptID)
+              .and()
+              .parentTypeEqualTo('receipt')
+              .findAll();
+          double foodOrderAmount = 0.0;
+          for (var fo in foodOrders) {
+            foodOrderAmount += (fo.orderAmount ?? 0.0);
+          }
+
+          final newSumAmount = foodOrderAmount + totalAmount;
+          existingReceipt.sumAmount = newSumAmount;
+          existingReceipt.totalAmount =
+              newSumAmount -
+              (existingReceipt.discountAmount ?? 0.0) +
+              (existingReceipt.vatAmount ?? 0.0);
+          existingReceipt.status = 'Wait4Payment';
+          existingReceipt.lastUpdated = now.toIso8601String();
+          existingReceipt.isDirty = true;
+          await isar.receiptList.put(existingReceipt);
+        } else {
+          String code = await GeneralServices.getDocumentCode(
+            'FO_RECEIPT',
+            posID: widget.config.PosID,
+          );
+
+          receiptID = uuid.v4();
+          final receipt = Receipt()
+            ..id = receiptID
+            ..pos_ID = int.tryParse(widget.config.PosID ?? '0')
+            ..shop_user_ID = int.tryParse(widget.config.UserID ?? '0')
+            ..shop_customer_ID = '0'
+            ..code = code
+            ..createdAt = now
+            ..sumAmount = totalAmount
+            ..totalAmount = totalAmount
+            ..status = 'Wait4Payment'
+            ..lastUpdated = now.toIso8601String()
+            ..isDirty = true;
+
+          await isar.receiptList.put(receipt);
+
+          for (var ci in _cartItems) {
+            ci.receipt_ID = receiptID;
+            await isar.receiptItemList.put(ci);
+          }
+        }
+      });
+
+      if (!mounted) return;
+
+      if (orderAction == 'orderMerchandise') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                PaymentScreen(config: widget.config, receiptID: receiptID!),
+          ),
+        );
+      } else {
+        setState(() {
+          _cartItems.clear();
+          _itemNames.clear();
+          _packNames.clear();
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(isThai ? 'พักบิลเรียบร้อยแล้ว' : 'Receipt paused'),
+          ),
+        );
+      }
+
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
 
   Future<bool> _refreshIsExpired() async {
     final uri = Uri.parse('${widget.config.apiUrl}api/pos/pull-master');
@@ -1040,7 +1254,7 @@ class _PPosScreenState extends State<PPosScreen> {
                     int count = snapshot.data ?? 0;
                     if (count > 0) {
                       return IconButton(
-                        icon: const Icon(Icons.search),
+                        icon: const Icon(CupertinoIcons.list_bullet),
                         onPressed: () =>
                             _searchByCategory(category['ID'] ?? ''),
                       );
@@ -1125,6 +1339,7 @@ class _PPosScreenState extends State<PPosScreen> {
                             ),
                           ),
                           const SizedBox(width: 16),
+                          /*
                           if (packCount > 0)
                             IconButton(
                               icon: const Icon(
@@ -1133,6 +1348,20 @@ class _PPosScreenState extends State<PPosScreen> {
                               ), // Pack icon
                               onPressed: () => _showPacks(item),
                             ),
+                          */
+                          Visibility(
+                            visible: packCount > 0,
+                            maintainSize: true,
+                            maintainAnimation: true,
+                            maintainState: true,
+                            child: IconButton(
+                              icon: const Icon(
+                                Icons.layers,
+                                color: Colors.blue,
+                              ), // Pack icon
+                              onPressed: () => _showPacks(item),
+                            ),
+                          ),
                           IconButton(
                             icon: const Icon(
                               Icons.add_shopping_cart,
@@ -1252,21 +1481,6 @@ class _PPosScreenState extends State<PPosScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            /*
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Total Items: $totalQty',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  'Total Amount: ${totalAmt.toStringAsFixed(2)}',
-                  style: const TextStyle(fontSize: 20, color: Colors.blue, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            */
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1354,7 +1568,7 @@ class _PPosScreenState extends State<PPosScreen> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  flex: 3,
+                  flex: 1,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: totalQty > 0
@@ -1365,7 +1579,31 @@ class _PPosScreenState extends State<PPosScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: totalQty > 0 ? _orderMerchandise : null,
+                    onPressed: totalQty > 0 ? () => _orderProcess('pauseReceipt') : null,
+                    child: Text(
+                      isThai ? 'พักบิล' : 'Pause',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: totalQty > 0 ? Colors.white : Colors.grey[500],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: totalQty > 0
+                          ? Colors.green
+                          : Colors.grey[300],
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: totalQty > 0 ? () => _orderProcess('orderMerchandise') : null,
                     child: Text(
                       isThai ? 'ซื้อสินค้า' : 'Order Merchandise',
                       style: TextStyle(

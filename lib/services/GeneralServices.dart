@@ -4,13 +4,20 @@ import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
-import 'package:meorder_ppos/screen/MerchandiseCategoryScreen.dart';
 import 'package:meorder_ppos/screen/SettingValueScreen.dart';
 import 'package:meorder_ppos/screen/DocumentTypeScreen.dart';
 import 'package:meorder_ppos/screen/SupplierScreen.dart';
 import 'package:meorder_ppos/screen/FoodCategoryScreen.dart';
 import 'package:meorder_ppos/screen/DocumentCodeScreen.dart';
 import 'package:meorder_ppos/screen/DocumentTemplateScreen.dart';
+
+import 'package:meorder_ppos/screen/PPosScreen.dart';
+import 'package:meorder_ppos/screen/FoodMenuScreen.dart';
+import 'package:meorder_ppos/screen/ReceiptScreen.dart';
+
+import 'package:meorder_ppos/screen/MerchandiseCategoryScreen.dart';
+import 'package:meorder_ppos/screen/MerchandiseItemScreen.dart';
+import 'package:meorder_ppos/screen/MerchandisePackScreen.dart';
 
 class MainMenuItem {
   final String id;
@@ -131,10 +138,23 @@ class GeneralServices {
 
   static Widget? _getScreen(String id, EnvConfig config) {
     switch (id) {
+      case 'FO_SELL_MERCHANDISE':
+        return PPosScreen(config: config);
+      case 'FO_ORDER_FOOD':
+        return FoodMenuScreen(config: config);
+      case 'FO_RECEIPT':
+        return ReceiptScreen(config: config);
+
       case 'FO_SUPPLIER':
         return SupplierScreen(config: config);
+
       case 'FO_MERCHANDISE_CATEGORY':
         return MerchandiseCategoryScreen(config: config);
+      // case 'FO_MERCHANDISE_ITEM':
+      //   return MerchandiseItemScreen(config: config);
+      // case 'FO_MERCHANDISE_PACK':
+      //   return MerchandisePackScreen(config: config);
+
       case 'FO_SETTING_VALUE':
         return SettingValueScreen(config: config);
       case 'FO_DOCUMENT_TYPE':
@@ -281,13 +301,13 @@ class GeneralServices {
           id: 'FO_CASHIER',
           thaiName: 'หน้าร้าน',
           englishName: 'Cashier',
-          masterPermissionIDList: ['FO_FOOD_ORDER', 'FO_RECEIPT'],
+          masterPermissionIDList: ['FO_SELL_MERCHANDISE','FO_ORDER_FOOD','FO_RECEIPT'],
         ),
         MainMenuItem(
           id: 'FO_MERCHANDISE',
           thaiName: 'สินค้า',
           englishName: 'Merchandise',
-          masterPermissionIDList: ['FO_MERCHANDISE_CATEGORY', 'FO_MERCHANDISE_ITEM'],
+          masterPermissionIDList: ['FO_MERCHANDISE_CATEGORY','FO_MERCHANDISE_ITEM','FO_MERCHANDISE_PACK'],
         ),
       ];
     } else {

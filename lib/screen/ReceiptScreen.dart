@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:isar/isar.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
@@ -301,6 +302,48 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          icon: const Icon(
+            CupertinoIcons.home,
+            color: Colors.black,
+          ),
+          onPressed: () {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PPosScreen(config: widget.config),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+        title: Text(isThai ? 'ใบเสร็จรับเงิน' : 'Receipts'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () async {
+              _loadData();
+            },
+          ),
+          /*
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      FoodMenuScreen(config: widget.config, receiptID: null),
+                ),
+              );
+            },
+          ),
+          */
+        ],
+      ),
+/*
+      appBar: AppBar(
         title: Text(isThai ? 'ใบเสร็จรับเงิน' : 'Receipts'),
         actions: [
           IconButton(
@@ -310,7 +353,11 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.home),
+            // icon: const Icon(Icons.home),
+            icon: const Icon(
+              CupertinoIcons.home,
+              color: Colors.black,
+            ),
             onPressed: () {
               Navigator.pushAndRemoveUntil(
                 context,
@@ -335,6 +382,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           ),
         ],
       ),
+*/      
       body: Column(
         children: [
           Padding(
@@ -401,7 +449,25 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  if (currentStatus == 'Wait4Payment' && receipt.status == 'Wait4Payment')
+                                  if (currentStatus == 'Wait4Payment' &&
+                                      receipt.status == 'Wait4Payment') ...[
+                                    IconButton(
+                                      icon: const Icon(
+                                        CupertinoIcons.cart,
+                                        color: Colors.blue,
+                                      ),
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => PPosScreen(
+                                              config: widget.config,
+                                              receiptID: receipt.id!,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
                                     IconButton(
                                       icon: const Icon(
                                         Icons.attach_money,
@@ -419,6 +485,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                                         );
                                       },
                                     ),
+                                  ],
                                   if (currentStatus == 'Wait4Payment' && receipt.status == 'InformPayment')
                                     IconButton(
                                       icon: const Icon(

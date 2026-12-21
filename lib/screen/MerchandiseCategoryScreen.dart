@@ -19,7 +19,7 @@ class MerchandiseCategoryScreen extends StatefulWidget {
 
 class _MerchandiseCategoryScreenState extends State<MerchandiseCategoryScreen> {
   bool get isThai => widget.config.language == 'th';
-  List<RoleMasterPermission> _adminMenuList = [];
+  // List<RoleMasterPermission> _adminMenuList = [];
   bool _isLoading = false;
   List<Map<String, dynamic>> _merchandiseCategories = [];
   String _error = '';
@@ -28,6 +28,8 @@ class _MerchandiseCategoryScreenState extends State<MerchandiseCategoryScreen> {
   bool canUpdate = false;
   bool canDelete = false;
   bool canReadItem = false;
+
+  List<MainMenuItem> cashierMenuList = [];
 
   @override
   void initState() {
@@ -39,17 +41,20 @@ class _MerchandiseCategoryScreenState extends State<MerchandiseCategoryScreen> {
   Future<void> _loadPermissions() async {
     final roleID = widget.config.UserRole;
     if (roleID != null) {
-      final menu = await GeneralServices.getAdminMenuList(roleID, widget.config);
+      // final menu = await GeneralServices.getAdminMenuList(roleID, widget.config);
       final mp = await GeneralServices.getRoleMasterPermission(roleID, 'FO_MERCHANDISE_CATEGORY');
       final mpItem = await GeneralServices.getRoleMasterPermission(roleID, 'FO_MERCHANDISE_ITEM');
+
+      final menu = await GeneralServices.getCashierMenuList(roleID, widget.config);
       
       if (mounted) {
         setState(() {
-          _adminMenuList = menu;
+          // _adminMenuList = menu;
           canCreate = (mp?.canCreate ?? 'N') == 'Y';
           canUpdate = (mp?.canUpdate ?? 'N') == 'Y';
           canDelete = (mp?.canDelete ?? 'N') == 'Y';
           canReadItem = (mpItem?.canRead ?? 'N') == 'Y';
+          cashierMenuList = menu;
         });
       }
     }
@@ -383,28 +388,30 @@ class _MerchandiseCategoryScreenState extends State<MerchandiseCategoryScreen> {
   Widget _buildTopHeader() {
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: SafeArea(
         bottom: false,
         child: Row(
           children: [
-            Expanded(
-              child: Text(
-                isThai ? 'หมวดหมู่สินค้า' : 'Merchandise Categories',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
+            GeneralServices.getCashierPopupMenuButton(
+              context,
+              widget.config,
+              cashierMenuList,
+              isThai,
             ),
-            IconButton(
-              icon: const Icon(CupertinoIcons.home, color: Colors.black),
-              onPressed: () {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => PPosScreen(config: widget.config)),
-                  (Route<dynamic> route) => false,
-                );
-              },
-            ),
-            GeneralServices.getAdminPopupMenuButton(context, widget.config, _adminMenuList, isThai),
+
+            // Expanded( 
+              // child: 
+              Text( 
+                isThai ? 'หมวดหมู่สินค้า' : 'Merchandise Categories', 
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold), 
+                overflow: TextOverflow.ellipsis, 
+              ), 
+            // ), 
+
+            // const SizedBox(width: 8), 
+            const Spacer(), // ดัน widget ที่อยู่ถัดไปให้ชิดขวาสุด 
+
             if (canCreate)
               IconButton(
                 icon: Icon(CupertinoIcons.add, color: canCreate ? Colors.black : Colors.grey),

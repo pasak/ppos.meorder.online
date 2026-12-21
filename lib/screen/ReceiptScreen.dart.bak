@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:isar/isar.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
@@ -43,7 +44,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
   Future<void> _loadData() async {
     setState(() => isLoading = true);
     try {
-      await SyncService.syncTransaction(widget.config);
+      await SyncService.syncReceipt(widget.config);
       DateTime now = DateTime.now();
       String todayStr = DateTime(
         now.year,
@@ -240,7 +241,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           receipt.isDirty = true;
           await isar.receiptList.put(receipt);
         });
-        await SyncService.syncTransaction(widget.config);
+        await SyncService.syncReceipt(widget.config);
 
         if (status == 'Paid') {
           final foodOrders = await isar.foodOrderList
@@ -251,23 +252,23 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
               .parentTypeEqualTo('receipt')
               .findAll();
           final displayItems = orderItemsMap[id] ?? [];
+          final receiptItems = await isar.receiptItemList.where().filter().receipt_IDEqualTo(id).findAll();
           
-          await PrintService.printReceipt(
+          await PrintService.processPrintFlow(
+            context: context,
             isar: isar,
             config: widget.config,
             receipt: receipt,
             foodOrders: foodOrders,
             displayItems: displayItems,
+            receiptItems: receiptItems,
             isThai: isThai,
             isMT: receipt.paymentType == 'MoneyTransfer',
+            onComplete: () {
+              _loadData();
+            },
           );
-          
-          await PrintService.printCookingOrder(
-            isar: isar,
-            config: widget.config,
-            foodOrders: foodOrders,
-            displayItems: displayItems,
-          );
+          return;
         }
         _loadData();
       }
@@ -301,6 +302,48 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          icon: const Icon(
+            CupertinoIcons.home,
+            color: Colors.black,
+          ),
+          onPressed: () {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PPosScreen(config: widget.config),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+        title: Text(isThai ? 'ใบเสร็จรับเงิน' : 'Receipts'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () async {
+              _loadData();
+            },
+          ),
+          /*
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      FoodMenuScreen(config: widget.config, receiptID: null),
+                ),
+              );
+            },
+          ),
+          */
+        ],
+      ),
+/*
+      appBar: AppBar(
         title: Text(isThai ? 'ใบเสร็จรับเงิน' : 'Receipts'),
         actions: [
           IconButton(
@@ -310,7 +353,11 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.home),
+            // icon: const Icon(Icons.home),
+            icon: const Icon(
+              CupertinoIcons.home,
+              color: Colors.black,
+            ),
             onPressed: () {
               Navigator.pushAndRemoveUntil(
                 context,
@@ -335,6 +382,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           ),
         ],
       ),
+*/      
       body: Column(
         children: [
           Padding(
@@ -588,7 +636,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
 */
                                         });
 
-                                        await SyncService.syncTransaction(widget.config);
+                                        await SyncService.syncReceipt(widget.config);
                                         _loadData();
                                       },
                                     ),
@@ -610,21 +658,19 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                                                 .and()
                                                 .parentTypeEqualTo('receipt')
                                                 .findAll();
-                                            await PrintService.printReceipt(
+                                            final receiptItems = await isar.receiptItemList.where().filter().receipt_IDEqualTo(receipt.id!).findAll();
+                                            await PrintService.processPrintFlow(
+                                              context: context,
                                               isar: isar,
                                               config: widget.config,
                                               receipt: receipt,
                                               foodOrders: foodOrders,
                                               displayItems: items,
+                                              receiptItems: receiptItems,
                                               isThai: isThai,
-                                            );
-                                            await PrintService.printCookingOrder(
-                                              isar: isar,
-                                              config: widget.config,
-                                              foodOrders: foodOrders,
-                                              displayItems: items,
-                                            );
-                                            if (printColor == 'red') {
+                                              isMT: receipt.paymentType == 'MoneyTransfer',
+                                              onComplete: () async {
+                                                if (printColor == 'red') {
                                               await isar.writeTxn(() async {
                                                 for (var o in foodOrders) {
                                                   o.status = 'KitchenPrinted';
@@ -638,9 +684,11 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                                                 debugPrint('Order ID: ${o.id}, status: ${o.status}, isDirty: ${o.isDirty}');
                                               }
 
-                                              await SyncService.syncTransaction(widget.config);
+                                              await SyncService.syncReceipt(widget.config);
                                               _loadData();
-                                            }
+                                                }
+                                              },
+                                            );
                                           },
                                         );
                                       },

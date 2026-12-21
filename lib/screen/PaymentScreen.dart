@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:isar/isar.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
@@ -394,7 +395,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
         appBar: AppBar(
           title: Text(isThai ? 'ชำระเงิน' : 'Payment'),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
+            // icon: const Icon(Icons.arrow_back),
+            icon: const Icon(
+              CupertinoIcons.home,
+              color: Colors.black,
+            ),
+
             onPressed: () {
               Navigator.pushReplacement(
                 context,
@@ -409,7 +415,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.list),
+              icon: const Icon(
+                CupertinoIcons.printer,
+                color: Colors.black,
+              ),
               onPressed: () {
                 Navigator.pushReplacement(
                   context,
@@ -420,13 +429,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
               },
             ),
             IconButton(
-              icon: const Icon(Icons.add),
+              icon: const Icon(
+                CupertinoIcons.book,
+                color: Colors.black,
+              ),
               onPressed: () {
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
                     builder: (context) =>
-                        FoodMenuScreen(config: widget.config, receiptID: null),
+                      FoodMenuScreen(config: widget.config, receiptID: widget.receiptID),
                   ),
                 );
               },

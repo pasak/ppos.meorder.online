@@ -10,6 +10,7 @@ import 'package:meorder_ppos/screen/PaymentScreen.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
 import 'package:uuid/uuid.dart';
 import 'package:meorder_ppos/screen/PPosScreen.dart';
+import 'package:meorder_ppos/services/GeneralServices.dart';
 
 class FoodItemViewModel {
   final FoodItem data;
@@ -83,6 +84,8 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
 
   bool get isThai => widget.config.language == 'th';
 
+  List<MainMenuItem> cashierMenuList = [];
+
   @override
   void initState() {
     super.initState();
@@ -91,9 +94,24 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
       serveType = 'TakeAway';
     }
     isGridView = widget.config.FoodMenuView == 'grid';
+    _checkPermissions();
     _loadData();
   }
 
+  Future<void> _checkPermissions() async {
+    if (widget.config.UserRole == null) return;
+
+    final roleID = widget.config.UserRole!;
+
+    final menu = await GeneralServices.getCashierMenuList(roleID, widget.config);
+
+    if (mounted) {
+      setState(() {
+        cashierMenuList = menu;
+      });
+    }
+  }
+   
   Future<void> _saveFoodMenuView(bool gridView) async {
     try {
       const storage = FlutterSecureStorage();
@@ -680,6 +698,13 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: GeneralServices.getCashierPopupMenuButton(
+          context,
+          widget.config,
+          cashierMenuList,
+          isThai,
+        ),
         title: const Text('Menu'),
         actions: [
           IconButton(
