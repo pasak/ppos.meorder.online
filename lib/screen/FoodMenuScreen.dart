@@ -390,11 +390,14 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
             .filter()
             .idEqualTo(fo.parentID!)
             .findFirst();
+
+        /* TO DO : pass shiftWorkID as parameter    
         if (receipt != null && receipt.pos_ID == currentPosID) {
           if (fo.number != null && fo.number! > maxNumber) {
             maxNumber = fo.number!;
           }
         }
+        */
       } else if (fo.parentType == 'shop_open_table_ID') {
         if (fo.number != null && fo.number! > maxNumber) {
           maxNumber = fo.number!;
@@ -508,8 +511,10 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
             seqNumber = now.millisecondsSinceEpoch % 10000;
             code += seqNumber.toString().padLeft(digit, '0');
           }
-
+          
           receiptID = uuid.v4();
+
+        /* TO DO : pass shiftWorkID as parameter    
           final receipt = Receipt()
             ..id = receiptID
             ..pos_ID = int.tryParse(widget.config.PosID ?? '0')
@@ -525,8 +530,6 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
 
           await isar.receiptList.put(receipt);
 
-          parentType = 'receipt';
-          parentID = receiptID;
 
           if (isDebug) {
             debugItems.add({
@@ -537,6 +540,9 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
               },
             });
           }
+*/          
+          parentType = 'receipt';
+          parentID = receiptID;
         } else {
           parentType = 'shop_open_table_ID';
           parentID = widget.shop_open_table_ID;

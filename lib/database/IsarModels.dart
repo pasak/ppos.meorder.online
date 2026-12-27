@@ -308,13 +308,55 @@ class FoodChoiceSize {
   String? priceText;
 }
 
-@Collection(accessor: 'receiptList')
-class Receipt {
+@Collection(accessor: 'shiftWorkList')
+class ShiftWork {
   Id isarId = Isar.autoIncrement;
   @Index(unique: true, replace: true)
   String? id;
   int? pos_ID;
   int? shop_user_ID;
+  String? openedAt;
+  String? closedAt;
+  double? openedAmount;
+  double? receivedAmount;
+  double? paidAmount;
+  double? closedAmount;
+  double? droppedAmount;
+  String? lastUpdated;
+  bool isDirty = false;
+}
+
+@Collection(accessor: 'shiftWorkCashList')
+class ShiftWorkCash {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? shift_work_ID;
+  double? value;
+  double? openedAmount;
+  double? closedAmount;
+  String? lastUpdated;
+  bool isDirty = false;
+}
+
+@Collection(accessor: 'shiftWorkDropList')
+class ShiftWorkDrop {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? shift_work_ID;
+  int? shop_user_ID;
+  double? droppedAmount;
+  String? lastUpdated;
+  bool isDirty = false;
+}
+
+@Collection(accessor: 'receiptList')
+class Receipt {
+  Id isarId = Isar.autoIncrement;
+  @Index(unique: true, replace: true)
+  String? id;
+  String? shift_work_ID;
   String? shop_customer_ID;
   String? code;
   DateTime? createdAt;

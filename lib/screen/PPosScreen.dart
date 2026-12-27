@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:meorder_ppos/lib/EnvConfig.dart';
+import 'package:meorder_ppos/screen/CloseShiftWorkScreen.dart';
+import 'package:meorder_ppos/screen/OpenShiftWorkScreen.dart';
 import 'package:meorder_ppos/screen/FoodMenuScreen.dart';
 import 'package:meorder_ppos/screen/PaymentScreen.dart';
 import 'package:meorder_ppos/screen/ReceiptScreen.dart';
@@ -18,7 +20,13 @@ import 'package:meorder_ppos/services/GeneralServices.dart';
 class PPosScreen extends StatefulWidget {
   final EnvConfig config;
   final String? receiptID;
-  const PPosScreen({super.key, required this.config, this.receiptID});
+  final String? shiftWorkID;
+  const PPosScreen({
+    super.key,
+    required this.config,
+    this.receiptID,
+    this.shiftWorkID,
+  });
 
   @override
   State<PPosScreen> createState() => _PPosScreenState();
@@ -26,6 +34,9 @@ class PPosScreen extends StatefulWidget {
 
 class _PPosScreenState extends State<PPosScreen> {
   late EnvConfig _config;
+  late String _shiftWorkID;
+  ShiftWork? _shiftWork;
+
   bool _isLifeTime = false;
   bool _isExpired = false;
   bool _isRefreshingExpired = false;
@@ -56,14 +67,124 @@ class _PPosScreenState extends State<PPosScreen> {
   void initState() {
     super.initState();
     _config = widget.config;
+    _shiftWorkID = widget.shiftWorkID ?? '';
     _isExpired = widget.config.isExpired ?? false;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _checkShiftWork();
+    });
+    
     _checkLifeTime();
     _checkPermissions();
     _loadCategories();
+    
     if (widget.receiptID != null && widget.receiptID!.isNotEmpty) {
       _loadReceiptItems();
     }
   }
+
+  bool isOpenedToday(String? openedAtStr) {
+    if (openedAtStr == null || openedAtStr.isEmpty) return false;
+
+    // รองรับ ISO-8601 เช่น "2026-12-24T08:30:00" หรือ "2026-12-24 08:30:00"
+    final normalized = openedAtStr.trim().replaceFirst(' ', 'T');
+    final openedAt = DateTime.tryParse(normalized);
+    if (openedAt == null) return false;
+
+    final localOpened = openedAt.toLocal();
+    final now = DateTime.now();
+
+    return localOpened.year == now.year &&
+        localOpened.month == now.month &&
+        localOpened.day == now.day;
+  }
+
+  Future<void> _checkShiftWork() async {
+    final settingValue = await isar.settingValueList.where().filter().setting_IDEqualTo('FOC_REQ_SHIFT_WORK').findFirst();
+    final bool isReqShiftWork = settingValue?.value?.trim().toUpperCase() == 'Y';
+
+    _debug += 'isReqShiftWork: $isReqShiftWork\n';
+
+    final posIdInt = int.tryParse(widget.config.PosID ?? '0') ?? 0;
+
+    if (_shiftWorkID != null && _shiftWorkID!.isNotEmpty) {
+      // กะที่เปิดอยู่ จาก shiftWorkID ที่ส่งมา
+      _shiftWork = await isar.shiftWorkList.where().filter().idEqualTo(_shiftWorkID).findFirst();
+    } else {
+      // ค้นหากะที่เปิดอยู่ ของ pos นี้
+      _shiftWork = await isar.shiftWorkList
+        .where()
+        .filter()
+        .pos_IDEqualTo(posIdInt)
+        .closedAtEqualTo("")
+        .findFirst();    
+    }
+
+    final shiftWork = _shiftWork;
+    final openedAt = shiftWork?.openedAt;
+
+    if (shiftWork != null && openedAt != null && !isOpenedToday(openedAt)) { // กะที่เปิดอยู่ ไม่ใช่วันนี้
+      if (isReqShiftWork) {
+        if (!mounted) return;
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+              CloseShiftWorkScreen(config: _config, shiftWorkID: shiftWork.id),
+          ),
+        );
+
+        return;
+      } else { // บังคับปิดงาน
+        final openedDateStr = (shiftWork.openedAt ?? '').split('T').first.split(' ').first;
+        if (openedDateStr.isNotEmpty) {
+          shiftWork.closedAt = '$openedDateStr 23:59:59';
+        }
+
+        await isar.writeTxn(() async {
+          await isar.shiftWorkList.put(shiftWork);
+        });
+
+        _shiftWork = null;
+      }
+    }
+
+    if (_shiftWork == null) { // ไม่มีกะที่เปิดอยู่
+      if (isReqShiftWork) { // ไปหน้าเปิดกะ
+        if (!mounted) return;
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+              OpenShiftWorkScreen(config: widget.config),
+          ),
+        );
+
+        return;
+      } else { // บังคับเปิดกะ
+        final uuid = Uuid();
+        final now = DateTime.now();
+        final nowStr = now.toIso8601String();
+        _shiftWorkID = uuid.v4();
+
+        await isar.writeTxn(() async {
+          final shiftWork = ShiftWork()
+            ..id = _shiftWorkID
+            ..pos_ID = posIdInt 
+            ..shop_user_ID = int.tryParse(widget.config.UserID ?? '0')
+            ..openedAt = nowStr
+            ..openedAmount = 0.0
+            ..lastUpdated = nowStr
+            ..isDirty = true;
+
+          await isar.shiftWorkList.put(shiftWork);
+        });
+      }
+    }
+  } // _checkShiftWork
 
   Future<void> _loadReceiptItems() async {
     final receiptID = widget.receiptID;
@@ -886,8 +1007,7 @@ class _PPosScreenState extends State<PPosScreen> {
           receiptID = uuid.v4();
           final receipt = Receipt()
             ..id = receiptID
-            ..pos_ID = int.tryParse(widget.config.PosID ?? '0')
-            ..shop_user_ID = int.tryParse(widget.config.UserID ?? '0')
+            ..shift_work_ID = _shiftWork?.id
             ..shop_customer_ID = '0'
             ..code = code
             ..createdAt = now

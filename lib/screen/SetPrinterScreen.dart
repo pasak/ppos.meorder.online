@@ -5,7 +5,8 @@ import 'dart:ui' as ui;
 import 'package:image/image.dart' as img;
 import 'package:flutter/material.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
-import 'package:meorder_ppos/screen/SignInScreen.dart';
+// import 'package:meorder_ppos/screen/SignInScreen.dart';
+import 'package:meorder_ppos/screen/OpenShiftWorkScreen.dart';
 import 'package:isar/isar.dart';
 import 'package:meorder_ppos/database/IsarModels.dart';
 import 'package:sunmi_printer_plus/sunmi_printer_plus.dart';
@@ -333,7 +334,8 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
     if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (context) => SignInScreen(config: updatedConfig),
+          // builder: (context) => SignInScreen(config: updatedConfig),
+          builder: (context) => OpenShiftWorkScreen(config: updatedConfig),
         ),
       );
     }
@@ -994,7 +996,8 @@ class _SetPrinterScreenState extends State<SetPrinterScreen> {
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
                             builder: (context) =>
-                                SignInScreen(config: widget.config),
+                              // SignInScreen(config: widget.config),
+                              OpenShiftWorkScreen(config: widget.config),
                           ),
                         );
                       },

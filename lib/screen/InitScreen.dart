@@ -753,8 +753,7 @@ class _InitScreenState extends State<InitScreen> {
                   if (id != null) {
                     var receipt = await isar.receiptList.where().filter().idEqualTo(id).findFirst() ?? Receipt();
                     receipt.id = id;
-                    receipt.pos_ID = _parseInt(item['Pos_ID'] ?? item['pos_ID']);
-                    receipt.shop_user_ID = _parseInt(item['Shop_user_ID'] ?? item['shop_user_ID']);
+                    receipt.shift_work_ID = _parseString(item['shift_work_ID'] ?? item['shift_work_ID']);
                     receipt.shop_customer_ID = _parseString(item['Shop_customer_ID'] ?? item['shop_customer_ID']);
                     receipt.code = _parseString(item['Code'] ?? item['code']);
                     receipt.createdAt = _parseDateTime(item['CreatedAt'] ?? item['createdAt']);

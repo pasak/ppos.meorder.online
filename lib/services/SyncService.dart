@@ -1377,8 +1377,7 @@ class SyncService {
       'ReceiptList': receipts.map((e) {
         final json = {
           'id': e.id,
-          'pos_ID': e.pos_ID,
-          'shop_user_ID': e.shop_user_ID,
+          'shift_work_ID': e.shift_work_ID,
           'shop_customer_ID': e.shop_customer_ID,
           'code': e.code,
           'createdAt': e.createdAt?.toIso8601String(),
@@ -1583,9 +1582,8 @@ class SyncService {
                           .findFirst() ??
                       Receipt();
                   receipt.id = id;
-                  receipt.pos_ID = _parseInt(item['Pos_ID'] ?? item['pos_ID']);
-                  receipt.shop_user_ID = _parseInt(
-                    item['Shop_user_ID'] ?? item['shop_user_ID'],
+                  receipt.shift_work_ID = _parseString(
+                    item['Shift_work_ID'] ?? item['shift_work_ID'],
                   );
                   receipt.shop_customer_ID = _parseString(
                     item['Shop_customer_ID'] ?? item['shop_customer_ID'],
@@ -1864,6 +1862,138 @@ class SyncService {
                 }
               }
             }
+          }
+        });
+        return true;
+      } else {
+        debugPrint('Sync failed: ${response.statusCode} ${response.body}');
+        return false;
+      }
+    } catch (e) {
+      debugPrint('Sync error: $e');
+      return false;
+    }
+  }
+
+  static Future<bool> syncShiftWork(EnvConfig config) async {
+    debugPrint('syncShiftWork started');
+    bool isExpired = config.isExpired ?? false;
+
+    if (isExpired) {
+      debugPrint('Sync error: Expired');
+      return false;
+    }
+
+    final isar = Isar.getInstance()!;
+
+    final shiftWorks = await isar.shiftWorkList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final shiftWorkCashes = await isar.shiftWorkCashList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+    final shiftWorkDrops = await isar.shiftWorkDropList
+        .where()
+        .filter()
+        .isDirtyEqualTo(true)
+        .findAll();
+
+    if (shiftWorks.isEmpty && shiftWorkCashes.isEmpty && shiftWorkDrops.isEmpty) {
+      debugPrint('syncShiftWork no dirty data to push');
+      return true;
+    }
+
+    Map<String, dynamic> capitalizeKeys(Map<String, dynamic> json) {
+      final Map<String, dynamic> result = {};
+      json.forEach((key, value) {
+        if (key == 'isarId' || key == 'isDirty') return;
+
+        String newKey = key;
+        if (!key.endsWith('_ID')) {
+          if (key.isNotEmpty) {
+            newKey = key[0].toUpperCase() + key.substring(1);
+          }
+        }
+
+        if (key == 'id') newKey = 'ID';
+
+        result[newKey] = value;
+      });
+      return result;
+    }
+
+    Map<String, dynamic> pushData = {
+      'ShiftWorkList': shiftWorks.map((e) {
+        final json = {
+          'id': e.id,
+          'pos_ID': e.pos_ID,
+          'shop_user_ID': e.shop_user_ID,
+          'openedAt': e.openedAt,
+          'closedAt': e.closedAt,
+          'openedAmount': e.openedAmount,
+          'receivedAmount': e.receivedAmount,
+          'paidAmount': e.paidAmount,
+          'closedAmount': e.closedAmount,
+          'droppedAmount': e.droppedAmount,
+          'lastUpdated': e.lastUpdated,
+        };
+        return capitalizeKeys(json);
+      }).toList(),
+      'ShiftWorkCashList': shiftWorkCashes.map((e) {
+        final json = {
+          'id': e.id,
+          'shift_work_ID': e.shift_work_ID,
+          'value': e.value,
+          'openedAmount': e.openedAmount,
+          'closedAmount': e.closedAmount,
+          'lastUpdated': e.lastUpdated,
+        };
+        return capitalizeKeys(json);
+      }).toList(),
+      'ShiftWorkDropList': shiftWorkDrops.map((e) {
+        final json = {
+          'id': e.id,
+          'shift_work_ID': e.shift_work_ID,
+          'shop_user_ID': e.shop_user_ID,
+          'droppedAmount': e.droppedAmount,
+          'lastUpdated': e.lastUpdated,
+        };
+        return capitalizeKeys(json);
+      }).toList(),
+    };
+
+    final uri = Uri.parse('${config.apiUrl}api/pos/sync-shift-work');
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ${config.apiToken}',
+    };
+
+    final body = jsonEncode(pushData);
+
+    debugPrint(
+      'syncShiftWork pushData: ShiftWorkList=${shiftWorks.length}, ' +
+          'ShiftWorkCashList=${shiftWorkCashes.length}, ' +
+          'ShiftWorkDropList=${shiftWorkDrops.length}',
+    );
+
+    try {
+      final response = await http.post(uri, headers: headers, body: body);
+
+      debugPrint('syncShiftWork Sync response: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        await isar.writeTxn(() async {
+          for (var sw in shiftWorks) {
+            sw.isDirty = false;
+            await isar.shiftWorkList.put(sw);
+          }
+          for (var swc in shiftWorkCashes) {
+            swc.isDirty = false;
+            await isar.shiftWorkCashList.put(swc);
           }
         });
         return true;

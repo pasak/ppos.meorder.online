@@ -4,7 +4,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:meorder_ppos/lib/EnvConfig.dart';
-import 'package:meorder_ppos/screen/SignInScreen.dart';
+import 'package:meorder_ppos/screen/OpenShiftWorkScreen.dart';
+//import 'package:meorder_ppos/screen/SignInScreen.dart';
 import 'package:meorder_ppos/screen/PPosScreen.dart';
 import 'package:meorder_ppos/screen/InitScreen.dart';
 import 'package:isar/isar.dart';
@@ -74,6 +75,9 @@ class _MainScreenState extends State<MainScreen> {
           MerchandiseCategorySchema,
           MerchandiseItemSchema,
           MerchandisePackSchema,
+          ShiftWorkSchema,
+          ShiftWorkCashSchema,
+          ShiftWorkDropSchema,
           ReceiptItemSchema,
           MerchandiseStockSchema,
           TransferStockSchema,
@@ -177,7 +181,8 @@ class _MainScreenState extends State<MainScreen> {
         if (branchData['UserID'] == null) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
-              builder: (context) => SignInScreen(config: _config),
+              builder: (context) => OpenShiftWorkScreen(config: _config),
+              // builder: (context) => SignInScreen(config: _config),
             ),
           );
         } else {

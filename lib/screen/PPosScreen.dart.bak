@@ -18,7 +18,13 @@ import 'package:meorder_ppos/services/GeneralServices.dart';
 class PPosScreen extends StatefulWidget {
   final EnvConfig config;
   final String? receiptID;
-  const PPosScreen({super.key, required this.config, this.receiptID});
+  final String? shiftWorkID;
+  const PPosScreen({
+    super.key,
+    required this.config,
+    this.receiptID,
+    this.shiftWorkID,
+  });
 
   @override
   State<PPosScreen> createState() => _PPosScreenState();
@@ -52,8 +58,6 @@ class _PPosScreenState extends State<PPosScreen> {
 
   List<MainMenuItem> cashierMenuList = [];
 
-  String? _receiptID;
-
   @override
   void initState() {
     super.initState();
@@ -62,6 +66,56 @@ class _PPosScreenState extends State<PPosScreen> {
     _checkLifeTime();
     _checkPermissions();
     _loadCategories();
+    
+    if (widget.receiptID != null && widget.receiptID!.isNotEmpty) {
+      _loadReceiptItems();
+    }
+  }
+
+  Future<void> _loadReceiptItems() async {
+    final receiptID = widget.receiptID;
+    if (receiptID == null || receiptID.isEmpty) return;
+
+    final receiptItems = await isar.receiptItemList
+        .where()
+        .filter()
+        .receipt_IDEqualTo(receiptID)
+        .findAll();
+
+    if (receiptItems.isEmpty) return;
+
+    for (var rItem in receiptItems) {
+      if (rItem.merchandise_item_ID != null) {
+        final mItem = await isar.merchandiseItemList
+            .where()
+            .filter()
+            .idEqualTo(rItem.merchandise_item_ID!)
+            .findFirst();
+        if (mItem != null) {
+          _itemNames[mItem.id ?? ''] = mItem.productName ?? '';
+          if (rItem.merchandise_pack_ID != null) {
+            final mPack = await isar.merchandisePackList
+                .where()
+                .filter()
+                .idEqualTo(rItem.merchandise_pack_ID!)
+                .findFirst();
+            if (mPack != null) {
+              await _setPackName(mPack, mItem);
+            }
+          }
+        }
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      for (var rItem in receiptItems) {
+        if (!_cartItems.any((e) => e.id == rItem.id)) {
+          _cartItems.add(rItem);
+        }
+      }
+      _currentSection = 'Cart';
+    });
   }
 
   void _checkPermissions() async {
@@ -536,31 +590,7 @@ class _PPosScreenState extends State<PPosScreen> {
       _itemNames[item.id ?? ''] = item.productName ?? '';
 
       if (pack != null) {
-        String unitName = item.unitName ?? '';
-        final currentLevel = pack.level ?? 1;
-
-        if (currentLevel > 1) {
-          final allPacks = await isar.merchandisePackList
-              .where()
-              .filter()
-              .merchandise_item_IDEqualTo(item.id)
-              .findAll();
-
-          try {
-            final prevPack = allPacks.firstWhere(
-              (p) => (p.level ?? 1) == currentLevel - 1,
-            );
-            unitName = prevPack.packName ?? '';
-          } catch (e) {
-            allPacks.sort((a, b) => (a.level ?? 1).compareTo(b.level ?? 1));
-            int packIdx = allPacks.indexWhere((p) => p.id == pack.id);
-            if (packIdx > 0) {
-              unitName = allPacks[packIdx - 1].packName ?? '';
-            }
-          }
-        }
-        _packNames[pack.id ?? ''] =
-            '${pack.packName ?? '-'} ${pack.quantity ?? 1} $unitName';
+        await _setPackName(pack, item);
       }
 
       setState(() {
@@ -570,6 +600,34 @@ class _PPosScreenState extends State<PPosScreen> {
     setState(() {
       _currentSection = 'Cart';
     });
+  }
+
+  Future<void> _setPackName(MerchandisePack pack, MerchandiseItem item) async {
+    String unitName = item.unitName ?? '';
+    final currentLevel = pack.level ?? 1;
+
+    if (currentLevel > 1) {
+      final allPacks = await isar.merchandisePackList
+          .where()
+          .filter()
+          .merchandise_item_IDEqualTo(item.id)
+          .findAll();
+
+      try {
+        final prevPack = allPacks.firstWhere(
+          (p) => (p.level ?? 1) == currentLevel - 1,
+        );
+        unitName = prevPack.packName ?? '';
+      } catch (e) {
+        allPacks.sort((a, b) => (a.level ?? 1).compareTo(b.level ?? 1));
+        int packIdx = allPacks.indexWhere((p) => p.id == pack.id);
+        if (packIdx > 0) {
+          unitName = allPacks[packIdx - 1].packName ?? '';
+        }
+      }
+    }
+    _packNames[pack.id ?? ''] =
+        '${pack.packName ?? '-'} ${pack.quantity ?? 1} $unitName';
   }
 
   String _resolveUnitName(dynamic p, List<dynamic> packs, dynamic item) {
@@ -765,7 +823,9 @@ class _PPosScreenState extends State<PPosScreen> {
 
       double totalAmount = 0;
       for (var ci in _cartItems) {
-        totalAmount += ((ci.itemPrice ?? 0) * (ci.quantity ?? 1));
+        totalAmount +=
+            ((ci.itemPrice ?? 0) * (ci.quantity ?? 1)) -
+            (ci.discountAmount ?? 0.0);
       }
 
       String? receiptID = widget.receiptID;
@@ -781,19 +841,49 @@ class _PPosScreenState extends State<PPosScreen> {
         }
 
         if (existingReceipt != null) {
-          existingReceipt.sumAmount =
-              (existingReceipt.sumAmount ?? 0.0) + totalAmount;
+          final existingItems = await isar.receiptItemList
+              .where()
+              .filter()
+              .receipt_IDEqualTo(receiptID)
+              .findAll();
+          final cartItemIds = _cartItems.map((e) => e.id).toSet();
+          final removedIsarIds = existingItems
+              .where((e) => !cartItemIds.contains(e.id))
+              .map((e) => e.isarId)
+              .toList();
+          if (removedIsarIds.isNotEmpty) {
+            await isar.receiptItemList.deleteAll(removedIsarIds);
+          }
+
+          for (var ci in _cartItems) {
+            ci.receipt_ID = receiptID;
+            ci.lastUpdated = now.toIso8601String();
+            ci.isDirty = true;
+            await isar.receiptItemList.put(ci);
+          }
+
+          final foodOrders = await isar.foodOrderList
+              .where()
+              .filter()
+              .parentIDEqualTo(receiptID)
+              .and()
+              .parentTypeEqualTo('receipt')
+              .findAll();
+          double foodOrderAmount = 0.0;
+          for (var fo in foodOrders) {
+            foodOrderAmount += (fo.orderAmount ?? 0.0);
+          }
+
+          final newSumAmount = foodOrderAmount + totalAmount;
+          existingReceipt.sumAmount = newSumAmount;
           existingReceipt.totalAmount =
-              (existingReceipt.totalAmount ?? 0.0) + totalAmount;
+              newSumAmount -
+              (existingReceipt.discountAmount ?? 0.0) +
+              (existingReceipt.vatAmount ?? 0.0);
           existingReceipt.status = 'Wait4Payment';
           existingReceipt.lastUpdated = now.toIso8601String();
           existingReceipt.isDirty = true;
           await isar.receiptList.put(existingReceipt);
-
-          for (var ci in _cartItems) {
-            ci.receipt_ID = receiptID;
-            await isar.receiptItemList.put(ci);
-          }
         } else {
           String code = await GeneralServices.getDocumentCode(
             'FO_RECEIPT',
@@ -838,7 +928,6 @@ class _PPosScreenState extends State<PPosScreen> {
           _cartItems.clear();
           _itemNames.clear();
           _packNames.clear();
-          _receiptID = null;
         });
 
         ScaffoldMessenger.of(context).showSnackBar(

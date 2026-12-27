@@ -35038,6 +35038,4904 @@ extension FoodChoiceSizeQueryProperty
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
 
+extension GetShiftWorkCollection on Isar {
+  IsarCollection<ShiftWork> get shiftWorkList => this.collection();
+}
+
+const ShiftWorkSchema = CollectionSchema(
+  name: r'ShiftWork',
+  id: 5150425985729011626,
+  properties: {
+    r'closedAmount': PropertySchema(
+      id: 0,
+      name: r'closedAmount',
+      type: IsarType.double,
+    ),
+    r'closedAt': PropertySchema(
+      id: 1,
+      name: r'closedAt',
+      type: IsarType.string,
+    ),
+    r'droppedAmount': PropertySchema(
+      id: 2,
+      name: r'droppedAmount',
+      type: IsarType.double,
+    ),
+    r'id': PropertySchema(
+      id: 3,
+      name: r'id',
+      type: IsarType.string,
+    ),
+    r'isDirty': PropertySchema(
+      id: 4,
+      name: r'isDirty',
+      type: IsarType.bool,
+    ),
+    r'lastUpdated': PropertySchema(
+      id: 5,
+      name: r'lastUpdated',
+      type: IsarType.string,
+    ),
+    r'openedAmount': PropertySchema(
+      id: 6,
+      name: r'openedAmount',
+      type: IsarType.double,
+    ),
+    r'openedAt': PropertySchema(
+      id: 7,
+      name: r'openedAt',
+      type: IsarType.string,
+    ),
+    r'paidAmount': PropertySchema(
+      id: 8,
+      name: r'paidAmount',
+      type: IsarType.double,
+    ),
+    r'pos_ID': PropertySchema(
+      id: 9,
+      name: r'pos_ID',
+      type: IsarType.long,
+    ),
+    r'receivedAmount': PropertySchema(
+      id: 10,
+      name: r'receivedAmount',
+      type: IsarType.double,
+    ),
+    r'shop_user_ID': PropertySchema(
+      id: 11,
+      name: r'shop_user_ID',
+      type: IsarType.long,
+    )
+  },
+  estimateSize: _shiftWorkEstimateSize,
+  serialize: _shiftWorkSerialize,
+  deserialize: _shiftWorkDeserialize,
+  deserializeProp: _shiftWorkDeserializeProp,
+  idName: r'isarId',
+  indexes: {
+    r'id': IndexSchema(
+      id: -3268401673993471357,
+      name: r'id',
+      unique: true,
+      replace: true,
+      properties: [
+        IndexPropertySchema(
+          name: r'id',
+          type: IndexType.hash,
+          caseSensitive: true,
+        )
+      ],
+    )
+  },
+  links: {},
+  embeddedSchemas: {},
+  getId: _shiftWorkGetId,
+  getLinks: _shiftWorkGetLinks,
+  attach: _shiftWorkAttach,
+  version: '3.1.0+1',
+);
+
+int _shiftWorkEstimateSize(
+  ShiftWork object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  {
+    final value = object.closedAt;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.id;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.lastUpdated;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.openedAt;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  return bytesCount;
+}
+
+void _shiftWorkSerialize(
+  ShiftWork object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeDouble(offsets[0], object.closedAmount);
+  writer.writeString(offsets[1], object.closedAt);
+  writer.writeDouble(offsets[2], object.droppedAmount);
+  writer.writeString(offsets[3], object.id);
+  writer.writeBool(offsets[4], object.isDirty);
+  writer.writeString(offsets[5], object.lastUpdated);
+  writer.writeDouble(offsets[6], object.openedAmount);
+  writer.writeString(offsets[7], object.openedAt);
+  writer.writeDouble(offsets[8], object.paidAmount);
+  writer.writeLong(offsets[9], object.pos_ID);
+  writer.writeDouble(offsets[10], object.receivedAmount);
+  writer.writeLong(offsets[11], object.shop_user_ID);
+}
+
+ShiftWork _shiftWorkDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = ShiftWork();
+  object.closedAmount = reader.readDoubleOrNull(offsets[0]);
+  object.closedAt = reader.readStringOrNull(offsets[1]);
+  object.droppedAmount = reader.readDoubleOrNull(offsets[2]);
+  object.id = reader.readStringOrNull(offsets[3]);
+  object.isDirty = reader.readBool(offsets[4]);
+  object.isarId = id;
+  object.lastUpdated = reader.readStringOrNull(offsets[5]);
+  object.openedAmount = reader.readDoubleOrNull(offsets[6]);
+  object.openedAt = reader.readStringOrNull(offsets[7]);
+  object.paidAmount = reader.readDoubleOrNull(offsets[8]);
+  object.pos_ID = reader.readLongOrNull(offsets[9]);
+  object.receivedAmount = reader.readDoubleOrNull(offsets[10]);
+  object.shop_user_ID = reader.readLongOrNull(offsets[11]);
+  return object;
+}
+
+P _shiftWorkDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 1:
+      return (reader.readStringOrNull(offset)) as P;
+    case 2:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
+      return (reader.readBool(offset)) as P;
+    case 5:
+      return (reader.readStringOrNull(offset)) as P;
+    case 6:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 7:
+      return (reader.readStringOrNull(offset)) as P;
+    case 8:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 9:
+      return (reader.readLongOrNull(offset)) as P;
+    case 10:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 11:
+      return (reader.readLongOrNull(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+Id _shiftWorkGetId(ShiftWork object) {
+  return object.isarId;
+}
+
+List<IsarLinkBase<dynamic>> _shiftWorkGetLinks(ShiftWork object) {
+  return [];
+}
+
+void _shiftWorkAttach(IsarCollection<dynamic> col, Id id, ShiftWork object) {
+  object.isarId = id;
+}
+
+extension ShiftWorkByIndex on IsarCollection<ShiftWork> {
+  Future<ShiftWork?> getById(String? id) {
+    return getByIndex(r'id', [id]);
+  }
+
+  ShiftWork? getByIdSync(String? id) {
+    return getByIndexSync(r'id', [id]);
+  }
+
+  Future<bool> deleteById(String? id) {
+    return deleteByIndex(r'id', [id]);
+  }
+
+  bool deleteByIdSync(String? id) {
+    return deleteByIndexSync(r'id', [id]);
+  }
+
+  Future<List<ShiftWork?>> getAllById(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return getAllByIndex(r'id', values);
+  }
+
+  List<ShiftWork?> getAllByIdSync(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return getAllByIndexSync(r'id', values);
+  }
+
+  Future<int> deleteAllById(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return deleteAllByIndex(r'id', values);
+  }
+
+  int deleteAllByIdSync(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return deleteAllByIndexSync(r'id', values);
+  }
+
+  Future<Id> putById(ShiftWork object) {
+    return putByIndex(r'id', object);
+  }
+
+  Id putByIdSync(ShiftWork object, {bool saveLinks = true}) {
+    return putByIndexSync(r'id', object, saveLinks: saveLinks);
+  }
+
+  Future<List<Id>> putAllById(List<ShiftWork> objects) {
+    return putAllByIndex(r'id', objects);
+  }
+
+  List<Id> putAllByIdSync(List<ShiftWork> objects, {bool saveLinks = true}) {
+    return putAllByIndexSync(r'id', objects, saveLinks: saveLinks);
+  }
+}
+
+extension ShiftWorkQueryWhereSort
+    on QueryBuilder<ShiftWork, ShiftWork, QWhere> {
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhere> anyIsarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+}
+
+extension ShiftWorkQueryWhere
+    on QueryBuilder<ShiftWork, ShiftWork, QWhereClause> {
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhereClause> isarIdEqualTo(
+      Id isarId) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: isarId,
+        upper: isarId,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhereClause> isarIdNotEqualTo(
+      Id isarId) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: isarId, includeUpper: false),
+            )
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: isarId, includeLower: false),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: isarId, includeLower: false),
+            )
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: isarId, includeUpper: false),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhereClause> isarIdGreaterThan(
+      Id isarId,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.greaterThan(lower: isarId, includeLower: include),
+      );
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhereClause> isarIdLessThan(
+      Id isarId,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.lessThan(upper: isarId, includeUpper: include),
+      );
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhereClause> isarIdBetween(
+    Id lowerIsarId,
+    Id upperIsarId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerIsarId,
+        includeLower: includeLower,
+        upper: upperIsarId,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhereClause> idIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'id',
+        value: [null],
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhereClause> idIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'id',
+        lower: [null],
+        includeLower: false,
+        upper: [],
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhereClause> idEqualTo(String? id) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'id',
+        value: [id],
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterWhereClause> idNotEqualTo(
+      String? id) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [],
+              upper: [id],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [id],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [id],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [],
+              upper: [id],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+}
+
+extension ShiftWorkQueryFilter
+    on QueryBuilder<ShiftWork, ShiftWork, QFilterCondition> {
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      closedAmountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'closedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      closedAmountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'closedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAmountEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'closedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      closedAmountGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'closedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      closedAmountLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'closedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAmountBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'closedAmount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'closedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      closedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'closedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'closedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'closedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'closedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'closedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'closedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'closedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'closedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'closedAt',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> closedAtIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'closedAt',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      closedAtIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'closedAt',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      droppedAmountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'droppedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      droppedAmountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'droppedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      droppedAmountEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'droppedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      droppedAmountGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'droppedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      droppedAmountLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'droppedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      droppedAmountBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'droppedAmount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'id',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'id',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'id',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> idIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'id',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> isDirtyEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isDirty',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> isarIdEqualTo(
+      Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> isarIdGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> isarIdLessThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> isarIdBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'isarId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      lastUpdatedIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'lastUpdated',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      lastUpdatedIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'lastUpdated',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> lastUpdatedEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      lastUpdatedGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> lastUpdatedLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> lastUpdatedBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'lastUpdated',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      lastUpdatedStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> lastUpdatedEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> lastUpdatedContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> lastUpdatedMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'lastUpdated',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      lastUpdatedIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastUpdated',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      lastUpdatedIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'lastUpdated',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      openedAmountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'openedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      openedAmountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'openedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAmountEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'openedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      openedAmountGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'openedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      openedAmountLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'openedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAmountBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'openedAmount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'openedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      openedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'openedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'openedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'openedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'openedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'openedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'openedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'openedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'openedAt',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'openedAt',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> openedAtIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'openedAt',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      openedAtIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'openedAt',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> paidAmountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'paidAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      paidAmountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'paidAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> paidAmountEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'paidAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      paidAmountGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'paidAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> paidAmountLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'paidAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> paidAmountBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'paidAmount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> pos_IDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'pos_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> pos_IDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'pos_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> pos_IDEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'pos_ID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> pos_IDGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'pos_ID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> pos_IDLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'pos_ID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> pos_IDBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'pos_ID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      receivedAmountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'receivedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      receivedAmountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'receivedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      receivedAmountEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'receivedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      receivedAmountGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'receivedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      receivedAmountLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'receivedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      receivedAmountBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'receivedAmount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      shop_user_IDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'shop_user_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      shop_user_IDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'shop_user_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> shop_user_IDEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'shop_user_ID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      shop_user_IDGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'shop_user_ID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition>
+      shop_user_IDLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'shop_user_ID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterFilterCondition> shop_user_IDBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'shop_user_ID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+}
+
+extension ShiftWorkQueryObject
+    on QueryBuilder<ShiftWork, ShiftWork, QFilterCondition> {}
+
+extension ShiftWorkQueryLinks
+    on QueryBuilder<ShiftWork, ShiftWork, QFilterCondition> {}
+
+extension ShiftWorkQuerySortBy on QueryBuilder<ShiftWork, ShiftWork, QSortBy> {
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByClosedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByClosedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByClosedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByClosedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByDroppedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'droppedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByDroppedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'droppedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByIsDirtyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByLastUpdated() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByLastUpdatedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByOpenedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByOpenedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByOpenedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByOpenedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByPaidAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'paidAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByPaidAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'paidAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByPos_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pos_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByPos_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pos_ID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByReceivedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'receivedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByReceivedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'receivedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByShop_user_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shop_user_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> sortByShop_user_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shop_user_ID', Sort.desc);
+    });
+  }
+}
+
+extension ShiftWorkQuerySortThenBy
+    on QueryBuilder<ShiftWork, ShiftWork, QSortThenBy> {
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByClosedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByClosedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByClosedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByClosedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByDroppedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'droppedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByDroppedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'droppedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByIsDirtyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByIsarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isarId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByIsarIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isarId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByLastUpdated() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByLastUpdatedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByOpenedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByOpenedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByOpenedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByOpenedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByPaidAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'paidAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByPaidAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'paidAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByPos_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pos_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByPos_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pos_ID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByReceivedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'receivedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByReceivedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'receivedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByShop_user_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shop_user_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QAfterSortBy> thenByShop_user_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shop_user_ID', Sort.desc);
+    });
+  }
+}
+
+extension ShiftWorkQueryWhereDistinct
+    on QueryBuilder<ShiftWork, ShiftWork, QDistinct> {
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByClosedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'closedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByClosedAt(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'closedAt', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByDroppedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'droppedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctById(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'id', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isDirty');
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByLastUpdated(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'lastUpdated', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByOpenedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'openedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByOpenedAt(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'openedAt', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByPaidAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'paidAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByPos_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'pos_ID');
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByReceivedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'receivedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, ShiftWork, QDistinct> distinctByShop_user_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'shop_user_ID');
+    });
+  }
+}
+
+extension ShiftWorkQueryProperty
+    on QueryBuilder<ShiftWork, ShiftWork, QQueryProperty> {
+  QueryBuilder<ShiftWork, int, QQueryOperations> isarIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isarId');
+    });
+  }
+
+  QueryBuilder<ShiftWork, double?, QQueryOperations> closedAmountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'closedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, String?, QQueryOperations> closedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'closedAt');
+    });
+  }
+
+  QueryBuilder<ShiftWork, double?, QQueryOperations> droppedAmountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'droppedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, String?, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<ShiftWork, bool, QQueryOperations> isDirtyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isDirty');
+    });
+  }
+
+  QueryBuilder<ShiftWork, String?, QQueryOperations> lastUpdatedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'lastUpdated');
+    });
+  }
+
+  QueryBuilder<ShiftWork, double?, QQueryOperations> openedAmountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'openedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, String?, QQueryOperations> openedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'openedAt');
+    });
+  }
+
+  QueryBuilder<ShiftWork, double?, QQueryOperations> paidAmountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'paidAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, int?, QQueryOperations> pos_IDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'pos_ID');
+    });
+  }
+
+  QueryBuilder<ShiftWork, double?, QQueryOperations> receivedAmountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'receivedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWork, int?, QQueryOperations> shop_user_IDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'shop_user_ID');
+    });
+  }
+}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+extension GetShiftWorkCashCollection on Isar {
+  IsarCollection<ShiftWorkCash> get shiftWorkCashList => this.collection();
+}
+
+const ShiftWorkCashSchema = CollectionSchema(
+  name: r'ShiftWorkCash',
+  id: -5534913027744653314,
+  properties: {
+    r'closedAmount': PropertySchema(
+      id: 0,
+      name: r'closedAmount',
+      type: IsarType.double,
+    ),
+    r'id': PropertySchema(
+      id: 1,
+      name: r'id',
+      type: IsarType.string,
+    ),
+    r'isDirty': PropertySchema(
+      id: 2,
+      name: r'isDirty',
+      type: IsarType.bool,
+    ),
+    r'lastUpdated': PropertySchema(
+      id: 3,
+      name: r'lastUpdated',
+      type: IsarType.string,
+    ),
+    r'openedAmount': PropertySchema(
+      id: 4,
+      name: r'openedAmount',
+      type: IsarType.double,
+    ),
+    r'shift_work_ID': PropertySchema(
+      id: 5,
+      name: r'shift_work_ID',
+      type: IsarType.string,
+    ),
+    r'value': PropertySchema(
+      id: 6,
+      name: r'value',
+      type: IsarType.double,
+    )
+  },
+  estimateSize: _shiftWorkCashEstimateSize,
+  serialize: _shiftWorkCashSerialize,
+  deserialize: _shiftWorkCashDeserialize,
+  deserializeProp: _shiftWorkCashDeserializeProp,
+  idName: r'isarId',
+  indexes: {
+    r'id': IndexSchema(
+      id: -3268401673993471357,
+      name: r'id',
+      unique: true,
+      replace: true,
+      properties: [
+        IndexPropertySchema(
+          name: r'id',
+          type: IndexType.hash,
+          caseSensitive: true,
+        )
+      ],
+    )
+  },
+  links: {},
+  embeddedSchemas: {},
+  getId: _shiftWorkCashGetId,
+  getLinks: _shiftWorkCashGetLinks,
+  attach: _shiftWorkCashAttach,
+  version: '3.1.0+1',
+);
+
+int _shiftWorkCashEstimateSize(
+  ShiftWorkCash object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  {
+    final value = object.id;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.lastUpdated;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.shift_work_ID;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  return bytesCount;
+}
+
+void _shiftWorkCashSerialize(
+  ShiftWorkCash object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeDouble(offsets[0], object.closedAmount);
+  writer.writeString(offsets[1], object.id);
+  writer.writeBool(offsets[2], object.isDirty);
+  writer.writeString(offsets[3], object.lastUpdated);
+  writer.writeDouble(offsets[4], object.openedAmount);
+  writer.writeString(offsets[5], object.shift_work_ID);
+  writer.writeDouble(offsets[6], object.value);
+}
+
+ShiftWorkCash _shiftWorkCashDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = ShiftWorkCash();
+  object.closedAmount = reader.readDoubleOrNull(offsets[0]);
+  object.id = reader.readStringOrNull(offsets[1]);
+  object.isDirty = reader.readBool(offsets[2]);
+  object.isarId = id;
+  object.lastUpdated = reader.readStringOrNull(offsets[3]);
+  object.openedAmount = reader.readDoubleOrNull(offsets[4]);
+  object.shift_work_ID = reader.readStringOrNull(offsets[5]);
+  object.value = reader.readDoubleOrNull(offsets[6]);
+  return object;
+}
+
+P _shiftWorkCashDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 1:
+      return (reader.readStringOrNull(offset)) as P;
+    case 2:
+      return (reader.readBool(offset)) as P;
+    case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 5:
+      return (reader.readStringOrNull(offset)) as P;
+    case 6:
+      return (reader.readDoubleOrNull(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+Id _shiftWorkCashGetId(ShiftWorkCash object) {
+  return object.isarId;
+}
+
+List<IsarLinkBase<dynamic>> _shiftWorkCashGetLinks(ShiftWorkCash object) {
+  return [];
+}
+
+void _shiftWorkCashAttach(
+    IsarCollection<dynamic> col, Id id, ShiftWorkCash object) {
+  object.isarId = id;
+}
+
+extension ShiftWorkCashByIndex on IsarCollection<ShiftWorkCash> {
+  Future<ShiftWorkCash?> getById(String? id) {
+    return getByIndex(r'id', [id]);
+  }
+
+  ShiftWorkCash? getByIdSync(String? id) {
+    return getByIndexSync(r'id', [id]);
+  }
+
+  Future<bool> deleteById(String? id) {
+    return deleteByIndex(r'id', [id]);
+  }
+
+  bool deleteByIdSync(String? id) {
+    return deleteByIndexSync(r'id', [id]);
+  }
+
+  Future<List<ShiftWorkCash?>> getAllById(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return getAllByIndex(r'id', values);
+  }
+
+  List<ShiftWorkCash?> getAllByIdSync(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return getAllByIndexSync(r'id', values);
+  }
+
+  Future<int> deleteAllById(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return deleteAllByIndex(r'id', values);
+  }
+
+  int deleteAllByIdSync(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return deleteAllByIndexSync(r'id', values);
+  }
+
+  Future<Id> putById(ShiftWorkCash object) {
+    return putByIndex(r'id', object);
+  }
+
+  Id putByIdSync(ShiftWorkCash object, {bool saveLinks = true}) {
+    return putByIndexSync(r'id', object, saveLinks: saveLinks);
+  }
+
+  Future<List<Id>> putAllById(List<ShiftWorkCash> objects) {
+    return putAllByIndex(r'id', objects);
+  }
+
+  List<Id> putAllByIdSync(List<ShiftWorkCash> objects,
+      {bool saveLinks = true}) {
+    return putAllByIndexSync(r'id', objects, saveLinks: saveLinks);
+  }
+}
+
+extension ShiftWorkCashQueryWhereSort
+    on QueryBuilder<ShiftWorkCash, ShiftWorkCash, QWhere> {
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhere> anyIsarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+}
+
+extension ShiftWorkCashQueryWhere
+    on QueryBuilder<ShiftWorkCash, ShiftWorkCash, QWhereClause> {
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhereClause> isarIdEqualTo(
+      Id isarId) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: isarId,
+        upper: isarId,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhereClause>
+      isarIdNotEqualTo(Id isarId) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: isarId, includeUpper: false),
+            )
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: isarId, includeLower: false),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: isarId, includeLower: false),
+            )
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: isarId, includeUpper: false),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhereClause>
+      isarIdGreaterThan(Id isarId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.greaterThan(lower: isarId, includeLower: include),
+      );
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhereClause> isarIdLessThan(
+      Id isarId,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.lessThan(upper: isarId, includeUpper: include),
+      );
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhereClause> isarIdBetween(
+    Id lowerIsarId,
+    Id upperIsarId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerIsarId,
+        includeLower: includeLower,
+        upper: upperIsarId,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhereClause> idIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'id',
+        value: [null],
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhereClause> idIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'id',
+        lower: [null],
+        includeLower: false,
+        upper: [],
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhereClause> idEqualTo(
+      String? id) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'id',
+        value: [id],
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterWhereClause> idNotEqualTo(
+      String? id) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [],
+              upper: [id],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [id],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [id],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [],
+              upper: [id],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+}
+
+extension ShiftWorkCashQueryFilter
+    on QueryBuilder<ShiftWorkCash, ShiftWorkCash, QFilterCondition> {
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      closedAmountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'closedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      closedAmountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'closedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      closedAmountEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'closedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      closedAmountGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'closedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      closedAmountLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'closedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      closedAmountBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'closedAmount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition> idIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'id',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      idIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'id',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition> idEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      idGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition> idLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition> idBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      idStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition> idEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition> idContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition> idMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'id',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      idIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      idIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'id',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      isDirtyEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isDirty',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      isarIdEqualTo(Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      isarIdGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      isarIdLessThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      isarIdBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'isarId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'lastUpdated',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'lastUpdated',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'lastUpdated',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'lastUpdated',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastUpdated',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      lastUpdatedIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'lastUpdated',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      openedAmountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'openedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      openedAmountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'openedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      openedAmountEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'openedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      openedAmountGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'openedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      openedAmountLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'openedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      openedAmountBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'openedAmount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'shift_work_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'shift_work_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'shift_work_ID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'shift_work_ID',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'shift_work_ID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      shift_work_IDIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'shift_work_ID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      valueIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'value',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      valueIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'value',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      valueEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'value',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      valueGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'value',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      valueLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'value',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterFilterCondition>
+      valueBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'value',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+}
+
+extension ShiftWorkCashQueryObject
+    on QueryBuilder<ShiftWorkCash, ShiftWorkCash, QFilterCondition> {}
+
+extension ShiftWorkCashQueryLinks
+    on QueryBuilder<ShiftWorkCash, ShiftWorkCash, QFilterCondition> {}
+
+extension ShiftWorkCashQuerySortBy
+    on QueryBuilder<ShiftWorkCash, ShiftWorkCash, QSortBy> {
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      sortByClosedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      sortByClosedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> sortById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> sortByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> sortByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> sortByIsDirtyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> sortByLastUpdated() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      sortByLastUpdatedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      sortByOpenedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      sortByOpenedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      sortByShift_work_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      sortByShift_work_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> sortByValue() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'value', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> sortByValueDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'value', Sort.desc);
+    });
+  }
+}
+
+extension ShiftWorkCashQuerySortThenBy
+    on QueryBuilder<ShiftWorkCash, ShiftWorkCash, QSortThenBy> {
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      thenByClosedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      thenByClosedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'closedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> thenByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> thenByIsDirtyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> thenByIsarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isarId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> thenByIsarIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isarId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> thenByLastUpdated() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      thenByLastUpdatedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      thenByOpenedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      thenByOpenedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'openedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      thenByShift_work_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy>
+      thenByShift_work_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> thenByValue() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'value', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QAfterSortBy> thenByValueDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'value', Sort.desc);
+    });
+  }
+}
+
+extension ShiftWorkCashQueryWhereDistinct
+    on QueryBuilder<ShiftWorkCash, ShiftWorkCash, QDistinct> {
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QDistinct>
+      distinctByClosedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'closedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QDistinct> distinctById(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'id', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QDistinct> distinctByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isDirty');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QDistinct> distinctByLastUpdated(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'lastUpdated', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QDistinct>
+      distinctByOpenedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'openedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QDistinct> distinctByShift_work_ID(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'shift_work_ID',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, ShiftWorkCash, QDistinct> distinctByValue() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'value');
+    });
+  }
+}
+
+extension ShiftWorkCashQueryProperty
+    on QueryBuilder<ShiftWorkCash, ShiftWorkCash, QQueryProperty> {
+  QueryBuilder<ShiftWorkCash, int, QQueryOperations> isarIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isarId');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, double?, QQueryOperations>
+      closedAmountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'closedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, String?, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, bool, QQueryOperations> isDirtyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isDirty');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, String?, QQueryOperations> lastUpdatedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'lastUpdated');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, double?, QQueryOperations>
+      openedAmountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'openedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, String?, QQueryOperations>
+      shift_work_IDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'shift_work_ID');
+    });
+  }
+
+  QueryBuilder<ShiftWorkCash, double?, QQueryOperations> valueProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'value');
+    });
+  }
+}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+extension GetShiftWorkDropCollection on Isar {
+  IsarCollection<ShiftWorkDrop> get shiftWorkDropList => this.collection();
+}
+
+const ShiftWorkDropSchema = CollectionSchema(
+  name: r'ShiftWorkDrop',
+  id: 3905280156233027136,
+  properties: {
+    r'droppedAmount': PropertySchema(
+      id: 0,
+      name: r'droppedAmount',
+      type: IsarType.double,
+    ),
+    r'id': PropertySchema(
+      id: 1,
+      name: r'id',
+      type: IsarType.string,
+    ),
+    r'isDirty': PropertySchema(
+      id: 2,
+      name: r'isDirty',
+      type: IsarType.bool,
+    ),
+    r'lastUpdated': PropertySchema(
+      id: 3,
+      name: r'lastUpdated',
+      type: IsarType.string,
+    ),
+    r'shift_work_ID': PropertySchema(
+      id: 4,
+      name: r'shift_work_ID',
+      type: IsarType.string,
+    ),
+    r'shop_user_ID': PropertySchema(
+      id: 5,
+      name: r'shop_user_ID',
+      type: IsarType.long,
+    )
+  },
+  estimateSize: _shiftWorkDropEstimateSize,
+  serialize: _shiftWorkDropSerialize,
+  deserialize: _shiftWorkDropDeserialize,
+  deserializeProp: _shiftWorkDropDeserializeProp,
+  idName: r'isarId',
+  indexes: {
+    r'id': IndexSchema(
+      id: -3268401673993471357,
+      name: r'id',
+      unique: true,
+      replace: true,
+      properties: [
+        IndexPropertySchema(
+          name: r'id',
+          type: IndexType.hash,
+          caseSensitive: true,
+        )
+      ],
+    )
+  },
+  links: {},
+  embeddedSchemas: {},
+  getId: _shiftWorkDropGetId,
+  getLinks: _shiftWorkDropGetLinks,
+  attach: _shiftWorkDropAttach,
+  version: '3.1.0+1',
+);
+
+int _shiftWorkDropEstimateSize(
+  ShiftWorkDrop object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  {
+    final value = object.id;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.lastUpdated;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.shift_work_ID;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  return bytesCount;
+}
+
+void _shiftWorkDropSerialize(
+  ShiftWorkDrop object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeDouble(offsets[0], object.droppedAmount);
+  writer.writeString(offsets[1], object.id);
+  writer.writeBool(offsets[2], object.isDirty);
+  writer.writeString(offsets[3], object.lastUpdated);
+  writer.writeString(offsets[4], object.shift_work_ID);
+  writer.writeLong(offsets[5], object.shop_user_ID);
+}
+
+ShiftWorkDrop _shiftWorkDropDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = ShiftWorkDrop();
+  object.droppedAmount = reader.readDoubleOrNull(offsets[0]);
+  object.id = reader.readStringOrNull(offsets[1]);
+  object.isDirty = reader.readBool(offsets[2]);
+  object.isarId = id;
+  object.lastUpdated = reader.readStringOrNull(offsets[3]);
+  object.shift_work_ID = reader.readStringOrNull(offsets[4]);
+  object.shop_user_ID = reader.readLongOrNull(offsets[5]);
+  return object;
+}
+
+P _shiftWorkDropDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 1:
+      return (reader.readStringOrNull(offset)) as P;
+    case 2:
+      return (reader.readBool(offset)) as P;
+    case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
+      return (reader.readStringOrNull(offset)) as P;
+    case 5:
+      return (reader.readLongOrNull(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+Id _shiftWorkDropGetId(ShiftWorkDrop object) {
+  return object.isarId;
+}
+
+List<IsarLinkBase<dynamic>> _shiftWorkDropGetLinks(ShiftWorkDrop object) {
+  return [];
+}
+
+void _shiftWorkDropAttach(
+    IsarCollection<dynamic> col, Id id, ShiftWorkDrop object) {
+  object.isarId = id;
+}
+
+extension ShiftWorkDropByIndex on IsarCollection<ShiftWorkDrop> {
+  Future<ShiftWorkDrop?> getById(String? id) {
+    return getByIndex(r'id', [id]);
+  }
+
+  ShiftWorkDrop? getByIdSync(String? id) {
+    return getByIndexSync(r'id', [id]);
+  }
+
+  Future<bool> deleteById(String? id) {
+    return deleteByIndex(r'id', [id]);
+  }
+
+  bool deleteByIdSync(String? id) {
+    return deleteByIndexSync(r'id', [id]);
+  }
+
+  Future<List<ShiftWorkDrop?>> getAllById(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return getAllByIndex(r'id', values);
+  }
+
+  List<ShiftWorkDrop?> getAllByIdSync(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return getAllByIndexSync(r'id', values);
+  }
+
+  Future<int> deleteAllById(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return deleteAllByIndex(r'id', values);
+  }
+
+  int deleteAllByIdSync(List<String?> idValues) {
+    final values = idValues.map((e) => [e]).toList();
+    return deleteAllByIndexSync(r'id', values);
+  }
+
+  Future<Id> putById(ShiftWorkDrop object) {
+    return putByIndex(r'id', object);
+  }
+
+  Id putByIdSync(ShiftWorkDrop object, {bool saveLinks = true}) {
+    return putByIndexSync(r'id', object, saveLinks: saveLinks);
+  }
+
+  Future<List<Id>> putAllById(List<ShiftWorkDrop> objects) {
+    return putAllByIndex(r'id', objects);
+  }
+
+  List<Id> putAllByIdSync(List<ShiftWorkDrop> objects,
+      {bool saveLinks = true}) {
+    return putAllByIndexSync(r'id', objects, saveLinks: saveLinks);
+  }
+}
+
+extension ShiftWorkDropQueryWhereSort
+    on QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QWhere> {
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhere> anyIsarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+}
+
+extension ShiftWorkDropQueryWhere
+    on QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QWhereClause> {
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhereClause> isarIdEqualTo(
+      Id isarId) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: isarId,
+        upper: isarId,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhereClause>
+      isarIdNotEqualTo(Id isarId) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: isarId, includeUpper: false),
+            )
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: isarId, includeLower: false),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: isarId, includeLower: false),
+            )
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: isarId, includeUpper: false),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhereClause>
+      isarIdGreaterThan(Id isarId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.greaterThan(lower: isarId, includeLower: include),
+      );
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhereClause> isarIdLessThan(
+      Id isarId,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.lessThan(upper: isarId, includeUpper: include),
+      );
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhereClause> isarIdBetween(
+    Id lowerIsarId,
+    Id upperIsarId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerIsarId,
+        includeLower: includeLower,
+        upper: upperIsarId,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhereClause> idIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'id',
+        value: [null],
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhereClause> idIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'id',
+        lower: [null],
+        includeLower: false,
+        upper: [],
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhereClause> idEqualTo(
+      String? id) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'id',
+        value: [id],
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterWhereClause> idNotEqualTo(
+      String? id) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [],
+              upper: [id],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [id],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [id],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'id',
+              lower: [],
+              upper: [id],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+}
+
+extension ShiftWorkDropQueryFilter
+    on QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QFilterCondition> {
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      droppedAmountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'droppedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      droppedAmountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'droppedAmount',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      droppedAmountEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'droppedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      droppedAmountGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'droppedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      droppedAmountLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'droppedAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      droppedAmountBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'droppedAmount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition> idIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'id',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      idIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'id',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition> idEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      idGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition> idLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition> idBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      idStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition> idEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition> idContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'id',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition> idMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'id',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      idIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      idIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'id',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      isDirtyEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isDirty',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      isarIdEqualTo(Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      isarIdGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      isarIdLessThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'isarId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      isarIdBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'isarId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'lastUpdated',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'lastUpdated',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'lastUpdated',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'lastUpdated',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'lastUpdated',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastUpdated',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      lastUpdatedIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'lastUpdated',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'shift_work_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'shift_work_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'shift_work_ID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'shift_work_ID',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'shift_work_ID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shift_work_IDIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'shift_work_ID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shop_user_IDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'shop_user_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shop_user_IDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'shop_user_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shop_user_IDEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'shop_user_ID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shop_user_IDGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'shop_user_ID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shop_user_IDLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'shop_user_ID',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterFilterCondition>
+      shop_user_IDBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'shop_user_ID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+}
+
+extension ShiftWorkDropQueryObject
+    on QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QFilterCondition> {}
+
+extension ShiftWorkDropQueryLinks
+    on QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QFilterCondition> {}
+
+extension ShiftWorkDropQuerySortBy
+    on QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QSortBy> {
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      sortByDroppedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'droppedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      sortByDroppedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'droppedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> sortById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> sortByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> sortByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> sortByIsDirtyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> sortByLastUpdated() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      sortByLastUpdatedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      sortByShift_work_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      sortByShift_work_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      sortByShop_user_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shop_user_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      sortByShop_user_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shop_user_ID', Sort.desc);
+    });
+  }
+}
+
+extension ShiftWorkDropQuerySortThenBy
+    on QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QSortThenBy> {
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      thenByDroppedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'droppedAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      thenByDroppedAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'droppedAmount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> thenByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> thenByIsDirtyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDirty', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> thenByIsarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isarId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> thenByIsarIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isarId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy> thenByLastUpdated() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      thenByLastUpdatedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastUpdated', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      thenByShift_work_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      thenByShift_work_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      thenByShop_user_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shop_user_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QAfterSortBy>
+      thenByShop_user_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shop_user_ID', Sort.desc);
+    });
+  }
+}
+
+extension ShiftWorkDropQueryWhereDistinct
+    on QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QDistinct> {
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QDistinct>
+      distinctByDroppedAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'droppedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QDistinct> distinctById(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'id', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QDistinct> distinctByIsDirty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isDirty');
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QDistinct> distinctByLastUpdated(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'lastUpdated', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QDistinct> distinctByShift_work_ID(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'shift_work_ID',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QDistinct>
+      distinctByShop_user_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'shop_user_ID');
+    });
+  }
+}
+
+extension ShiftWorkDropQueryProperty
+    on QueryBuilder<ShiftWorkDrop, ShiftWorkDrop, QQueryProperty> {
+  QueryBuilder<ShiftWorkDrop, int, QQueryOperations> isarIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isarId');
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, double?, QQueryOperations>
+      droppedAmountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'droppedAmount');
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, String?, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, bool, QQueryOperations> isDirtyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isDirty');
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, String?, QQueryOperations> lastUpdatedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'lastUpdated');
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, String?, QQueryOperations>
+      shift_work_IDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'shift_work_ID');
+    });
+  }
+
+  QueryBuilder<ShiftWorkDrop, int?, QQueryOperations> shop_user_IDProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'shop_user_ID');
+    });
+  }
+}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
 extension GetReceiptCollection on Isar {
   IsarCollection<Receipt> get receiptList => this.collection();
 }
@@ -35091,48 +39989,43 @@ const ReceiptSchema = CollectionSchema(
       name: r'paymentType',
       type: IsarType.string,
     ),
-    r'pos_ID': PropertySchema(
-      id: 9,
-      name: r'pos_ID',
-      type: IsarType.long,
-    ),
     r'serviceChargeAmount': PropertySchema(
-      id: 10,
+      id: 9,
       name: r'serviceChargeAmount',
       type: IsarType.double,
+    ),
+    r'shift_work_ID': PropertySchema(
+      id: 10,
+      name: r'shift_work_ID',
+      type: IsarType.string,
     ),
     r'shop_customer_ID': PropertySchema(
       id: 11,
       name: r'shop_customer_ID',
       type: IsarType.string,
     ),
-    r'shop_user_ID': PropertySchema(
-      id: 12,
-      name: r'shop_user_ID',
-      type: IsarType.long,
-    ),
     r'slipFileName': PropertySchema(
-      id: 13,
+      id: 12,
       name: r'slipFileName',
       type: IsarType.string,
     ),
     r'status': PropertySchema(
-      id: 14,
+      id: 13,
       name: r'status',
       type: IsarType.string,
     ),
     r'sumAmount': PropertySchema(
-      id: 15,
+      id: 14,
       name: r'sumAmount',
       type: IsarType.double,
     ),
     r'totalAmount': PropertySchema(
-      id: 16,
+      id: 15,
       name: r'totalAmount',
       type: IsarType.double,
     ),
     r'vatAmount': PropertySchema(
-      id: 17,
+      id: 16,
       name: r'vatAmount',
       type: IsarType.double,
     )
@@ -35196,6 +40089,12 @@ int _receiptEstimateSize(
     }
   }
   {
+    final value = object.shift_work_ID;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final value = object.shop_customer_ID;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -35231,15 +40130,14 @@ void _receiptSerialize(
   writer.writeString(offsets[6], object.lastUpdated);
   writer.writeDouble(offsets[7], object.paidAmount);
   writer.writeString(offsets[8], object.paymentType);
-  writer.writeLong(offsets[9], object.pos_ID);
-  writer.writeDouble(offsets[10], object.serviceChargeAmount);
+  writer.writeDouble(offsets[9], object.serviceChargeAmount);
+  writer.writeString(offsets[10], object.shift_work_ID);
   writer.writeString(offsets[11], object.shop_customer_ID);
-  writer.writeLong(offsets[12], object.shop_user_ID);
-  writer.writeString(offsets[13], object.slipFileName);
-  writer.writeString(offsets[14], object.status);
-  writer.writeDouble(offsets[15], object.sumAmount);
-  writer.writeDouble(offsets[16], object.totalAmount);
-  writer.writeDouble(offsets[17], object.vatAmount);
+  writer.writeString(offsets[12], object.slipFileName);
+  writer.writeString(offsets[13], object.status);
+  writer.writeDouble(offsets[14], object.sumAmount);
+  writer.writeDouble(offsets[15], object.totalAmount);
+  writer.writeDouble(offsets[16], object.vatAmount);
 }
 
 Receipt _receiptDeserialize(
@@ -35259,15 +40157,14 @@ Receipt _receiptDeserialize(
   object.lastUpdated = reader.readStringOrNull(offsets[6]);
   object.paidAmount = reader.readDoubleOrNull(offsets[7]);
   object.paymentType = reader.readStringOrNull(offsets[8]);
-  object.pos_ID = reader.readLongOrNull(offsets[9]);
-  object.serviceChargeAmount = reader.readDoubleOrNull(offsets[10]);
+  object.serviceChargeAmount = reader.readDoubleOrNull(offsets[9]);
+  object.shift_work_ID = reader.readStringOrNull(offsets[10]);
   object.shop_customer_ID = reader.readStringOrNull(offsets[11]);
-  object.shop_user_ID = reader.readLongOrNull(offsets[12]);
-  object.slipFileName = reader.readStringOrNull(offsets[13]);
-  object.status = reader.readStringOrNull(offsets[14]);
-  object.sumAmount = reader.readDoubleOrNull(offsets[15]);
-  object.totalAmount = reader.readDoubleOrNull(offsets[16]);
-  object.vatAmount = reader.readDoubleOrNull(offsets[17]);
+  object.slipFileName = reader.readStringOrNull(offsets[12]);
+  object.status = reader.readStringOrNull(offsets[13]);
+  object.sumAmount = reader.readDoubleOrNull(offsets[14]);
+  object.totalAmount = reader.readDoubleOrNull(offsets[15]);
+  object.vatAmount = reader.readDoubleOrNull(offsets[16]);
   return object;
 }
 
@@ -35297,22 +40194,20 @@ P _receiptDeserializeProp<P>(
     case 8:
       return (reader.readStringOrNull(offset)) as P;
     case 9:
-      return (reader.readLongOrNull(offset)) as P;
-    case 10:
       return (reader.readDoubleOrNull(offset)) as P;
+    case 10:
+      return (reader.readStringOrNull(offset)) as P;
     case 11:
       return (reader.readStringOrNull(offset)) as P;
     case 12:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 13:
       return (reader.readStringOrNull(offset)) as P;
     case 14:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readDoubleOrNull(offset)) as P;
     case 15:
       return (reader.readDoubleOrNull(offset)) as P;
     case 16:
-      return (reader.readDoubleOrNull(offset)) as P;
-    case 17:
       return (reader.readDoubleOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -36473,75 +41368,6 @@ extension ReceiptQueryFilter
     });
   }
 
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> pos_IDIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'pos_ID',
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> pos_IDIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'pos_ID',
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> pos_IDEqualTo(
-      int? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'pos_ID',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> pos_IDGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'pos_ID',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> pos_IDLessThan(
-    int? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'pos_ID',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> pos_IDBetween(
-    int? lower,
-    int? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'pos_ID',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
-
   QueryBuilder<Receipt, Receipt, QAfterFilterCondition>
       serviceChargeAmountIsNull() {
     return QueryBuilder.apply(this, (query) {
@@ -36622,6 +41448,155 @@ extension ReceiptQueryFilter
         upper: upper,
         includeUpper: includeUpper,
         epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shift_work_IDIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'shift_work_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition>
+      shift_work_IDIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'shift_work_ID',
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shift_work_IDEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition>
+      shift_work_IDGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shift_work_IDLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shift_work_IDBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'shift_work_ID',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shift_work_IDStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shift_work_IDEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shift_work_IDContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'shift_work_ID',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shift_work_IDMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'shift_work_ID',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shift_work_IDIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'shift_work_ID',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterFilterCondition>
+      shift_work_IDIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'shift_work_ID',
+        value: '',
       ));
     });
   }
@@ -36775,76 +41750,6 @@ extension ReceiptQueryFilter
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'shop_customer_ID',
         value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shop_user_IDIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'shop_user_ID',
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition>
-      shop_user_IDIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'shop_user_ID',
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shop_user_IDEqualTo(
-      int? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'shop_user_ID',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shop_user_IDGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'shop_user_ID',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shop_user_IDLessThan(
-    int? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'shop_user_ID',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterFilterCondition> shop_user_IDBetween(
-    int? lower,
-    int? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'shop_user_ID',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
       ));
     });
   }
@@ -37493,18 +42398,6 @@ extension ReceiptQuerySortBy on QueryBuilder<Receipt, Receipt, QSortBy> {
     });
   }
 
-  QueryBuilder<Receipt, Receipt, QAfterSortBy> sortByPos_ID() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'pos_ID', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterSortBy> sortByPos_IDDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'pos_ID', Sort.desc);
-    });
-  }
-
   QueryBuilder<Receipt, Receipt, QAfterSortBy> sortByServiceChargeAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'serviceChargeAmount', Sort.asc);
@@ -37517,6 +42410,18 @@ extension ReceiptQuerySortBy on QueryBuilder<Receipt, Receipt, QSortBy> {
     });
   }
 
+  QueryBuilder<Receipt, Receipt, QAfterSortBy> sortByShift_work_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterSortBy> sortByShift_work_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.desc);
+    });
+  }
+
   QueryBuilder<Receipt, Receipt, QAfterSortBy> sortByShop_customer_ID() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'shop_customer_ID', Sort.asc);
@@ -37526,18 +42431,6 @@ extension ReceiptQuerySortBy on QueryBuilder<Receipt, Receipt, QSortBy> {
   QueryBuilder<Receipt, Receipt, QAfterSortBy> sortByShop_customer_IDDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'shop_customer_ID', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterSortBy> sortByShop_user_ID() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shop_user_ID', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterSortBy> sortByShop_user_IDDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shop_user_ID', Sort.desc);
     });
   }
 
@@ -37724,18 +42617,6 @@ extension ReceiptQuerySortThenBy
     });
   }
 
-  QueryBuilder<Receipt, Receipt, QAfterSortBy> thenByPos_ID() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'pos_ID', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterSortBy> thenByPos_IDDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'pos_ID', Sort.desc);
-    });
-  }
-
   QueryBuilder<Receipt, Receipt, QAfterSortBy> thenByServiceChargeAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'serviceChargeAmount', Sort.asc);
@@ -37748,6 +42629,18 @@ extension ReceiptQuerySortThenBy
     });
   }
 
+  QueryBuilder<Receipt, Receipt, QAfterSortBy> thenByShift_work_ID() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QAfterSortBy> thenByShift_work_IDDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'shift_work_ID', Sort.desc);
+    });
+  }
+
   QueryBuilder<Receipt, Receipt, QAfterSortBy> thenByShop_customer_ID() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'shop_customer_ID', Sort.asc);
@@ -37757,18 +42650,6 @@ extension ReceiptQuerySortThenBy
   QueryBuilder<Receipt, Receipt, QAfterSortBy> thenByShop_customer_IDDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'shop_customer_ID', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterSortBy> thenByShop_user_ID() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shop_user_ID', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QAfterSortBy> thenByShop_user_IDDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shop_user_ID', Sort.desc);
     });
   }
 
@@ -37893,15 +42774,17 @@ extension ReceiptQueryWhereDistinct
     });
   }
 
-  QueryBuilder<Receipt, Receipt, QDistinct> distinctByPos_ID() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'pos_ID');
-    });
-  }
-
   QueryBuilder<Receipt, Receipt, QDistinct> distinctByServiceChargeAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'serviceChargeAmount');
+    });
+  }
+
+  QueryBuilder<Receipt, Receipt, QDistinct> distinctByShift_work_ID(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'shift_work_ID',
+          caseSensitive: caseSensitive);
     });
   }
 
@@ -37910,12 +42793,6 @@ extension ReceiptQueryWhereDistinct
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'shop_customer_ID',
           caseSensitive: caseSensitive);
-    });
-  }
-
-  QueryBuilder<Receipt, Receipt, QDistinct> distinctByShop_user_ID() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'shop_user_ID');
     });
   }
 
@@ -38014,12 +42891,6 @@ extension ReceiptQueryProperty
     });
   }
 
-  QueryBuilder<Receipt, int?, QQueryOperations> pos_IDProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'pos_ID');
-    });
-  }
-
   QueryBuilder<Receipt, double?, QQueryOperations>
       serviceChargeAmountProperty() {
     return QueryBuilder.apply(this, (query) {
@@ -38027,15 +42898,15 @@ extension ReceiptQueryProperty
     });
   }
 
-  QueryBuilder<Receipt, String?, QQueryOperations> shop_customer_IDProperty() {
+  QueryBuilder<Receipt, String?, QQueryOperations> shift_work_IDProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'shop_customer_ID');
+      return query.addPropertyName(r'shift_work_ID');
     });
   }
 
-  QueryBuilder<Receipt, int?, QQueryOperations> shop_user_IDProperty() {
+  QueryBuilder<Receipt, String?, QQueryOperations> shop_customer_IDProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'shop_user_ID');
+      return query.addPropertyName(r'shop_customer_ID');
     });
   }
 
