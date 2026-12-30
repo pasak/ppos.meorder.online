@@ -1891,7 +1891,7 @@ class SyncService {
         .filter()
         .isDirtyEqualTo(true)
         .findAll();
-    final shiftWorkCashes = await isar.shiftWorkCashList
+    final shiftWorkCounts = await isar.shiftWorkCountList
         .where()
         .filter()
         .isDirtyEqualTo(true)
@@ -1902,7 +1902,7 @@ class SyncService {
         .isDirtyEqualTo(true)
         .findAll();
 
-    if (shiftWorks.isEmpty && shiftWorkCashes.isEmpty && shiftWorkDrops.isEmpty) {
+    if (shiftWorks.isEmpty && shiftWorkCounts.isEmpty && shiftWorkDrops.isEmpty) {
       debugPrint('syncShiftWork no dirty data to push');
       return true;
     }
@@ -1939,17 +1939,19 @@ class SyncService {
           'paidAmount': e.paidAmount,
           'closedAmount': e.closedAmount,
           'droppedAmount': e.droppedAmount,
+          'openedCash': e.openedCash,
+          'closedCash': e.closedCash,
+          'status': e.status,
           'lastUpdated': e.lastUpdated,
         };
         return capitalizeKeys(json);
       }).toList(),
-      'ShiftWorkCashList': shiftWorkCashes.map((e) {
+      'ShiftWorkCountList': shiftWorkCounts.map((e) {
         final json = {
           'id': e.id,
           'shift_work_ID': e.shift_work_ID,
-          'value': e.value,
-          'openedAmount': e.openedAmount,
-          'closedAmount': e.closedAmount,
+          'countNumber': e.countNumber,
+          'closedCash': e.closedCash,
           'lastUpdated': e.lastUpdated,
         };
         return capitalizeKeys(json);
@@ -1976,7 +1978,7 @@ class SyncService {
 
     debugPrint(
       'syncShiftWork pushData: ShiftWorkList=${shiftWorks.length}, ' +
-          'ShiftWorkCashList=${shiftWorkCashes.length}, ' +
+          'ShiftWorkCountList=${shiftWorkCounts.length}, ' +
           'ShiftWorkDropList=${shiftWorkDrops.length}',
     );
 
@@ -1991,9 +1993,9 @@ class SyncService {
             sw.isDirty = false;
             await isar.shiftWorkList.put(sw);
           }
-          for (var swc in shiftWorkCashes) {
+          for (var swc in shiftWorkCounts) {
             swc.isDirty = false;
-            await isar.shiftWorkCashList.put(swc);
+            await isar.shiftWorkCountList.put(swc);
           }
         });
         return true;

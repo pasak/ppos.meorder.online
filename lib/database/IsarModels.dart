@@ -322,19 +322,21 @@ class ShiftWork {
   double? paidAmount;
   double? closedAmount;
   double? droppedAmount;
+  String? openedCash;
+  String? closedCash;
+  String? status;
   String? lastUpdated;
   bool isDirty = false;
 }
 
-@Collection(accessor: 'shiftWorkCashList')
-class ShiftWorkCash {
+@Collection(accessor: 'shiftWorkCountList')
+class ShiftWorkCount {
   Id isarId = Isar.autoIncrement;
   @Index(unique: true, replace: true)
   String? id;
   String? shift_work_ID;
-  double? value;
-  double? openedAmount;
-  double? closedAmount;
+  int? countNumber;
+  String? closedCash;
   String? lastUpdated;
   bool isDirty = false;
 }

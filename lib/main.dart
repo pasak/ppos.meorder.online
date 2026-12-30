@@ -76,7 +76,7 @@ class _MainScreenState extends State<MainScreen> {
           MerchandiseItemSchema,
           MerchandisePackSchema,
           ShiftWorkSchema,
-          ShiftWorkCashSchema,
+          ShiftWorkCountSchema,
           ShiftWorkDropSchema,
           ReceiptItemSchema,
           MerchandiseStockSchema,
@@ -158,6 +158,8 @@ class _MainScreenState extends State<MainScreen> {
           ExpireDate: branchData['ExpireDate'],
           isExpired: isExpired,
           LastUpdated: branchData['LastUpdated'],
+          CashierID: branchData['CashierID']?.toString(),
+          CashierRole: branchData['CashierRole'],
           UserID: branchData['UserID']?.toString(),
           UserRole: branchData['UserRole'],
           ReceiptPrinterModel: branchData['ReceiptPrinterModel'],
@@ -178,7 +180,7 @@ class _MainScreenState extends State<MainScreen> {
           _config = updatedConfig;
         });
 
-        if (branchData['UserID'] == null) {
+        if (branchData['CashierID'] == null) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
               builder: (context) => OpenShiftWorkScreen(config: _config),

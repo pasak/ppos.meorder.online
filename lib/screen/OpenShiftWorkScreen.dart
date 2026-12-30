@@ -46,7 +46,7 @@ class _OpenShiftWorkScreenState extends State<OpenShiftWorkScreen> {
 
   bool get isThai => widget.config.language == 'th';
 
-  User? _user = null;
+  User? _cashier = null;
 
   late EnvConfig _currentConfig;
 
@@ -92,30 +92,30 @@ class _OpenShiftWorkScreenState extends State<OpenShiftWorkScreen> {
     if (staffId == null || staffCodeText.length != 6) {
       setState(() {
         _isButtonEnabled = false;
-        _error = isThai ? 'รหัสพนักงานไม่ถูกต้อง' : 'Staff Code is incorrect';
+        _error = isThai ? 'รหัสแคชเชียร์ไม่ถูกต้อง' : 'Cashier Code is incorrect';
       });
       return;
     }
 
-    final user = await isar.userList
+    final cashier = await isar.userList
         .where()
         .filter()
         .idEqualTo(staffId)
         .findFirst();
 
     setState(() {
-      _debug = '_submitCode User: name ${user?.name} role ${user?.role_ID}';
+      _debug = '_submitCode User: name ${cashier?.name} role ${cashier?.role_ID}';
     });
 
     if (!mounted) return;
-    if (user == null) {
+    if (cashier == null) {
       setState(() {
         _isButtonEnabled = false;
-        _error = isThai ? 'รหัสพนักงานไม่ถูกต้อง' : 'Staff Code is incorrect';
+        _error = isThai ? 'รหัสแคชเชียร์ไม่ถูกต้อง' : 'Cashier Code is incorrect';
       });
     } else {
       setState(() {
-        _user = user;
+        _cashier = cashier;
         _isButtonEnabled = true;
         _error = '';
       });
@@ -162,6 +162,16 @@ class _OpenShiftWorkScreenState extends State<OpenShiftWorkScreen> {
       final shiftWorkID = uuid.v4();
       final staffCode = int.tryParse(_staffCodeController.text.trim());
 
+      String openedCash = '';
+
+      for (int i = 0; i < _cashValueList.length; i++) {
+        final cashAmount = _getCashAmount(i).toString();
+        if (openedCash.isNotEmpty) {
+          openedCash += ',';
+        }
+        openedCash += cashAmount.toString();
+      }
+
       await isar.writeTxn(() async {
         final shiftWork = ShiftWork()
           ..id = shiftWorkID
@@ -170,25 +180,12 @@ class _OpenShiftWorkScreenState extends State<OpenShiftWorkScreen> {
           ..openedAt = nowStr
           ..closedAt = ''
           ..openedAmount = _openAmount
+          ..openedCash = openedCash
+          ..status = 'Opened'
           ..lastUpdated = nowStr
           ..isDirty = true;
 
         await isar.shiftWorkList.put(shiftWork);
-
-        for (int i = 0; i < _cashValueList.length; i++) {
-          final cashValue = _cashValueList[i];
-          final cashAmount = _getCashAmount(i).toDouble();
-
-          final shiftWorkCash = ShiftWorkCash()
-            ..id = uuid.v4()
-            ..shift_work_ID = shiftWorkID
-            ..value = cashValue
-            ..openedAmount = cashAmount
-            ..lastUpdated = nowStr
-            ..isDirty = true;
-
-          await isar.shiftWorkCashList.put(shiftWorkCash);
-        }
       });
 
       await SyncService.syncShiftWork(_currentConfig);
@@ -218,12 +215,12 @@ class _OpenShiftWorkScreenState extends State<OpenShiftWorkScreen> {
       Map<String, dynamic> branchData = {};
       if (branchStr != null) {
         branchData = jsonDecode(branchStr);
-        branchData['UserID'] = _user?.id.toString();
-        branchData['UserRole'] = _user?.role_ID;
-        branchData['language'] = _user?.language;
+        branchData['CashierID'] = _cashier?.id.toString();
+        branchData['CashierRole'] = _cashier?.role_ID;
+        branchData['language'] = _cashier?.language;
 
         setState(() {
-          _debug = '_signIn branchData UserRole: ${branchData['UserRole']}';
+          _debug = '_signIn branchData CashierRole: ${branchData['CashierRole']}';
         });
         
         await storage.write(key: 'branch', value: jsonEncode(branchData));
@@ -241,7 +238,7 @@ class _OpenShiftWorkScreenState extends State<OpenShiftWorkScreen> {
         Address: branchData['Address'],
         Telephone: branchData['Telephone'],
         isActive: (branchData['IsActive'] == 'Y' || branchData['isActive'] == true) ? true : false,
-        language: _user?.language,
+        language: _cashier?.language,
         printerMacAddress: branchData['printerMacAddress'],
         isKitchen: branchData['isKitchen'],
         ReceiptPrinterModel:    branchData['ReceiptPrinterModel'],
@@ -254,8 +251,8 @@ class _OpenShiftWorkScreenState extends State<OpenShiftWorkScreen> {
         LastUpdated: branchData['LastUpdated'],
         PosID: branchData['PosID']?.toString(),
         isExpired: branchData['isExpired'],
-        UserID: _user?.id.toString(),
-        UserRole: _user?.role_ID,
+        CashierID: _cashier?.id.toString(),
+        CashierRole: _cashier?.role_ID,
       );
 
       setState(() {
@@ -389,9 +386,9 @@ class _OpenShiftWorkScreenState extends State<OpenShiftWorkScreen> {
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(6),
                     ],
-                    style: const TextStyle(fontSize: 50, letterSpacing: 5),
+                    style: const TextStyle(fontSize: 30, letterSpacing: 5),
                     decoration: InputDecoration(
-                      labelText: isThai ? 'รหัสพนักงาน' : 'Staff Code',
+                      labelText: isThai ? 'รหัสแคชเชียร์' : 'Cashier Code',
                       border: const OutlineInputBorder(),
                     ),
                     onSubmitted: (_) => _submitCode(),

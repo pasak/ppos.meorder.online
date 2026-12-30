@@ -21,6 +21,8 @@ class EnvConfig {
   final String? language;
   final String? printerMacAddress;
   final bool? isKitchen;
+  final String? CashierID;
+  final String? CashierRole;
   final String? UserID;
   final String? UserRole;
   final String? ReceiptPrinterModel;
@@ -55,6 +57,8 @@ class EnvConfig {
     this.language,
     this.printerMacAddress,
     this.isKitchen,
+    this.CashierID,
+    this.CashierRole,
     this.UserID,
     this.UserRole,
     this.ReceiptPrinterModel,
@@ -86,6 +90,8 @@ class EnvConfig {
     String? language,
     String? printerMacAddress,
     bool? isKitchen,
+    String? CashierID,
+    String? CashierRole,
     String? UserID,
     String? UserRole,
     String? ReceiptPrinterModel,
@@ -121,6 +127,8 @@ class EnvConfig {
       language: language ?? this.language,
       printerMacAddress: printerMacAddress ?? this.printerMacAddress,
       isKitchen: isKitchen ?? this.isKitchen,
+      CashierID: CashierID ?? this.CashierID,
+      CashierRole: CashierRole ?? this.CashierRole,
       UserID: UserID ?? this.UserID,
       UserRole: UserRole ?? this.UserRole,
       ReceiptPrinterModel: ReceiptPrinterModel ?? this.ReceiptPrinterModel,

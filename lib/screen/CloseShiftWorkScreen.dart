@@ -40,7 +40,7 @@ class _CloseShiftWorkScreenState extends State<CloseShiftWorkScreen> {
   bool _isButtonEnabled = false;
   bool _isLoading = false;
   String _error = '';
-  final String _debug = '';
+  String _debug = '';
 
   bool get isThai => widget.config.language == 'th';
 
@@ -85,22 +85,26 @@ class _CloseShiftWorkScreenState extends State<CloseShiftWorkScreen> {
     if (staffId == null || staffCodeText.length != 6) {
       setState(() {
         _isButtonEnabled = false;
-        _error = isThai ? 'รหัสพนักงานไม่ถูกต้อง' : 'Staff Code is incorrect';
+        _error = isThai ? 'รหัสแคชเชียร์ไม่ถูกต้อง' : 'Cashier Code is incorrect';
       });
       return;
     }
 
-    final user = await isar.userList
+    final cashier = await isar.userList
         .where()
         .filter()
         .idEqualTo(staffId)
         .findFirst();
 
+    setState(() {
+      _debug = '_submitCode User: name ${cashier?.name} role ${cashier?.role_ID}';
+    });
+
     if (!mounted) return;
-    if (user == null) {
+    if (cashier == null) {
       setState(() {
         _isButtonEnabled = false;
-        _error = isThai ? 'รหัสพนักงานไม่ถูกต้อง' : 'Staff Code is incorrect';
+        _error = isThai ? 'รหัสแคชเชียร์ไม่ถูกต้อง' : 'Cashier Code is incorrect';
       });
     } else {
       setState(() {
@@ -149,31 +153,27 @@ class _CloseShiftWorkScreenState extends State<CloseShiftWorkScreen> {
       final nowStr = now.toIso8601String();
       final staffCode = int.tryParse(_staffCodeController.text.trim());
 
+      String closedCash = '';
+
+      for (int i = 0; i < _cashValueList.length; i++) {
+        final cashAmount = _getCashAmount(i).toString();
+        if (closedCash.isNotEmpty) {
+          closedCash += ',';
+        }
+        closedCash += cashAmount.toString();
+      }
+
       var shiftWork = await isar.shiftWorkList.where().filter().idEqualTo(widget.shiftWorkID).findFirst();
 
       shiftWork?.closedAt = nowStr;
       shiftWork?.closedAmount = _closeAmount;
+      shiftWork?.closedCash = closedCash;
       shiftWork?.lastUpdated = nowStr;
       shiftWork?.isDirty = true;
 
       await isar.writeTxn(() async {
         if (shiftWork != null) {
           await isar.shiftWorkList.put(shiftWork);
-        }
-
-        for (int i = 0; i < _cashValueList.length; i++) {
-          final cashValue = _cashValueList[i];
-          final cashAmount = _getCashAmount(i).toDouble();
-
-          var shiftWorkCash = await isar.shiftWorkCashList.where().filter().shift_work_IDEqualTo(widget.shiftWorkID).and().valueEqualTo(cashValue).findFirst();
-
-          shiftWorkCash?.closedAmount = cashAmount;
-          shiftWorkCash?.lastUpdated = nowStr;
-          shiftWorkCash?.isDirty = true;
-
-          if (shiftWorkCash != null) {
-            await isar.shiftWorkCashList.put(shiftWorkCash);
-          }
         }
       });
 

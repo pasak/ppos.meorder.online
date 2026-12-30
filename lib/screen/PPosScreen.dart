@@ -176,7 +176,9 @@ class _PPosScreenState extends State<PPosScreen> {
             ..pos_ID = posIdInt 
             ..shop_user_ID = int.tryParse(widget.config.UserID ?? '0')
             ..openedAt = nowStr
-            ..openedAmount = 0.0
+            ..openedAmount = 0.0 
+            ..openedCash = '0,0,0,0,0,0,0,0,0,0,0'
+            ..status = 'Opened'
             ..lastUpdated = nowStr
             ..isDirty = true;
 
@@ -233,9 +235,9 @@ class _PPosScreenState extends State<PPosScreen> {
   }
 
   void _checkPermissions() async {
-    if (widget.config.UserRole == null) return;
+    if (widget.config.CashierRole == null) return;
 
-    final roleID = widget.config.UserRole!;
+    final roleID = widget.config.CashierRole!;
     final foOrderFood = await GeneralServices.getRoleTransactionPermissionList(
       roleID,
       'FO_ORDER_FOOD',
